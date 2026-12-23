@@ -1,0 +1,40 @@
+{
+ "openmw": "0.51.0",
+ "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
+ "inputs": {
+  "Oblivion.esm": {
+   "version": "1.2.0.416, English",
+   "sha1": "ab5be4503058aefea48d2a5a53a49fc9711046cd"
+  },
+  "Oblivion - Meshes.bsa": {
+   "version": "1.2.0.416",
+   "sha1": "0c1093c7482423a8e26de830bdc10cb40de6c169"
+  },
+  "Morrowind.esm": {
+   "version": "Game of the Year, English",
+   "sha1": "e4ed7bb7c03b3ebd344a5049fd35d766281b6d63"
+  },
+  "Tribunal.esm": {
+   "version": "Game of the Year, English",
+   "sha1": "c519afe1a371750f01c11bce7e7379a8d8b23d5b"
+  },
+  "Bloodmoon.esm": {
+   "version": "Game of the Year, English",
+   "sha1": "d17759b9c138c55cf8378f6d06a8b4838eebf40d"
+  },
+  "Tamriel_Data.esm": {
+   "version": "26.08",
+   "sha1": "b7985991f17c621c96eebae55cd77563599dc479"
+  },
+  "Cyr_Main.esm": {
+   "version": "26.09a",
+   "sha1": "cf849f2e0ba2776aca2a84d34f0d1a9b206e4d3a"
+  }
+ },
+ "outputs": {
+  "CyrodiilWorld.esm": "d2f792909f5198977226d863edb8a679c9d9e341",
+  "CyrodiilNPCs.omwaddon": "4d717e0b97fe646cfeea6552720d97250a7297c3",
+  "scripts/cyrodiil/spawns.lua": "464d2dc7815048ece3ee88b293fe1932235096fb",
+  "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07"
+ }
+}

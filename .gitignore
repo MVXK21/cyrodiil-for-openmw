@@ -1,0 +1,22 @@
+# Only our own work is tracked. Everything else is ignored unless listed here, because built files contain Bethesda's data.
+/*
+!/.gitignore
+!/README.md
+!/build.py
+!/settings.example.ini
+!/data/
+!/src/
+!/tools/
+!/tests/
+!/testtools/
+__pycache__/
+/tools/cache/
+/tests/_run/
+/tests/ray*/
+*.esm
+*.esp
+*.bsa
+*.nif
+*.dds
+*.pickle
+*.dmp

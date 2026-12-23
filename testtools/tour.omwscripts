@@ -1,0 +1,2 @@
+GLOBAL: scripts/tour_g.lua
+PLAYER: scripts/tour_p.lua
