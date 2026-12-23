@@ -1,0 +1,2 @@
+GLOBAL: scripts/fps_g.lua
+PLAYER: scripts/fps_p.lua

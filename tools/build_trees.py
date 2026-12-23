@@ -403,6 +403,15 @@ for (w,c,g),l in over.items():
         i=struct.unpack_from('<I',r,12)[0]
         if i in B:swap[i]=r
         else:extra[c].append(r)
+# Pieces of the Shivering Isles gateway in Niben Bay: their models are in that add-on's own archive, so they would show up as error markers.
+# Dropped only now, after all planting, so that nothing else moves.
+import obnif
+have=obnif.Bsa().ix;gate=set()
+for r in R:
+    if r.type=='REFR' and r.world in TAMKIDS and r.id not in GONE:
+        t=B.get(struct.unpack('<I',r.d()[b'NAME'])[0])
+        if t and t.type!='TREE' and b'MODL' in t.d() and 'meshes\\'+z(t.d()[b'MODL']).lower().replace('/','\\') not in have:gate.add(r.id)
+GONE|=gate;print('dropped, model not in Oblivion itself',len(gate))
 nrec=[0]
 DROP={b'INFO',b'DIAL',b'QUST',b'PACK',b'IDLE',b'CSTY',b'LSCR',b'SCPT',b'ROAD'};DROPREF={b'ACHR',b'ACRE',b'PGRD'}
 lvl={r.id for r in R if r.type=='LVLC'}

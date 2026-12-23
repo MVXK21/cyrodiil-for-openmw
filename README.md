@@ -1,29 +1,33 @@
 # Cyrodiil for OpenMW (working title)
 
-Builds Oblivion's Cyrodiil as a playable land in OpenMW, on your own PC, from your own copies of the games. Trees, creatures and people come from
+A converter. It turns your own copy of Oblivion into a normal mod folder for OpenMW: Cyrodiil as a playable land, planted and peopled with
 Tamriel Data and Project Cyrodiil. There are no Oblivion quests. Nothing from any game or mod is included here.
+
+The result is meant as a foundation. It is the same for everybody, fits into any load order, and leaves lighting, weather looks, fonts, textures
+and settings to the player's own mods.
 
 **Not released yet: this is a developer version.**
 
 ## You need
-- Windows, Python 3.10 or newer
+- Windows, Python 3.10 or newer, about 4 GB of free disk space
 - The Elder Scrolls IV: Oblivion (not Remastered), English, patched to 1.2.0.416
-- Morrowind with Tribunal and Bloodmoon, English
-- OpenMW 0.51.0
-- [Tamriel Data (HD)](https://www.nexusmods.com/morrowind/mods/59927) 26.08 and [Project Cyrodiil](https://www.nexusmods.com/morrowind/mods/44922) 26.09a, unpacked
+- Morrowind with Tribunal and Bloodmoon, English, and OpenMW 0.51.0
+- [Tamriel Data (HD)](https://www.nexusmods.com/morrowind/mods/59927) 26.08 and [Project Cyrodiil](https://www.nexusmods.com/morrowind/mods/44922) 26.09a, installed
 
-## Build
+These versions matter: other ones would give a different world, so the converter refuses them.
+
+## Convert
 ```
 python build.py setup
 python build.py
 ```
-`setup` finds the folders and writes `settings.ini`; fill in by hand what it misses. The second command checks versions, builds for a few minutes and
-creates `Play Leyawiin.bat`. The game gets its own profile in `play/`; your OpenMW settings, mods and saves are not touched.
+`setup` finds the folders and writes `settings.ini`; fill in by hand what it misses. The second command makes the folder `Cyrodiil`.
+Its README.txt tells how to install it. `python build.py profile` also makes a separate test profile with only the required mods.
 
-The files it makes contain data from your copy of Oblivion. Do not share them.
+The mod contains data from your copy of Oblivion. Do not share it: share the converter.
 
 ## For developers
-- `tools/collide.py` building shapes, `build_trees.py` the world, `build_npcs.py` people and creatures, `palette.py` which plant grows where
+- `tools/collide.py` building shapes, `build_trees.py` the world, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` which plant grows where
 - `data/versions.json` tested game versions and the expected result; `treelift.json`, `treesize.json` measured plant heights (`tools/treebase.py`)
-- `src/` handwritten scripts that are copied into the result
-- `tools/clipcheck.py` and `tools/raytest.py` look for trees inside buildings; `tests/run.sh` runs the in-game tests
+- `src/mod/` handwritten scripts that go into the mod; `src/testprofile/` is only for the test profile
+- `tools/clipcheck.py` and `tools/raytest.py` look for trees inside buildings; `tests/run.sh` runs the in-game tests, `tests/modlist.py` runs one inside a copy of a big mod list

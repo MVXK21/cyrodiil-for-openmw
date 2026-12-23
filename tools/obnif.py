@@ -1,12 +1,12 @@
 """Reads Oblivion building meshes out of the BSA and returns their triangles in model space.
 NIF 20.0.0.x has no block sizes, so blocks are located by their shape (orthonormal rotation, vertex count that matches the bounding sphere)
 and the result is only trusted when the number found equals the number of blocks the file header lists."""
-import struct,re,zlib,math
+import struct,re,zlib,math,threading
 import config
 BSA=config.need(config.OBLIVION,'Oblivion - Meshes.bsa')
 class Bsa:
     def __init__(s,fn=BSA):
-        s.f=open(fn,'rb');h=s.f.read(36);_,ver,off,fl,nfo,nfi,lfo,lfi,_=struct.unpack('<4s8I',h);s.fl=fl
+        s.f=open(fn,'rb');h=s.f.read(36);_,ver,off,fl,nfo,nfi,lfo,lfi,_=struct.unpack('<4s8I',h);s.fl=fl;s.ver=ver;s.lock=threading.Lock()
         fr=[struct.unpack('<QII',s.f.read(16)) for _ in range(nfo)];L=[]
         for _,n,_ in fr:
             k=s.f.read(1)[0];d=s.f.read(k)[:-1].decode('cp1252').lower()
@@ -16,7 +16,11 @@ class Bsa:
     def get(s,p):
         e=s.ix.get('meshes\\'+p.lower())
         if not e:return None
-        n,o=e;s.f.seek(o);comp=bool(s.fl&4)^bool(n&0x40000000);b=s.f.read(n&0x3fffffff)
+        return s.read('meshes\\'+p.lower())
+    def read(s,p): # full path; safe to call from several threads
+        n,o=s.ix[p];comp=bool(s.fl&4)^bool(n&0x40000000);
+        with s.lock:s.f.seek(o);b=s.f.read(n&0x3fffffff)
+        if s.fl&0x100 and s.ver>=0x68:b=b[1+b[0]:]
         return zlib.decompress(b[4:]) if comp else b
 def types(b):
     p=b.index(b'\n')+1;ver=struct.unpack_from('<I',b,p)[0];p+=4

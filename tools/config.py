@@ -18,7 +18,7 @@ def _dir(k):
 OBLIVION,MORROWIND,OPENMW,TAMRIEL,CYRMAIN=map(_dir,('oblivion_data','morrowind_data','openmw','tamriel_data','project_cyrodiil'))
 EXTRA=[clean(p) for p in _c.get('paths','extra_data',fallback='').splitlines() if p.strip()]
 OUTPUT=clean(_c.get('paths','output',fallback='')) or ROOT
-BUILD=OUTPUT+'/build';WORK=OUTPUT+'/work';DATA=ROOT+'/data'
+BUILD=OUTPUT+'/Cyrodiil';WORK=OUTPUT+'/work';DATA=ROOT+'/data'
 SKYMAIN=clean(_c.get('developer','sky_main',fallback='')) # only for treebase.py
 def inside(folder,name):
     "The real spelling of a file in a folder, or None."

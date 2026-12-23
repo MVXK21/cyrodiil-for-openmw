@@ -1,4 +1,5 @@
 {
+ "release": "0.1.0-dev",
  "openmw": "0.51.0",
  "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
  "inputs": {
@@ -9,6 +10,14 @@
   "Oblivion - Meshes.bsa": {
    "version": "1.2.0.416",
    "sha1": "0c1093c7482423a8e26de830bdc10cb40de6c169"
+  },
+  "Oblivion - Textures - Compressed.bsa": {
+   "version": "1.2.0.416",
+   "sha1": "bf4e681402c4bb49302789fde3745bfc9e878339"
+  },
+  "Oblivion - Sounds.bsa": {
+   "version": "1.2.0.416, English",
+   "sha1": "0f46507ebc996bb4abb08a04b302ea679344f972"
   },
   "Morrowind.esm": {
    "version": "Game of the Year, English",
@@ -32,9 +41,10 @@
   }
  },
  "outputs": {
-  "CyrodiilWorld.esm": "d2f792909f5198977226d863edb8a679c9d9e341",
-  "CyrodiilNPCs.omwaddon": "4d717e0b97fe646cfeea6552720d97250a7297c3",
+  "CyrodiilWorld.esm": "83529a75fb0427b5d388bdb3fd794ab6f89cf212",
+  "CyrodiilNPCs.omwaddon": "572aa1a7ff7924b3947a34dd690f607261b590c8",
   "scripts/cyrodiil/spawns.lua": "464d2dc7815048ece3ee88b293fe1932235096fb",
-  "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07"
+  "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
+  "models, textures and sounds": "343437176c2e163a6a511ce257610dc639e12e31"
  }
 }

@@ -1,11 +1,13 @@
-"""Cyrodiil for OpenMW: builds the mod on this PC from your own copies of Oblivion, Morrowind, Tamriel Data and Project Cyrodiil.
+"""Cyrodiil for OpenMW: converts your own copy of Oblivion into a mod folder called "Cyrodiil", for OpenMW with Tamriel Data and Project Cyrodiil.
 
   python build.py setup     look for the games and mods, write settings.ini
   python build.py check     check the files and their versions, change nothing
-  python build.py           check, then build everything
+  python build.py           check, then make the mod folder
+  python build.py profile   also make a separate OpenMW profile with nothing but this mod and what it needs, to try it out
 
 Options:  --allow-untested   go on with game or mod versions this release was not tested with
-The game and mod folders are only read. What this makes contains Oblivion data: it is for you, please do not share it."""
+The game and mod folders are only read, and your OpenMW settings are not touched.
+The finished mod contains Oblivion data: it is for you, please do not share it."""
 import sys,os,re,json,hashlib,subprocess,time,shutil,configparser
 ROOT=os.path.dirname(os.path.abspath(__file__)).replace('\\','/');SETTINGS=os.environ.get('CYRODIIL_SETTINGS') or ROOT+'/settings.ini'
 REF=ROOT+'/data/versions.json'
@@ -70,7 +72,7 @@ def sha(fn):
     return h.hexdigest()
 def inputs(C):
     n=C.need;return {'Oblivion.esm':n(C.OBLIVION,'Oblivion.esm'),'Oblivion - Meshes.bsa':n(C.OBLIVION,'Oblivion - Meshes.bsa'),'Oblivion - Textures - Compressed.bsa':n(C.OBLIVION,'Oblivion - Textures - Compressed.bsa'),
-     **{f:n(C.MORROWIND,f) for f in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm')},'Tamriel_Data.esm':n(C.TAMRIEL,'Tamriel_Data.esm'),'Cyr_Main.esm':n(C.CYRMAIN,'Cyr_Main.esm')}
+     'Oblivion - Sounds.bsa':n(C.OBLIVION,'Oblivion - Sounds.bsa'),**{f:n(C.MORROWIND,f) for f in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm')},'Tamriel_Data.esm':n(C.TAMRIEL,'Tamriel_Data.esm'),'Cyr_Main.esm':n(C.CYRMAIN,'Cyr_Main.esm')}
 def omw(C):
     try:return open(C.OPENMW+'/resources/version').readline().strip()
     except OSError:return 'unknown'
@@ -79,14 +81,13 @@ def check(C,loose):
     n=omw(C);ok=n==ref['openmw'];print('%-38s %s'%('OpenMW '+n,'ok' if ok else 'UNTESTED, needs '+ref['openmw']))
     if not ok:bad.append('OpenMW')
     for k,f in inputs(C).items():
-        if k.endswith('Compressed.bsa'):continue # only shown by the game, never read by the build
         got[k]=sha(f);ok=got[k]==ref['inputs'][k]['sha1'];print('%-38s %s'%(k,'ok ('+ref['inputs'][k]['version']+')' if ok else 'UNTESTED VERSION, tested with '+ref['inputs'][k]['version']))
         if not ok:bad.append(k)
     m=ref['needs_loose_mesh']
     if not C.mesh(m):raise C.Problem('Tamriel Data\'s meshes were not found as loose files (%s/meshes/%s).\nThis release cannot read them out of a BSA archive yet.'%(C.TAMRIEL,m))
     d=C.OUTPUT
     while not os.path.isdir(d):d=os.path.dirname(d)
-    if shutil.disk_usage(d).free<2e9:raise C.Problem('Less than 2 GB free on the drive of '+C.OUTPUT)
+    if shutil.disk_usage(d).free<4e9:raise C.Problem('Less than 4 GB free on the drive of '+C.OUTPUT)
     if bad and not loose:raise C.Problem('\nStopped: this release was not tested with your version of: %s.\nThe result could have misplaced trees or missing people. To try anyway, add --allow-untested.'%', '.join(bad))
     return ref,got,not bad
 
@@ -97,9 +98,10 @@ def step(C,title,log,*cmd):
     s=p.stdout.decode('utf8','replace');log.write('##### %s\n%s\n'%(title,s));log.flush()
     if p.returncode:raise C.Problem('FAILED\n\n%s\nThe full log is in %s/build.log'%('\n'.join(s.strip().splitlines()[-12:]),C.WORK))
     print('%.0f s'%(time.time()-t))
-GEN='# Written by build.py. Changes made here are lost at the next build.\n'
+PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua')
+GEN='# Written by build.py profile. Changes made here are lost the next time it runs.\n'
 def profile(C):
-    "A separate OpenMW profile, so the user's own OpenMW settings, mods and saves are never touched."
+    "For trying the mod out: a separate OpenMW profile with stock settings. New games start in Leyawiin. None of this is part of the mod."
     d=C.OUTPUT+'/play';fn=d+'/openmw.cfg';os.makedirs(d+'/user',exist_ok=True)
     if os.path.exists(fn) and not open(fn,encoding='utf8',errors='replace').read(200).startswith(GEN):print('Kept your own play/openmw.cfg');return
     ini=C.need(os.path.dirname(C.MORROWIND),'Morrowind.ini');tmp=C.WORK+'/imported.cfg';open(tmp,'w').close()
@@ -110,36 +112,42 @@ def profile(C):
     keys={l.split(',')[0] for l in im};q=lambda k,v:'%s="%s"\n'%(k,v)
     I=inputs(C);name=lambda k:os.path.basename(I[k])
     t=GEN+'replace=config\nreplace=data\nreplace=content\nreplace=fallback-archive\nresources=%s/resources\ndata=%s/resources/vfs-mw\nencoding=win1252\nstart=Seyda Neen\n'%(C.OPENMW,C.OPENMW)+q('user-data',d+'/user')
-    t+=''.join(q('data',x) for x in(C.MORROWIND,C.OBLIVION,C.TAMRIEL,*C.EXTRA,C.CYRMAIN,C.BUILD,C.OUTPUT+'/launcher'))
-    t+=''.join('fallback-archive=%s\n'%a for a in('Morrowind.bsa','Tribunal.bsa','Bloodmoon.bsa',name('Oblivion - Meshes.bsa'),name('Oblivion - Textures - Compressed.bsa')))
-    t+=''.join('content=%s\n'%a for a in(*map(name,('Morrowind.esm','Tribunal.esm','Bloodmoon.esm','Tamriel_Data.esm','Cyr_Main.esm')),'CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','CyrodiilPilot.omwscripts','arrive.omwscripts'))
+    t+=''.join(q('data',x) for x in(C.MORROWIND,C.TAMRIEL,*C.EXTRA,C.CYRMAIN,C.BUILD,ROOT+'/src/testprofile/data'))
+    t+=''.join('fallback-archive=%s\n'%a for a in('Morrowind.bsa','Tribunal.bsa','Bloodmoon.bsa'))
+    t+=''.join('content=%s\n'%a for a in(*map(name,('Morrowind.esm','Tribunal.esm','Bloodmoon.esm')),'CyrodiilWorld.esm',*map(name,('Tamriel_Data.esm','Cyr_Main.esm')),'CyrodiilNPCs.omwaddon','Cyrodiil.omwscripts','CyrodiilWeather.omwscripts','arrive.omwscripts'))
     t+='\n'.join([l for l in fb if l.split(',')[0] not in keys]+im)+'\n'
     open(fn,'w',encoding='utf8',newline='\n').write(t)
-    if not os.path.exists(d+'/settings.cfg'):shutil.copy(ROOT+'/src/settings.cfg',d+'/settings.cfg')
-    open(C.OUTPUT+'/Play Leyawiin.bat','w',encoding='utf8',newline='\r\n').write('@echo off\nchcp 65001 >nul\nstart "" "%s\\openmw.exe" --config "%s" --skip-menu\n'%(C.OPENMW.replace('/','\\'),d))
+    if not os.path.exists(d+'/settings.cfg'):shutil.copy(ROOT+'/src/testprofile/settings.cfg',d+'/settings.cfg')
+    open(C.OUTPUT+'/Play Leyawiin.bat','w',encoding='utf8',newline='\r\n').write('@echo off\nchcp 65001 >nul\nstart "" "%s\\openmw.exe" --config "%s" --skip-menu\n'%(C.OPENMW.replace('/','\\'),d));print('Test profile ready: %s/Play Leyawiin.bat'%C.OUTPUT)
 def running():
     r=subprocess.run(['tasklist','/FI','IMAGENAME eq openmw.exe'],capture_output=True,text=True,errors='replace');return 'openmw.exe' in r.stdout.lower()
 def build(C,loose):
     t0=time.time();ref,got,tested=check(C,loose)
-    if running():raise C.Problem('OpenMW is running. Close it first: it reads the world file while you play.')
+    if running():raise C.Problem('OpenMW is running. Close it first: it reads the mod while you play.')
     C.ready();man=C.WORK+'/build.json'
     if os.path.exists(man):os.remove(man) # only a finished build has one
     with open(C.WORK+'/build.log','w',encoding='utf8') as log:
-        step(C,'1/3 Reading the shapes of the buildings',log,'collide.py')
-        step(C,'2/3 Building the world (one to five minutes)',log,'build_trees.py')
-        step(C,'3/3 Placing people and creatures',log,'build_npcs.py')
-    for a in('build','launcher'):shutil.copytree(ROOT+'/src/'+a,C.OUTPUT+'/'+a,dirs_exist_ok=True)
-    profile(C)
-    out={f:sha(C.BUILD+'/'+f) for f in ref['outputs']}
-    json.dump({'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)
-    diff=[f for f in out if out[f]!=ref['outputs'][f]]
-    print('\nDone in %.0f s: %s/Play Leyawiin.bat starts the game.'%(time.time()-t0,C.OUTPUT))
-    if tested:print('The result is identical to the tested release.' if not diff else 'WARNING: your files are the tested versions, but the result differs in: %s. Please report this.'%', '.join(diff))
+        step(C,'1/4 Reading the shapes of the buildings',log,'collide.py')
+        step(C,'2/4 Building the world (one to five minutes)',log,'build_trees.py')
+        step(C,'3/4 Placing people and creatures',log,'build_npcs.py')
+        step(C,'4/4 Copying models, textures and sounds',log,'build_assets.py')
+    shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True);v=lambda k:ref['inputs'][k]['version']
+    t=open(ROOT+'/src/mod/README.txt',encoding='utf8').read()
+    for a,b in(('@VERSION@',ref['release']),('@OPENMW@',ref['openmw']),('@TD@',v('Tamriel_Data.esm')),('@PC@',v('Cyr_Main.esm'))):t=t.replace(a,b)
+    open(C.BUILD+'/README.txt','w',encoding='utf8',newline='\r\n').write(t)
+    out={f:sha(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))
+    json.dump({'release':ref['release'],'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)
+    diff=[f for f in out if out[f]!=ref['outputs'].get(f)]
+    print('\nDone in %.0f s. The mod is in %s\nREADME.txt in that folder tells how to install it.'%(time.time()-t0,C.BUILD))
+    if tested:print('The result is identical to release %s.'%ref['release'] if not diff else 'WARNING: your files are the tested versions, but the result differs in: %s. Please report this.'%', '.join(diff))
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if not x.startswith('--')];o=set(sys.argv[1:])-set(a)
-    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build'):print(__doc__);raise SystemExit(2)
+    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build','profile'):print(__doc__);raise SystemExit(2)
     if a==['setup']:setup()
     else:
         sys.path.insert(0,ROOT+'/tools');sys.dont_write_bytecode=True;import config as C
         if a==['check']:check(C,'--allow-untested' in o);print('Everything needed is there.')
-        else:build(C,'--allow-untested' in o)
+        elif a==['profile'] and os.path.exists(C.WORK+'/build.json'):profile(C)
+        else:
+            build(C,'--allow-untested' in o)
+            if a==['profile']:profile(C)

@@ -6,6 +6,7 @@
 !/build.py
 !/settings.example.ini
 !/data/
+!/docs/
 !/src/
 !/tools/
 !/tests/
@@ -14,6 +15,7 @@ __pycache__/
 /tools/cache/
 /tests/_run/
 /tests/ray*/
+/tests/tour*/
 *.esm
 *.esp
 *.bsa
