@@ -2,7 +2,7 @@
 sampled over their trunk and leaf triangles."""
 import hashlib,struct,re,os,math,pickle,random,collections,time
 from multiprocessing import Pool
-import obnif,config
+import obnif,config,hidden
 from tes4 import z
 V=48;CACHE=config.WORK+'/voxels.pickle';_b=None
 def key(x,y,q):return (int(x//V)+2048)<<24|(int(y//V)+2048)<<12|(int(q//V)+2048)
@@ -42,10 +42,10 @@ def voxels(models,procs=1):
         os.replace(CACHE+'.tmp',CACHE)
     return D
 def used(R):
-    "Models of every building piece in Cyrodiil and its city worlds."
-    B={r.id:r for r in R if r.type in('STAT','DOOR','ACTI')};W={r.id for r in R if r.type=='WRLD' and r.d().get(b'WNAM')==struct.pack('<I',0x3c)}|{0x3c};n=set()
+    "Models of every visible building piece in Cyrodiil and its city worlds."
+    HID=hidden.hidden(R);B={r.id:r for r in R if r.type in('STAT','DOOR','ACTI')};W={r.id for r in R if r.type=='WRLD' and r.d().get(b'WNAM')==struct.pack('<I',0x3c)}|{0x3c};n=set()
     for r in R:
-        if r.type=='REFR' and r.world in W:n.add(struct.unpack('<I',r.d()[b'NAME'])[0])
+        if r.type=='REFR' and r.world in W and r.id not in HID:n.add(struct.unpack('<I',r.d()[b'NAME'])[0])
     return sorted(m for m in {z(B[i].d().get(b'MODL',b'\0')).lower() for i in n if i in B} if re.match(r'architecture|dungeons',m))
 def rot(rx,ry,rz):  # engine order for objects: about -Z, then -Y, then -X
     cx,sx,cy,sy,cz,sz=math.cos(rx),math.sin(rx),math.cos(ry),math.sin(ry),math.cos(rz),math.sin(rz)

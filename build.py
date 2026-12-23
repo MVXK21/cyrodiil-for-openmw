@@ -48,7 +48,7 @@ def setup():
     old=configparser.ConfigParser(interpolation=None);old.read(SETTINGS,encoding='utf-8-sig');out={};cand=candidates()
     for k in KEYS:
         now=old.get('paths',k,fallback='').strip()
-        hit=[p for p in dict.fromkeys(cand[k]) if has(p,MARK[k])]
+        hit=[p for p in {p.lower():p for p in reversed(cand[k])}.values() if has(p,MARK[k])][::-1]
         out[k]=now if now and has(now,MARK[k]) else hit[0] if hit else ''
         print('%-17s %s'%(k,out[k] or '*** not found: please fill it in (the folder that holds %s)'%MARK[k])+(' (kept)' if out[k] and out[k]==now else ''))
         if len(hit)>1 and out[k]!=now:print(' '*18+'also found: '+'; '.join(hit[1:4]))
