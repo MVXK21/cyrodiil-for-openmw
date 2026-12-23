@@ -66,7 +66,13 @@ def clip(w,m,x,y,g,s,a,E):
     lo=min(v[2] for v in p[0])
     if any(BLD.hit(E,f(v)) for v in p[0] if (v[2]-lo)*s>100):return 1,1.
     return 0,sum(BLD.hit(E,f(v)) for v in p[1])/len(p[1])
-def settle(w,m,x,y,g,s,a,k):
+def foothill(i,shrub,gy,h,m):
+    "The Heartlands reach up to Bruma: from 15,000 units height the mix turns into that of the Jeralls, and most red maples go. Returns (plant, region)."
+    q=random.Random(i*7+1);up=(h-15000)/5000
+    if q.random()<up:return draw(q,P['jerall'][shrub]),'jerall'
+    if m in hl and q.random()<.85:return draw(q,[(3,broad),(2,vm),(2,kp),(1,palm)]),'heart'
+    return m,'heart'
+def settle(w,m,x,y,g,s,a,k,rnd5=rnd5):
     "Keep the tree if it is clear of buildings; else turn it, then try a compact palm, then give up (None)."
     if m not in PTS:PTS[m]=collide.treepoints(model[m].replace('\\','/'))
     if not PTS[m]:return m,s,a
@@ -134,6 +140,26 @@ for r in R:
                 base+=dl[row*33];c=base;h.append([c*8])
                 for q in range(1,33):c+=dl[row*33+q];h[-1].append(c*8)
             (H if inbox else H2)[g]=h
+ROADTEX={r.id for r in R if r.type=='LTEX' and re.search('road|path|cobble',z(r.d()[b'EDID']).lower())}
+import functools
+@functools.lru_cache(4000)
+def layers(g):  # quadrant -> (base texture, [(texture,{point:opacity})])
+    q={i:[0,[]] for i in range(4)}
+    for a,b in tes4.subs(landrec[g].data()):
+        if a==b'BTXT':q[b[4]][0]=struct.unpack_from('<I',b)[0]
+        elif a==b'ATXT':cur=(struct.unpack_from('<I',b)[0],{});q[b[4]][1].append(cur)
+        elif a==b'VTXT':
+            for o in range(0,len(b),8):p,_,v=struct.unpack_from('<HHf',b,o);cur[1][p]=v
+    return q
+def roadness(x,y): # 0 to 1: how much of the ground here is painted as road
+    g=(int(x//4096),int(y//4096))
+    if g not in landrec:return 0.
+    c=min(31.99,(x-g[0]*4096)/128);w=min(31.99,(y-g[1]*4096)/128);qx,qy=int(c//16),int(w//16)
+    base,al=layers(g)[qx+2*qy];p=round(w-16*qy)*17+round(c-16*qx);v=1. if base in ROADTEX else 0.
+    for t,o in al:a=o.get(p,0);v=v*(1-a)+(a if t in ROADTEX else 0)
+    return v
+def onroad(x,y):return any(roadness(x+a,y+b)>.35 for a,b in((0,0),(90,0),(-90,0),(0,90),(0,-90)))
+OFFROAD=set();cleared=collections.Counter() # plants left off the road; they stay in 'placed' and 'occ' so that nothing else moves
 def ht(x,y):
     g=(int(x//4096),int(y//4096));h=H.get(g)
     if not h:return None
@@ -157,9 +183,18 @@ for r in R:
     if m2!=m:
         m=m2
         if crowded and SIZE[m]>LIMIT:m=rnd4.choice(palmup)
+    k5=rnd5;was=m,k
+    if k=='heart' and r.world==TAM and y//4096>26:
+        m2,k2=foothill(r.id,shrub,y//4096,zz,m)
+        if m2!=m:
+            m,k,k5=m2,k2,random.Random(r.id)
+            if SIZE[m]>LIMIT and (crowded or near_building(r.world,x,y,fort)):m=k5.choice(SMALL[k])
+            cleared['foothill plants changed']+=1
     cnt[k]+=1;s=rnd.uniform(.85,1.2);yaw=rnd.uniform(0,6.283)
-    fit=settle(r.world,m,x,y,zz,s,yaw,k)
+    if k5 is not rnd5:settle(r.world,was[0],x,y,zz,s,yaw,was[1]) # draws the same random numbers as before, so that no other plant changes
+    fit=settle(r.world,m,x,y,zz,s,yaw,k,k5)
     if not fit:GONE.add(r.id);continue
+    if r.world==TAM and roadness(x,y)>.5:GONE.add(r.id);OFFROAD.add((x,y));cleared["Oblivion's own trees on roads"]+=1
     m,s,yaw=fit
     if r.world==TAM and not shrub:placed.append((x,y,zz,m,s,yaw))
     if r.world!=TAM:own[r.world].append((x,y,k))
@@ -170,7 +205,7 @@ for r in R:
         elif a==b'XSCL':continue
         b+=sr(a,c)
     b+=sr(b'XSCL',struct.pack('<f',s))
-    over[r.world,r.cell,r.grp].append(rec(b'REFR',r.id,b,r.flags&~0x40000))
+    if r.id not in GONE:over[r.world,r.cell,r.grp].append(rec(b'REFR',r.id,b,r.flags&~0x40000))
     if r.world==TAM and BOX[0]<x<BOX[1] and BOX[2]<y<BOX[3]:
         occ[int(x//512),int(y//512)].append((x,y,60));anchors.append((x,y))
     elif r.world==TAM:
@@ -190,6 +225,7 @@ while made<EXTRA and tries<EXTRA*40:
     fit=settle(TAM,m,x,y,g0,q,yaw,'black');occ[int(x//512),int(y//512)].append((x,y,60))
     if not fit:continue
     m,q,yaw=fit;placed.append((x,y,g0,m,q,yaw))
+    if onroad(x,y):OFFROAD.add((x,y));cleared['added plants on roads']+=1;continue
     over[TAM,grid[g],9].append(rec(b'REFR',i,sr(b'NAME',struct.pack('<I',stat(m)))+sr(b'DATA',struct.pack('<6f',x,y,g0+LIFT[m]*q,0,0,yaw))+sr(b'XSCL',struct.pack('<f',q))))
 # --- second pass. Also keeps clear of actor spawns and the spots where doors put the player down
 for g,l in occ2.items():occ[g].extend(l)
@@ -217,10 +253,34 @@ def plant(rn,src,count,where):
         if not fit:continue
         m,q,yaw=fit;i=nid[0];nid[0]+=1;assert i<0x1000000
         if not sh:placed.append((x,y,g0,m,q,yaw))
+        if onroad(x,y):OFFROAD.add((x,y));cleared['added plants on roads']+=1;continue
         over[TAM,grid[g],9].append(rec(b'REFR',i,sr(b'NAME',struct.pack('<I',stat(m)))+sr(b'DATA',struct.pack('<6f',x,y,g0+LIFT[m]*q,0,0,yaw))+sr(b'XSCL',struct.pack('<f',q))))
     return wide
 wide=plant(rnd2,anchors2,WIDE,lambda k,g:k in JUNGLE);print('jungle',dict(wide))
 print('warm regions',dict(plant(random.Random(9),anchors3,WARM,lambda k,g:k and k not in JUNGLE and tropic(k,g[1])>=.75)))
+# --- fourth pass: the hills around the Imperial City. Broad trees, because small ones are culled at a distance. Own random numbers, own record
+# numbers, and kept out of 'occ', so that grass and city greenery stay where they are. The city's own island is green enough already.
+HILL=24;HC=(7,17);HR=15;ISLE=5;hid=[0xA00000];rnd8=random.Random(12);near8=collections.defaultdict(list);tc=collections.Counter((int(x//4096),int(y//4096)) for x,y,*_ in placed)
+HMIX=[(5,broad),(4,palm),(2,bw),(1,kp)]
+def spot8(x,y,r):
+    a,b=int(x//512),int(y//512)
+    return all((px-x)**2+(py-y)**2>=r*r for i in(a-1,a,a+1) for j in(b-1,b,b+1) for px,py in near8[i,j])
+for g in sorted(g for g in creg if creg[g]=='heart' and g in landrec and ISLE*ISLE<=(g[0]-HC[0])**2+(g[1]-HC[1])**2<=HR*HR):
+    X,Y=g[0]*4096,g[1]*4096;dry=sum(h_>25 for l in H.get(g,()) for h_ in l)/1089;want=round(HILL*dry)-tc[g];tries=0
+    while want>0 and tries<want*25:
+        tries+=1;cx,cy=X+rnd8.uniform(0,4096),Y+rnd8.uniform(0,4096)
+        for _ in range(3): # small groves
+            x,y=cx+rnd8.gauss(0,330),cy+rnd8.gauss(0,330);u=rnd8.random()
+            if want<=0 or not(X<=x<X+4096 and Y<=y<Y+4096):continue
+            hs=[ht(x+a,y+b) for a,b in((0,0),(90,0),(-90,0),(0,90),(0,-90))]
+            if None in hs or hs[0]<25 or max(hs)-min(hs)>200 or u<(hs[0]-15000)/5000 or blocked(x,y,90) or not spot8(x,y,230) or onroad(x,y):continue
+            m=draw(rnd8,HMIX)
+            if SIZE[m]>LIMIT and (near_building(TAM,x,y) or near_building(TAM,x,y,fort)):m=rnd8.choice(palmup)
+            fit=settle(TAM,m,x,y,min(hs),rnd8.uniform(.85,1.3),rnd8.uniform(0,6.283),'heart',rnd8)
+            if not fit:continue
+            m,q,yaw=fit;i=hid[0];hid[0]+=1;want-=1;placed.append((x,y,min(hs),m,q,yaw));near8[int(x//512),int(y//512)].append((x,y))
+            over[TAM,grid[g],9].append(rec(b'REFR',i,sr(b'NAME',struct.pack('<I',stat(m)))+sr(b'DATA',struct.pack('<6f',x,y,min(hs)+LIFT[m]*q,0,0,yaw))+sr(b'XSCL',struct.pack('<f',q))))
+print('hills around the Imperial City',hid[0]-0xA00000,'cleared',dict(cleared))
 assert not BLD.skipped,('building models that cannot be read: trees would run through them',BLD.skipped)
 print('settled beside buildings',dict(fixed),'unreadable meshes',sum(BLD.skipped.values()))
 # --- views out of the cities: a city world shows the province's terrain but none of its trees, so the real ones around it are copied in
@@ -260,7 +320,7 @@ def inside(h,x,y,margin): # counter-clockwise hull, grown by margin
         dx,dy=b_[0]-a[0],b_[1]-a[1];l=math.hypot(dx,dy) or 1
         if ((dx*(y-a[1])-dy*(x-a[0]))/l)<-margin:return False
     return True
-newcells=collections.defaultdict(list);rnd6=random.Random(10);ncopy=collections.Counter()
+newcells=collections.defaultdict(list);ncopy=collections.Counter()
 ICW=[w for w in CITY if WN[w].startswith('IC')];ICH=hull(core(ICW));HULL={}
 def newref(w,c,m,x,y,q,rx,ry,rz,sc):
     i=nid[0];nid[0]+=1;assert i<0x1000000
@@ -273,7 +333,7 @@ for w in CITY if VIEW else ():
     x0,x1,y0,y1=(min(p[0] for p in C_),max(p[0] for p in C_),min(p[1] for p in C_),max(p[1] for p in C_));V_=VIEW*4096
     for x,y,g0,m,q,yaw in placed:
         d_=max(x0-x,x-x1,y0-y,y-y1)
-        if d_>V_ or inside(h,x,y,300) or d_>5*4096 and rnd6.random()<.4:continue
+        if d_>V_ or inside(h,x,y,300) or d_>5*4096 and random.Random(f'{WN[w]} {x:.0f} {y:.0f}').random()<.4 or (x,y) in OFFROAD:continue
         if any((x-a)**2+(y-b_)**2<40000 for a,b_,_ in own[w]):continue
         if m not in PTS:PTS[m]=collide.treepoints(model[m].replace('\\','/'))
         E=PTS[m] and BLD.near(w,x,y,PTS[m][2]*q)
@@ -287,7 +347,6 @@ print('trees seen from cities',dict(ncopy),'new cells',sum(map(len,newcells.valu
 # and sunk about as deep as SHOTN's and PC's own grass plugins do it (ferns about 30 units, grass 7-14).
 if GRASS:
     from nifbounds import nif
-    import functools
     rnd3=random.Random(6);Z0={}
     grassy={r.id for r in R if r.type=='LTEX' and b'GNAM' in r.d()};names={r.id:z(r.d()[b'EDID']) for r in R if r.type=='LTEX'}
     moss={i for i,n in names.items() if n in('TerrainBWMossDirt','TerrainBWSandMoss','TerrainBWSandMossRocks')}
@@ -297,15 +356,6 @@ if GRASS:
     MIX['gold']=LUSH[:3]+[(5,ids(C+r'gc_grass[12]_0\d'))];MIX['weald']=LUSH+[(3,ids(C+r'gh_grass1_0\d'))];MIX['colov']=LUSH[:3]+[(4,ids(C+r'ch_grass_\d+'))]
     eleph=ids(C+r'_elephantgrassgrp_0[12]');reed=ids(r't_glb_flora_reed_0[1-6]')
     for m in {m for M_ in MIX.values() for _,l in M_ for m in l}|set(eleph+reed):Z0[m]=-nif(model[m].replace('\\','/'))[0]
-    @functools.lru_cache(400)
-    def layers(g):  # quadrant -> (base texture, [(texture,{point:opacity})])
-        q={i:[0,[]] for i in range(4)}
-        for a,b in tes4.subs(landrec[g].data()):
-            if a==b'BTXT':q[b[4]][0]=struct.unpack_from('<I',b)[0]
-            elif a==b'ATXT':cur=(struct.unpack_from('<I',b)[0],{});q[b[4]][1].append(cur)
-            elif a==b'VTXT':
-                for o in range(0,len(b),8):p,_,v=struct.unpack_from('<HHf',b,o);cur[1][p]=v
-        return q
     def ground(x,y):
         g=(int(x//4096),int(y//4096))
         if g not in landrec:return None
@@ -394,7 +444,7 @@ if GRASS:
                     m=draw(rnd3,MIX[k])
                     if put(w,c,m,x,y,h,rnd3.uniform(.6,1),sinkof(m)):cc[WN[w],'grass']+=1
     print('inside cities',dict(cc),'rejected',cw.most_common(9))
-print('last id',hex(nid[0]))
+print('last id',hex(nid[0]));assert nid[0]<0xA00000
 stats=b''.join(rec(b'STAT',i,sr(b'EDID',('PCT_'+k).encode()+b'\0')+sr(b'MODL',model[k].encode('cp1252')+b'\0')+sr(b'MODB',struct.pack('<f',600))) for k,i in new.items())
 # --- rebuild the master with swapped refs, extra refs and no quests/dialogue/actors
 swap={};extra=collections.defaultdict(list)
@@ -411,7 +461,44 @@ for r in R:
     if r.type=='REFR' and r.world in TAMKIDS and r.id not in GONE:
         t=B.get(struct.unpack('<I',r.d()[b'NAME'])[0])
         if t and t.type!='TREE' and b'MODL' in t.d() and 'meshes\\'+z(t.d()[b'MODL']).lower().replace('/','\\') not in have:gate.add(r.id)
+# Rune stones with a glowing face: OpenMW draws the glow as a solid green slab, so they become the plain stone of the same shape.
+plain={z(r.d().get(b'MODL',b'')).lower():r.id for r in R if r.type=='STAT'};glow=0
+for r in R:
+    if r.type=='REFR' and r.world in TAMKIDS and r.id not in GONE and r.id not in swap:
+        t=B.get(struct.unpack('<I',r.d()[b'NAME'])[0]);q=re.fullmatch(r'(.*runestoneext\d+)glyph\d+\w?(\.nif)',z(t.d().get(b'MODL',b'')).lower()) if t else None
+        if q:
+            swap[r.id]=rec(b'REFR',r.id,b''.join(sr(a,struct.pack('<I',plain[q[1]+q[2]]) if a==b'NAME' else c) for a,c in tes4.subs(r.data())),r.flags&~0x40000);glow+=1
+print('glowing rune stones made plain',glow)
 GONE|=gate;print('dropped, model not in Oblivion itself',len(gate))
+# Place names. OpenMW and many mods show a cell's editor ID as its name, so the countryside gets none and every named cell of a city world gets the
+# city's name. coc goes to the last cell with a name, so the arrival cell of each city (PLACE) is written at the end of its world.
+IC='Imperial City, '
+PLACE={'LeyawiinWorld':('Leyawiin','LeyawiinExterior15'),'BrumaWorld':('Bruma','BrumaExterior05'),'BravilWorld':('Bravil','BravilPlaza'),'AnvilWorld':('City of Anvil','AnvilExterior02'),
+ 'CheydinhalWorld':('Cheydinhal','CheydinhalExterior07'),'SkingradWorld':('Skingrad','SkingradExterior'),'ChorrolWorld':('Chorrol','ChorrolExterior14'),'KvatchPlaza':('Kvatch','KvatchMainPlaza'),
+ 'ICMarketDistrict':(IC+'Market District','ICMarketDistrict01'),'ICTalosPlazaDistrict':(IC+'Talos Plaza District','ICTalosPlazaDistrict03'),'ICTempleDistrict':(IC+'Temple District','ICTempleDistrict03'),
+ 'ICElvenGardensDistrict':(IC+'Elven Gardens District','ICElvenGardensDistrict02'),'ICArboretumDistrict':(IC+'Arboretum','ICArboretum02'),'ICImperialPalace':(IC+'Green Emperor Way','ICPalace05'),
+ 'ICTheArcaneUniversity':(IC+'Arcane University','ICTheArcaneUniversity01'),'ICArenaDistrict':(IC+'Arena District','ICArena01'),'ICImperialPrisonDistrict':(IC+'Prison District','ICImperialLegionHQ05')}
+# shown on the map and in the corner where a cell has no name of its own ('City of Anvil', because Project Cyrodiil has its own Anvil)
+WFULL={'Tamriel':'Cyrodiil','AnvilCastleCourtyardWorld':'City of Anvil'}|{w:n for w,(n,_) in PLACE.items()}
+cellname={r.id:z(r.d().get(b'EDID',b'\0')) for r in cells.values()};named=collections.Counter()
+main={r.id:r.world for r in cells.values() if r.world and PLACE.get(WN[r.world],(0,0))[1]==cellname[r.id]};assert len(main)==len(PLACE),main
+def rename(i,raw): # exterior CELL and WRLD records
+    r=B[i]
+    if r.type=='WRLD':
+        n=WFULL.get(WN[i])
+        if not n:return raw
+        l=[(a,b) for a,b in tes4.subs(r.data()) if a!=b'FULL'];l.insert(1,(b'FULL',n.encode()+b'\0'))
+    else:
+        if not cellname[i]:return raw
+        if not r.world: # Oblivion has unused rooms called 'Leyawiin', 'Bruma'...: coc would go there
+            if cellname[i] not in CITYNAMES:return raw
+            n=cellname[i]+'HoldingCell'
+        else:n=PLACE.get(WN[r.world],('',))[0]
+        l=[(a,b) for a,b in tes4.subs(r.data()) if a!=b'EDID'];named['kept' if n else 'cleared']+=1
+        if n:l.insert(0,(b'EDID',n.encode()+b'\0'))
+    return rec(r.type.encode(),i,b''.join((sr(b'XXXX',struct.pack('<I',len(b)))+a+b'\0\0'+b) if len(b)>65535 else sr(a,b) for a,b in l),r.flags&~0x40000)
+CITYNAMES={n for n,_ in PLACE.values()}|{'Anvil'}
+tail={} # arrival cells, taken out of their block and written last
 nrec=[0]
 DROP={b'INFO',b'DIAL',b'QUST',b'PACK',b'IDLE',b'CSTY',b'LSCR',b'SCPT',b'ROAD'};DROPREF={b'ACHR',b'ACRE',b'PGRD'}
 lvl={r.id for r in R if r.type=='LVLC'}
@@ -434,6 +521,7 @@ def build(p,e):
             lab=src[p+8:p+12];gt=struct.unpack_from('<i',src,p+12)[0]
             if not(gt==0 and lab in DROP):
                 b=build(p+20,p+n)
+                own_=struct.unpack('<I',lab)[0] if gt in(1,6) else None
                 if gt==0 and lab==b'STAT':b+=stats
                 if gt==9:
                     x=extra.pop(struct.unpack('<I',lab)[0],None)
@@ -444,15 +532,25 @@ def build(p,e):
                     for c,(gx,gy) in newcells[struct.unpack('<I',lab)[0]]:
                         q+=rec(b'CELL',c,sr(b'DATA',b'\x02')+sr(b'XCLC',struct.pack('<ii',gx,gy)))+grp(struct.pack('<I',c),6,temp(c));nrec[0]+=1
                     gx,gy=newcells[struct.unpack('<I',lab)[0]][0][1];b+=grp(struct.pack('<hh',gy//32,gx//32),4,grp(struct.pack('<hh',gy//8,gx//8),5,q))
-                o.append(b'GRUP'+struct.pack('<I',len(b)+20)+src[p+8:p+20]+b)
+                if gt==1:
+                    for c,w in main.items():
+                        if w==own_:
+                            gx,gy=struct.unpack_from('<ii',cells[c].d()[b'XCLC']);b+=grp(struct.pack('<hh',gy//32,gx//32),4,grp(struct.pack('<hh',gy//8,gx//8),5,b''.join(tail.pop(c))))
+                q=b'GRUP'+struct.pack('<I',len(b)+20)+src[p+8:p+20]+b
+                if gt==6 and own_ in main:tail[own_].append(q)
+                else:o.append(q)
             p+=n;continue
         q=p+20+n
         if t not in DROPREF and not(t==b'REFR' and i in GONE):
-            o.append(swap.get(i) or src[p:q]);nrec[0]+=1
-            if t==b'CELL' and i in extra and i not in has6:o.append(grp(struct.pack('<I',i),6,temp(i)))
+            x=swap.get(i) or src[p:q];nrec[0]+=1;to=o
+            if t in(b'CELL',b'WRLD'):x=rename(i,x)
+            if t==b'CELL' and i in main:to=tail.setdefault(i,[])
+            to.append(x)
+            if t==b'CELL' and i in extra and i not in has6:to.append(grp(struct.pack('<I',i),6,temp(i)))
         p=q
     return b''.join(o)
 hl=struct.unpack_from('<I',src,4)[0];body=build(20+hl,len(src))
+assert not tail;print('place names',dict(named))
 hd=sr(b'HEDR',struct.pack('<fII',1.0,nrec[0],0x01000000))+sr(b'CNAM',b'pilot\0')
 out=rec(b'TES4',0,hd,1)+body
 os.makedirs(os.path.dirname(OUT),exist_ok=True);open(OUT+'.tmp','wb').write(out);os.replace(OUT+'.tmp',OUT)

@@ -25,7 +25,15 @@ INSTALL
 This mod changes no lighting, weather looks, fonts or textures of your game. To replace one of its models or textures, load yours after it.
 
 GETTING THERE
-  There is no travel connection yet. Open the console and type for example:  coc "LeyawiinExterior15"
+  There is no travel connection yet. Open the console and type for example:  coc "Leyawiin"
+
+  Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"
+  (also Talos Plaza District, Temple District, Elven Gardens District, Arboretum, Green Emperor Way, Arcane University, Arena District, Prison District).
+
+SEEING FURTHER (optional, costs performance)
+  Cyrodiil has high mountains and long views. If land ends in empty sky or distant hills look bare, raise these in settings.cfg:
+       [Camera]   viewing distance = 120000            (from Bruma about 200000)
+       [Terrain]  object paging min size = 0.04        (smaller shows more distant trees)
 
 FOR MODDERS
   CyrodiilWorld.esm is a TES4-format master. Oblivion's own records keep their Oblivion form IDs; records added by the converter start at 0x800000.
