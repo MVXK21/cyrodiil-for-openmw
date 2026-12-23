@@ -1,6 +1,7 @@
 # Only our own work is tracked. Everything else is ignored unless listed here, because built files contain Bethesda's data.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/build.py
 !/settings.example.ini
