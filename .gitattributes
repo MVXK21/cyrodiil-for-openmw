@@ -1,2 +1,8 @@
 * text=auto eol=lf
 *.omwaddon binary
+# Not in the download for users (build.py package, and GitHub's own "Download ZIP"): tools only developers need
+/tests export-ignore
+/testtools export-ignore
+/docs export-ignore
+*.ps1 export-ignore
+*.sh export-ignore

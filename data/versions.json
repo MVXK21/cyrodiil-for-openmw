@@ -45,6 +45,7 @@
   "CyrodiilNPCs.omwaddon": "5aa8a565432cac59ad9334936108b473ede83f67",
   "scripts/cyrodiil/spawns.lua": "f4bbbb1109cf658d335c9532866deb7488550f79",
   "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
-  "models, textures and sounds": "ec6f2cdb33bbef865dbaae8afac14f401904563e"
+  "models, textures and sounds": "ec6f2cdb33bbef865dbaae8afac14f401904563e",
+  "handwritten scripts": "a1de06ac2c61cd6d3141e3490e5f71aed0a67943"
  }
 }

@@ -27,7 +27,12 @@ Its README.txt tells how to install it. `python build.py profile` also makes a s
 
 The mod contains data from your copy of Oblivion. Do not share it: share the converter.
 
+## One download, one result
+The download is the same file everywhere, and it makes the same mod for everybody. At the end the converter compares every file of the mod with the
+release and says so; anything else is marked as unofficial. The test tools (`tests/`, `testtools/`, `*.ps1`) are only in the GitHub repository.
+
 ## For developers
+- `python build.py package` packs the committed converter into the zip that is offered on every site
 - `tools/collide.py` building shapes, `build_trees.py` the world, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` which plant grows where
 - `tools/reach.py` which worlds, interiors and records belong to Cyrodiil, `numbering.py` the permanent record numbers, `release.py` the official or unofficial mark
 - `examples/quest/` a small working quest for modders to copy

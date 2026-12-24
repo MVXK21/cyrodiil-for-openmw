@@ -15,6 +15,7 @@
 !/testtools/
 __pycache__/
 /tools/cache/
+/cyrodiil-converter-*.zip
 /tests/_run/
 /tests/ray*/
 /tests/tour*/

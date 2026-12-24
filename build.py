@@ -6,6 +6,7 @@
   python build.py profile   also make a separate OpenMW profile with nothing but this mod and what it needs, to try it out
 
   python build.py accept    for developers: make the last build the official result of the release named in data/versions.json
+  python build.py package   for developers: pack the committed converter into the one zip that is offered everywhere
 
 Options:  --allow-untested   go on with game or mod versions this release was not tested with; the mod is then marked as unofficial
 The game and mod folders are only read, and your OpenMW settings are not touched.
@@ -136,6 +137,23 @@ def mark(C,official):
     import release
     for f in release.FILES:release.mark(C.BUILD+'/'+f,official)
     readme(C,official)
+def handwritten(C):
+    "The mod's own scripts as they are in the finished folder: (fingerprint, files that belong to nothing). README.txt differs on purpose."
+    src=ROOT+'/src/mod';mine=sorted(os.path.relpath(os.path.join(d,f),src).replace('\\','/') for d,_,fs in os.walk(src) for f in fs if f!='README.txt')
+    known={x.lower() for x in(*mine,*PLUGINS,'README.txt')}
+    odd=[f for d,_,fs in os.walk(C.BUILD) for f in(os.path.relpath(os.path.join(d,x),C.BUILD).replace('\\','/') for x in fs) if f.lower() not in known and f.split('/')[0].lower() not in('meshes','textures','sound')]
+    return hashlib.sha1('\n'.join(f+' '+sha(C.BUILD+'/'+f) for f in mine).encode()).hexdigest(),odd
+def package():
+    "The converter as users get it: the committed files, without what .gitattributes marks as export-ignore. The same commit always gives the same zip."
+    git=lambda *a:subprocess.run(['git',*a],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
+    if git('status','--porcelain'):raise SystemExit('There are changes that are not committed. Commit them first.')
+    v=json.load(open(REF,encoding='utf8'))['release'];n='cyrodiil-converter-'+v;fn=ROOT+'/'+n+'.zip'
+    git('archive','--format=zip','--prefix='+n+'/','-o',fn,'HEAD')
+    import zipfile
+    names=[i.filename for i in zipfile.ZipFile(fn).infolist() if not i.is_dir()]
+    bad=[x for x in names if not re.search(r'(?i)\.(py|json|txt|md|ini|cfg|lua|omwscripts)$|/LICENSE$|/\.git\w+$|/examples/quest/\w+\.omwaddon$',x)]
+    if bad:os.remove(fn);raise SystemExit('These files do not belong in the download: '+', '.join(bad))
+    print('%s\n%d files, %.1f MB, sha1 %s\nOffer this same file on every site.'%(fn,len(names),os.path.getsize(fn)/1e6,sha(fn)))
 def build(C,loose):
     t0=time.time();ref,got,tested=check(C,loose)
     if running():raise C.Problem('OpenMW is running. Close it first: it reads the mod while you play.')
@@ -150,7 +168,8 @@ def build(C,loose):
     import release
     shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True)
     out={f:(release.sha if f in release.FILES else sha)(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))
-    diff=[f for f in out if out[f]!=ref['outputs'].get(f)];mark(C,tested and not diff)
+    out['handwritten scripts'],odd=handwritten(C)
+    diff=[f for f in out if out[f]!=ref['outputs'].get(f)]+['files that are not part of the mod: '+', '.join(odd[:5])]*bool(odd);mark(C,tested and not diff)
     json.dump({'release':ref['release'],'tested':tested,'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)
     print('\nDone in %.0f s. The mod is in %s\nREADME.txt in that folder tells how to install it.'%(time.time()-t0,C.BUILD))
     if tested and not diff:print('The result is identical to release %s.'%ref['release'])
@@ -168,8 +187,9 @@ def accept(C):
     mark(C,True);print('This is now release %s. Build once more: it must report an identical result.'%ref['release'])
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if not x.startswith('--')];o=set(sys.argv[1:])-set(a)
-    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build','profile','accept'):print(__doc__);raise SystemExit(2)
+    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build','profile','accept','package'):print(__doc__);raise SystemExit(2)
     if a==['setup']:setup()
+    elif a==['package']:package()
     else:
         sys.path.insert(0,ROOT+'/tools');sys.dont_write_bytecode=True;import config as C
         if a==['check']:check(C,'--allow-untested' in o);print('Everything needed is there.')
