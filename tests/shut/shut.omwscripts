@@ -1,0 +1,2 @@
+GLOBAL: scripts/shut.lua
+PLAYER: scripts/unpause.lua

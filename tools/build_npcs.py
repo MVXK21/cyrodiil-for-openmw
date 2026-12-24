@@ -1,10 +1,16 @@
-"""CyrodiilNPCs.omwaddon (new NPCs mixed from Project Cyrodiil records) + scripts/cyrodiil/spawns.lua, for all of Cyrodiil."""
+"""CyrodiilNPCs.omwaddon (people mixed from Project Cyrodiil's) + scripts/cyrodiil/spawns.lua, for all of Cyrodiil.
+
+Who lives where is written down and does not change: data/numbers/cast.txt has the people, spawns.txt what stands where. Append only.
+  cast.txt    ID | name | face from | clothes, class and stats from (IDs in Project Cyrodiil) | how far they wander, or "fights"
+  spawns.txt  place | who | n person, c creature, w swimmer | direction, for path points.   A place is an Oblivion actor's number, or cell/path point
+Only Oblivion actors, city worlds and pools missing from the lists are made up here, each with its own random numbers, so nobody depends on anybody
+else. "python build.py accept" then adds them to the lists."""
 import struct,random,re,collections,math
-import tes3,tes4,config
+import tes3,tes4,config,reach,release,numbering
 config.ready()
 from tes4 import z
 import json,hidden
-rnd=random.Random(7);TAM=0x3c
+TAM=0x3c
 R=tes4.load();B={r.id:r for r in R};cells={r.id:r for r in R if r.type=='CELL'}
 rname={r.id:z(r.d()[b'EDID']) for r in R if r.type=='RACE'}
 # --- donors
@@ -24,9 +30,25 @@ foes=[p for p in pc if not p['guard'] and re.search(r'_D_|pirate|bandit|smuggl|n
 MAGE=re.compile('mage|sorc|witch|necro|warlock|heal|priest|conj|battle',re.I)
 print('foes',len(foes),'mages',sum(bool(MAGE.search(p['cls'])) for p in foes+good));print('donors',{k:len(v) for k,v in by.items() if len(v)>3})
 RM={'HighElf':'High Elf','DarkElf':'Dark Elf','WoodElf':'Wood Elf'}
-used=set(p['name'] for p in pc);recs=[];gen=[]
-SKIP={'SCRI','NAME','FNAM','ANAM','NPCS','AI_W','AI_T','AI_F','AI_E','AI_A','CNDT','DODT','DNAM','XSCL','NPCO','AIDT','FLAG','CNAM','NPDT','DELE'}
-def make(race,sex,wander):
+CAST=numbering.lines('cast');SPAWN=numbering.lines('spawns');used={p['name'] for p in pc}|{l.split('|')[1] for l in CAST};recs=[]
+donor={p['id']:p for p in pc}
+rnd=None
+def seed(what): # a fresh stream of random numbers for every newcomer
+    global rnd
+    rnd=random.Random(what)
+def build(line):
+    "One line of the cast as a record: face of one Project Cyrodiil person, everything else from another."
+    i,nm,a,b,how=line.split('|')
+    if not(a in donor and b in donor):raise SystemExit('%s is made from %s and %s, but Project Cyrodiil no longer has both'%(i,a,b))
+    a,b=donor[a],donor[b];g=a['g'];fights=how=='fights';ai=bytearray(b['g']['AIDT']);ai[2]=90 if fights else 30;ai[8:12]=bytes(4) # no services
+    s=[('NAME',i.encode()+b'\0')]+([('MODL',g['MODL'])] if 'MODL' in g else [])
+    s+=[('FNAM',nm.encode('cp1252')+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',b['g']['NPDT']),('FLAG',g['FLAG'])]
+    s+=[('NPCO',c) for t,c in b['s'] if t=='NPCO' and not re.match(rb'(?i).{4}(pc_|.*key|.*note)',c)]
+    if fights:s+=[(t,c) for t,c in b['s'] if t=='NPCS']
+    return tes3.rec('NPC_',s+[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',256 if fights else int(how),5,0,bytes([60,20,10,0,0,0,0,0]),1))])
+def make(i,race,sex,wander):
+    "A new person. The ID tells which Oblivion actor or spot they stand for."
+    if any(l.startswith(i+'|') for l in CAST):return i
     pool=by.get((race,sex)) or by['Imperial',sex];a=rnd.choice(pool)
     # outfit donor: same sex; beasts only from beasts (boots/helmets don't fit)
     beast=race in('Argonian','Khajiit')
@@ -35,26 +57,16 @@ def make(race,sex,wander):
     for _ in range(60):
         f=rnd.choice(same)['name'].split();l=rnd.choice(same)['name'].split();nm=f[0]+(' '+l[-1] if len(l)>1 else '')
         if nm not in used:break
-    used.add(nm);i='CYP_npc_%04d'%len(recs);g=a['g']
-    ai=bytearray(b['g']['AIDT']);ai[2]=30;ai[8:12]=bytes(4) # no services
-    s=[('NAME',i.encode()+b'\0'),('MODL',g['MODL']) if 'MODL' in g else None,('FNAM',nm.encode('cp1252')+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',b['g']['NPDT']),('FLAG',g['FLAG'])]
-    s=[x for x in s if x]+[('NPCO',c) for t,c in b['s'] if t=='NPCO' and not re.match(rb'(?i).{4}(pc_|.*key|.*note)',c)]
-    s+=[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',wander,5,0,bytes([60,20,10,0,0,0,0,0]),1))]
-    recs.append(tes3.rec('NPC_',s));return i
-def hostile(role):
-    """A shared pool per role: bandit/marauder fighters, mage types, vampires."""
-    pool=HP.setdefault(role,[])
-    if len(pool)<HN[role] :
-        mage=role in('necromancer','conjurer')
-        src=[p for p in foes+good if bool(MAGE.search(p['cls']))==mage and (mage or p in foes or re.search('warrior|rogue|archer|knight|barbarian|scout',p['cls'],re.I))]
-        b=rnd.choice(src);a=rnd.choice([p for p in by[grpof(b['race']),b['sex']] or [b] if p['race']==b['race']] or [b]);g=a['g'];ai=bytearray(b['g']['AIDT']);ai[2]=90;ai[8:12]=bytes(4)
-        i='CYP_%s_%02d'%(role,len(pool));l=[('NAME',i.encode()+b'\0')]+([('MODL',g['MODL'])] if 'MODL' in g else [])
-        l+=[('FNAM',role.capitalize().encode()+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',b['g']['NPDT']),('FLAG',g['FLAG'])]
-        l+=[(t,c) for t,c in b['s'] if t=='NPCO' and not re.match(rb'(?i).{4}(pc_|.*key|.*note)',c)]+[(t,c) for t,c in b['s'] if t=='NPCS']
-        l+=[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',256,5,0,bytes([60,20,10,0,0,0,0,0]),1))]
-        recs.append(tes3.rec('NPC_',l));pool.append(i);return i
-    return rnd.choice(pool)
-HP={};HN={'bandit':40,'marauder':30,'necromancer':25,'conjurer':25,'vampire':20,'cultist':15}
+    else:raise SystemExit('no unused name left for '+i+': add this person to data/numbers/cast.txt by hand') # every name is unique
+    used.add(nm);CAST.append('%s|%s|%s|%s|%d'%(i,nm,a['id'],b['id'],wander));return i
+HN={'bandit':40,'marauder':30,'necromancer':25,'conjurer':25,'vampire':20,'cultist':15}
+HP={r:[l.split('|')[0] for l in CAST if re.match('CYP_%s_\\d+\\|'%r,l)] for r in HN}
+for role,n in HN.items(): # shared pools: fighters, mages, vampires
+    while len(HP[role])<n:
+        i='CYP_%s_%02d'%(role,len(HP[role]));seed(i);mage=role in('necromancer','conjurer')
+        b=rnd.choice([p for p in foes+good if bool(MAGE.search(p['cls']))==mage and (mage or p in foes or re.search('warrior|rogue|archer|knight|barbarian|scout',p['cls'],re.I))])
+        a=rnd.choice([p for p in by[grpof(b['race']),b['sex']] or [b] if p['race']==b['race']] or [b]);CAST.append('%s|%s|%s|%s|fights'%(i,role.capitalize(),a['id'],b['id']));HP[role].append(i)
+def hostile(role):return rnd.choice(HP[role])
 guards=[p['id'] for p in pc if re.match(r'PC_m1_Guard_(SC|Gst|Cha)_[MF][SW]$',p['id'])]
 known={}
 for f in tes3.FILES:
@@ -121,31 +133,18 @@ def beast(e,reg):
     return None
 REG={tuple(map(int,k.split(','))):v for k,v in json.load(open(config.WORK+'/regions.json')).items()}
 HID=hidden.hidden(R);W={r.id:r.d() for r in R if r.type=='WRLD'};wn={i:z(w[b'EDID']) for i,w in W.items()}
-kids={i for i,w in W.items() if w.get(b'WNAM')==struct.pack('<I',TAM) and not re.search('MQ16|E3|Empty|TGTemple',wn[i])}
-ref={r.id:r for r in R if r.type in('REFR','ACHR','ACRE')};cn={i:z(r.d().get(b'EDID',b'\0')) for i,r in cells.items()}
-# interiors reachable on foot from Cyrodiil through visible doors
-link=collections.defaultdict(set)
-node=lambda r:('w',r.world) if r.world else ('c',r.cell)
-for r in ref.values():
-    if r.type=='REFR' and r.id not in HID and b'XTEL' in r.d():
-        t=ref.get(struct.unpack_from('<I',r.d()[b'XTEL'])[0])
-        if t:link[node(r)].add(node(t))
-seen={('w',TAM)};todo=[('w',TAM)]
-while todo:
-    for n in link[todo.pop()]:
-        if n in seen or (n[0]=='w' and n[1] not in kids) or (n[0]=='c' and re.match('SE[A-Z0-9]|Oblivion|Test',cn[n[1]])):continue
-        seen.add(n);todo.append(n)
-ints={n[1] for n in seen if n[0]=='c'};worlds={n[1] for n in seen if n[0]=='w'}
+ref={r.id:r for r in R if r.type in('REFR','ACHR','ACRE')}
+ints,worlds,_,_=reach.reach(R,HID) # the quest places of reach.py stay without people
+times=collections.Counter(struct.unpack('<I',r.d()[b'NAME'])[0] for r in ref.values() if r.type=='ACHR')
 print('reachable interiors',len(ints),'worlds',[wn[w] for w in worlds])
-sp=collections.defaultdict(list);skipped=collections.Counter()
-def key(r,p):return '%06x'%r.cell if r.world is None else '%06x:%d:%d'%(r.world,p[0]//4096,p[1]//4096)
-def add(k,i,p,rz=0,kind='n'):sp[k].append((i,*[round(v) for v in p],round(rz,2),kind))
+listed={l.split('|')[0] for l in SPAWN};skipped=collections.Counter()
+def new(place,who,kind,*yaw):SPAWN.append('|'.join((place,who,kind,*yaw)))
 def regof(p):return REG.get((int(p[0]//4096),int(p[1]//4096)),'heart')
 for r in ref.values():
-    if r.id in HID or not(r.cell in ints if r.world is None else r.world in worlds):continue
+    if '%06x'%r.id in listed or r.id in HID or not(r.cell in ints if r.world is None else r.world in worlds):continue
     d=r.d();b=B.get(struct.unpack('<I',d[b'NAME'])[0])
     if not b or b.type not in('NPC_','CREA','LVLC'):continue
-    x,y,zz,_,_,rz=struct.unpack('<6f',d[b'DATA']);bd=b.d();e=z(bd[b'EDID']);p=(x,y,zz)
+    bd=b.d();e=z(bd[b'EDID']);place='%06x'%r.id;seed(place)
     if b.type=='NPC_':
         if re.search('(?<!un)dead|corpse|^test',e,re.I):continue
         if re.search('Guard|Legion|Watch',e):i=rnd.choice(guards)
@@ -154,29 +153,38 @@ for r in ref.values():
         elif re.search('Vampire',e):i=hostile('vampire')
         elif re.search('MythicDawn',e):i=hostile('cultist')
         else:
-            rc=rname.get(struct.unpack('<I',bd[b'RNAM'])[0],'Imperial');rc=RM.get(rc,rc);i=make(rc,struct.unpack_from('<I',bd[b'ACBS'])[0]&1,256 if r.world is None else 512)
-        add(key(r,p),i,p,rz)
+            rc=rname.get(struct.unpack('<I',bd[b'RNAM'])[0],'Imperial');rc=RM.get(rc,rc);i=make('CYP_'+e+('_'+place if times[b.id]>1 else ''),rc,struct.unpack_from('<I',bd[b'ACBS'])[0]&1,256 if r.world is None else 512)
+        new(place,i,'n')
     else:
-        q=beast(e,regof(p) if r.world else 'heart')
-        if q:add(key(r,p),q[0],p,rz,'n' if q[1]=='n' else 'w' if q[1]=='w' else 'c')
+        q=beast(e,regof(struct.unpack_from('<2f',d[b'DATA'])) if r.world else 'heart')
+        if q:new(place,q[0],'c' if q[1]=='a' else q[1])
         else:skipped[re.sub(r'\d+$','',e)]+=1
 I='Imperial';MIX={'gold':[I]*8+['Redguard']*4+['Breton','Wood Elf','High Elf','Nord'],'black':[I]*4+['Argonian']*5+['Khajiit']*5+['Orc','Wood Elf','Redguard','Breton'],
  'niben':[I]*8+['Dark Elf']*3+['Argonian']*2+['Khajiit']*2+['Orc','Breton'],'valus':[I]*6+['Dark Elf']*5+['Orc','Wood Elf','Breton'],
  'jerall':[I]*4+['Nord']*8+['Breton','Dark Elf','Orc'],'colov':[I]*8+['Orc','Nord','Breton','Wood Elf','Redguard'],'weald':[I]*8+['Breton','Wood Elf','High Elf','Orc'],'heart':[I]*9+['Breton','High Elf','Redguard','Nord','Wood Elf','Khajiit','Orc','Dark Elf','Argonian']}
-npeds=collections.Counter()
-for r in R:
-    if r.type!='PGRD' or r.world not in worlds:continue
-    pts=r.d().get(b'PGRP',b'');P=[struct.unpack_from('<3f',pts,o) for o in range(0,len(pts)-15,16)];P=[p for p in P if p[2]>20]
-    if not P:continue
-    city=r.world!=TAM
-    if city and 'Kvatch' in wn[r.world]:continue
-    for p in rnd.sample(P,min(len(P),4 if city else 1)):
-        k=key(r,p);g=regof(p)
-        if city:npeds[wn[r.world]]+=1;add(k,rnd.choice(guards) if rnd.random()<.15 else make(rnd.choice(MIX[g]),rnd.randint(0,1),1024),(p[0],p[1],p[2]+10),rnd.uniform(0,6.28))
-        elif rnd.random()<.4:add(k,rnd.choice(AMB[g]),(p[0],p[1],p[2]+20),rnd.uniform(0,6.28),'c')
+lived={cells[int(p[:6],16)].world for p in listed if '/' in p};paths={}
+for r in R: # streets and paths of worlds that have nobody yet
+    if r.type!='PGRD' or r.world is None:continue
+    pts=r.d().get(b'PGRP',b'');paths[r.cell]=P=[struct.unpack_from('<3f',pts,o) for o in range(0,len(pts)-15,16)];city=r.world!=TAM
+    if r.world not in worlds or r.world in lived or city and 'Kvatch' in wn[r.world]:continue
+    N=[n for n,p in enumerate(P) if p[2]>20 and P.index(p)==n];seed('path %06x'%r.cell)
+    for n in rnd.sample(N,min(len(N),4 if city else 1)):
+        g=regof(P[n]);place='%06x/%d'%(r.cell,n);yaw=str(round(rnd.uniform(0,6.28),2))
+        if city:new(place,rnd.choice(guards) if rnd.random()<.15 else make('CYP_ped_%06x_%d'%(r.cell,n),rnd.choice(MIX[g]),rnd.randint(0,1),1024),'n',yaw)
+        elif rnd.random()<.4:new(place,rnd.choice(AMB[g]),'c',yaw)
+sp=collections.defaultdict(list);names={l.split('|')[0] for l in CAST}
+assert len({n.lower() for n in names})==len(CAST) and len({l.split('|')[0] for l in SPAWN})==len(SPAWN),'something is listed twice'
+for l in SPAWN:
+    place,i,kind,*yaw=l.split('|')
+    if i not in names and i not in guards and i.lower() not in known:raise SystemExit('spawns.txt places %s, which does not exist'%i)
+    if '/' in place:
+        c,n=place.split('/');r=cells[int(c,16)];x,y,q=paths[r.id][int(n)];q+=10 if kind=='n' else 20;rz=float(yaw[0]);home=r.id
+    else:r=ref[int(place,16)];x,y,q,_,_,rz=struct.unpack('<6f',r.d()[b'DATA']);home=r.cell
+    sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind))
+recs=[build(l) for l in CAST];numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(f):
     import os;return [('MAST',f.split('/')[-1].encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
-h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',b'Generated people of Cyrodiil',len(recs)))]+[x for f in tes3.FILES for x in mast(f)]
+h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)))]+[x for f in tes3.FILES for x in mast(f)]
 open(config.BUILD+'/CyrodiilNPCs.omwaddon','wb').write(tes3.rec('TES3',h)+b''.join(recs))
 with open(config.BUILD+'/scripts/cyrodiil/spawns.lua','w') as f:
     f.write('-- generated by tools/build_npcs.py: cell key -> flat string "record,x,y,z,yaw,kind;..."\nreturn {\n')
@@ -186,5 +194,5 @@ with open(config.BUILD+'/scripts/cyrodiil/spawns.lua','w') as f:
 L={'gold':'g','niben':'n','black':'b','heart':'h','weald':'w','colov':'c','valus':'v','jerall':'j'};xs=[g[0] for g in REG];ys=[g[1] for g in REG]
 with open(config.BUILD+'/scripts/cyrodiil/regions.lua','w') as f:
     f.write('-- generated: one letter per 4096-unit cell\nreturn {x0=%d,y0=%d,rows={\n'%(min(xs),min(ys))+''.join("'%s',\n"%''.join(L.get(REG.get((x,y)),'h') for x in range(min(xs),max(xs)+1)) for y in range(min(ys),max(ys)+1))+'}}\n')
-print('records',len(recs),'pools',{k:len(v) for k,v in HP.items()},'peds',dict(npeds));print('spawns',sum(map(len,sp.values())),'cells',len(sp),collections.Counter(e[5] for v in sp.values() for e in v))
+print('new since the lists were last accepted: people',len(CAST)-len(numbering.lines('cast')),'places',len(SPAWN)-len(numbering.lines('spawns')));print('records',len(recs),'pools',{k:len(v) for k,v in HP.items()});print('spawns',sum(map(len,sp.values())),'cells',len(sp),collections.Counter(e[5] for v in sp.values() for e in v))
 print('left out',skipped.most_common(25))

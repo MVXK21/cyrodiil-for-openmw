@@ -7,7 +7,7 @@ from tes4 import z
 V=48;CACHE=config.WORK+'/voxels.pickle';_b=None
 def key(x,y,q):return (int(x//V)+2048)<<24|(int(y//V)+2048)<<12|(int(q//V)+2048)
 def sample(a,b,c,step):
-    n=max(1,int(max(math.dist(a,b),math.dist(b,c),math.dist(a,c))/step)+1)
+    n=max(1,int(round(max(math.dist(a,b),math.dist(b,c),math.dist(a,c)),6)/step)+1) # rounded: the last digit differs between Python versions
     for i in range(n+1):
         for j in range(n+1-i):
             u,w=i/n,j/n;yield tuple(a[k]+(b[k]-a[k])*u+(c[k]-a[k])*w for k in range(3))
@@ -48,7 +48,7 @@ def used(R):
         if r.type=='REFR' and r.world in W and r.id not in HID:n.add(struct.unpack('<I',r.d()[b'NAME'])[0])
     return sorted(m for m in {z(B[i].d().get(b'MODL',b'\0')).lower() for i in n if i in B} if re.match(r'architecture|dungeons',m))
 def rot(rx,ry,rz):  # engine order for objects: about -Z, then -Y, then -X
-    cx,sx,cy,sy,cz,sz=math.cos(rx),math.sin(rx),math.cos(ry),math.sin(ry),math.cos(rz),math.sin(rz)
+    cx,sx,cy,sy,cz,sz=(round(f(a)*1048576)/1048576 for a in(rx,ry,rz) for f in(math.cos,math.sin)) # rounded: the last digit differs between PCs
     Z=((cz,sz,0),(-sz,cz,0),(0,0,1));Y=((cy,0,-sy),(0,1,0),(sy,0,cy));X=((1,0,0),(0,cx,sx),(0,-sx,cx))
     mul=lambda A,B:tuple(tuple(sum(A[i][k]*B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
     return mul(X,mul(Y,Z))
@@ -115,7 +115,7 @@ def treepoints(path,seed=1):
     # one point per 40-unit box first, so dense detail does not crowd out the rest
     uniq=lambda l:list({(int(p[0]//40),int(p[1]//40),int(p[2]//40)):p for p in l}.values())
     trunk=thin(uniq(trunk),600);leaf=thin(uniq(leaf),220);A=trunk+leaf
-    return trunk,leaf,max(math.hypot(p[0],p[1]) for p in A),max(p[2] for p in A)-lo
+    return trunk,leaf,round(max(math.hypot(p[0],p[1]) for p in A),6),max(p[2] for p in A)-lo
 if __name__=='__main__': # step 1 of the build
     import tes4
     config.ready();t=time.time();m=used(tes4.load());D=voxels(m,min(8,os.cpu_count() or 1));bad=[k for k in m if not D.get(k)]

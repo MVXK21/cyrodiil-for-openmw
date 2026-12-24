@@ -14,7 +14,8 @@ and settings to the player's own mods.
 - Morrowind with Tribunal and Bloodmoon, English, and OpenMW 0.51.0
 - [Tamriel Data (HD)](https://www.nexusmods.com/morrowind/mods/59927) 26.08 and [Project Cyrodiil](https://www.nexusmods.com/morrowind/mods/44922) 26.09a, installed
 
-These versions matter: other ones would give a different world, so the converter refuses them.
+These versions matter: other ones would give a different world, so the converter refuses them. The models in the Tamriel Data folder are checked too.
+`--allow-untested` goes on anyway, but marks the mod as unofficial.
 
 ## Convert
 ```
@@ -28,6 +29,11 @@ The mod contains data from your copy of Oblivion. Do not share it: share the con
 
 ## For developers
 - `tools/collide.py` building shapes, `build_trees.py` the world, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` which plant grows where
+- `tools/reach.py` which worlds, interiors and records belong to Cyrodiil, `numbering.py` the permanent record numbers, `release.py` the official or unofficial mark
+- `examples/quest/` a small working quest for modders to copy
+- `data/numbers/` the lists behind those numbers, and the people and what stands where: append only, never sort or shorten them. `data/meshes.json` the Tamriel Data models the result depends on
+- After a change that is meant to alter the result: raise `release` in `data/versions.json`, `python build.py`, `python build.py accept`, and build again.
+  `python tests/compare_worlds.py OLD_FOLDER NEW_FOLDER` shows what changed and stops if a permanent number did
 - `data/versions.json` tested game versions and the expected result; `treelift.json`, `treesize.json` measured plant heights (`tools/treebase.py`)
 - `src/mod/` handwritten scripts that go into the mod; `src/testprofile/` is only for the test profile
 - `tools/clipcheck.py` and `tools/raytest.py` look for trees inside buildings; `tests/run.sh` runs the in-game tests, `tests/modlist.py` runs one inside a copy of a big mod list

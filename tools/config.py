@@ -1,6 +1,6 @@
 """Where everything is. Reads settings.ini (next to build.py, or the file named by the CYRODIIL_SETTINGS environment variable).
 No other file in tools/ may contain a path to somebody's disk."""
-import configparser,os
+import configparser,os,hashlib
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\','/')
 SETTINGS=os.environ.get('CYRODIIL_SETTINGS') or ROOT+'/settings.ini'
 class Problem(SystemExit):pass
@@ -27,10 +27,13 @@ def need(folder,name):
     f=inside(folder,name)
     if not f:raise Problem('%s is missing from %s'%(name,folder))
     return f
+READ={} # which meshes were read, and the SHA-1 of each (None = not there): the result depends on them
 def mesh(path):
-    "Contents of a loose Tamriel Data or Morrowind mesh, or None. Meshes inside Morrowind's BSA files are not read."
-    for base in(TAMRIEL+'/meshes/',MORROWIND+'/Meshes/'):
-        if os.path.exists(base+path):
-            with open(base+path,'rb') as f:return f.read()
+    "Contents of a loose Tamriel Data mesh, or None. Morrowind's own are not read: only some people have them unpacked."
+    f=TAMRIEL+'/meshes/'+path;b=None
+    if os.path.exists(f):
+        with open(f,'rb') as q:b=q.read()
+    READ[path.lower()]=hashlib.sha1(b).hexdigest() if b is not None else None
+    return b
 def ready():
     for d in(BUILD+'/scripts/cyrodiil',WORK):os.makedirs(d,exist_ok=True)

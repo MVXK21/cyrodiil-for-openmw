@@ -12,7 +12,7 @@ for r in R:
         d=r.d();t=B.get(struct.unpack('<I',d[b'NAME'])[0]);p=struct.unpack('<6f',d[b'DATA'])
         if not t or b'MODL' not in t.d():continue
         m=z(t.d()[b'MODL']);s=struct.unpack('<f',d[b'XSCL'])[0] if b'XSCL' in d else 1
-        if t.id>=0x800000:trees.append((r.world,m,p,s,r.id))
+        if z(t.d().get(b'EDID',b'')).startswith('PCT_'):trees.append((r.world,m,p,s,r.id))
         elif re.match('architecture|dungeons',m.lower()):arch[r.world,int(p[0]//1024),int(p[1]//1024)].append(p)
 P={};L=collections.defaultdict(list)
 for w,m,p,s,i in trees:

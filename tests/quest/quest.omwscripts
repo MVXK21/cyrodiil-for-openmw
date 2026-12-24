@@ -1,0 +1,3 @@
+GLOBAL: scripts/quest_g.lua
+PLAYER: scripts/quest_p.lua
+MENU: scripts/quest_m.lua

@@ -1,4 +1,5 @@
 CYRODIIL FOR OPENMW @VERSION@
+@STATE@
 
 This folder was made on your PC from your own copy of Oblivion. It contains Bethesda's data: please do not share or upload it.
 To give it to somebody else, send them the converter.
@@ -36,5 +37,20 @@ SEEING FURTHER (optional, costs performance)
        [Terrain]  object paging min size = 0.04        (smaller shows more distant trees)
 
 FOR MODDERS
-  CyrodiilWorld.esm is a TES4-format master. Oblivion's own records keep their Oblivion form IDs; records added by the converter start at 0x800000.
-  Those added numbers are NOT final yet and will change until version 1.0.
+  CyrodiilWorld.esm is a TES4-format master. It holds Cyrodiil, its cities and every interior you can walk into. Oblivion's realms, the Shivering
+  Isles, test worlds and rooms without an entrance are left out.
+  Three places from Oblivion's quests are included without people, free for your own quests: Pale Pass (world 0x0852F9) and Frostfire Glade
+  (0x025B2B), which can be walked into, and the Painted World (0x01BB37), which has no open entrance yet.
+  These numbers and names stay the same in later releases, and a number that is no longer used is never given to something else:
+    0x000000-0x7FFFFF  Oblivion's own records, with their Oblivion form IDs
+    0x800000-0x80FFFF  objects you can place: plants of Tamriel Data (editor ID "PCT_" and its ID there) and a few doors that cannot be opened
+    0x900000-0x9FFFFF  cells added to the city worlds
+    0xA00000-0xCFFFFF  added plants, one by one
+    CYP_<Oblivion name>        the person who stands for that Oblivion character (some with the number of the placed character at the end)
+    CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid
+    CYP_bandit_00 and so on    enemies, shared by many places
+  The people also keep their names, faces and places, and so do the creatures. Their records are in CyrodiilNPCs.omwaddon: make it a master of
+  your plugin to give them dialogue. They enter the world when the player first comes near.
+  The converter has a small working quest to copy, in examples/quest.
+  NOT permanent: grass (0xD00000-0xFFFFFF), and where plants stand. A plant that moves to another spot is a new plant.
+  Only an official result has these numbers: see the top of this file, or the description of the two plugins.

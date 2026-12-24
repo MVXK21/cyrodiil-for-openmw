@@ -1,5 +1,5 @@
 {
- "release": "0.2.0-dev",
+ "release": "0.3.1-dev",
  "openmw": "0.51.0",
  "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
  "inputs": {
@@ -41,10 +41,10 @@
   }
  },
  "outputs": {
-  "CyrodiilWorld.esm": "6b658e8b22bcc1dc08bf83500c51dcb787c17651",
-  "CyrodiilNPCs.omwaddon": "572aa1a7ff7924b3947a34dd690f607261b590c8",
-  "scripts/cyrodiil/spawns.lua": "464d2dc7815048ece3ee88b293fe1932235096fb",
+  "CyrodiilWorld.esm": "467799546a033909ce6d23f347b2ebfdbc29aa4c",
+  "CyrodiilNPCs.omwaddon": "5aa8a565432cac59ad9334936108b473ede83f67",
+  "scripts/cyrodiil/spawns.lua": "f4bbbb1109cf658d335c9532866deb7488550f79",
   "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
-  "models, textures and sounds": "343437176c2e163a6a511ce257610dc639e12e31"
+  "models, textures and sounds": "ec6f2cdb33bbef865dbaae8afac14f401904563e"
  }
 }

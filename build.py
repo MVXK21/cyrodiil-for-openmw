@@ -5,12 +5,14 @@
   python build.py           check, then make the mod folder
   python build.py profile   also make a separate OpenMW profile with nothing but this mod and what it needs, to try it out
 
-Options:  --allow-untested   go on with game or mod versions this release was not tested with
+  python build.py accept    for developers: make the last build the official result of the release named in data/versions.json
+
+Options:  --allow-untested   go on with game or mod versions this release was not tested with; the mod is then marked as unofficial
 The game and mod folders are only read, and your OpenMW settings are not touched.
 The finished mod contains Oblivion data: it is for you, please do not share it."""
 import sys,os,re,json,hashlib,subprocess,time,shutil,configparser
 ROOT=os.path.dirname(os.path.abspath(__file__)).replace('\\','/');SETTINGS=os.environ.get('CYRODIIL_SETTINGS') or ROOT+'/settings.ini'
-REF=ROOT+'/data/versions.json'
+REF=ROOT+'/data/versions.json';MESHES=ROOT+'/data/meshes.json'
 if sys.version_info<(3,10):raise SystemExit('Python 3.10 or newer is needed; this is '+sys.version.split()[0])
 KEYS=('oblivion_data','morrowind_data','openmw','tamriel_data','project_cyrodiil')
 MARK={'oblivion_data':'Oblivion.esm','morrowind_data':'Morrowind.esm','openmw':'openmw.exe','tamriel_data':'Tamriel_Data.esm','project_cyrodiil':'Cyr_Main.esm'}
@@ -85,6 +87,9 @@ def check(C,loose):
         if not ok:bad.append(k)
     m=ref['needs_loose_mesh']
     if not C.mesh(m):raise C.Problem('Tamriel Data\'s meshes were not found as loose files (%s/meshes/%s).\nThis release cannot read them out of a BSA archive yet.'%(C.TAMRIEL,m))
+    want=json.load(open(MESHES,encoding='utf8'));odd=[k for k,h in want.items() if (lambda b:hashlib.sha1(b).hexdigest() if b is not None else None)(C.mesh(k))!=h]
+    print('%-38s %s'%('Tamriel Data plant models','ok (%d)'%len(want) if not odd else '%d of %d CHANGED: %s'%(len(odd),len(want),', '.join(odd[:5])+(' ...' if len(odd)>5 else ''))))
+    if odd:bad.append('Tamriel Data\'s plant models (another mod may have been copied over that folder: point settings.ini to a clean copy)')
     d=C.OUTPUT
     while not os.path.isdir(d):d=os.path.dirname(d)
     if shutil.disk_usage(d).free<4e9:raise C.Problem('Less than 4 GB free on the drive of '+C.OUTPUT)
@@ -121,32 +126,54 @@ def profile(C):
     open(C.OUTPUT+'/Play Leyawiin.bat','w',encoding='utf8',newline='\r\n').write('@echo off\nchcp 65001 >nul\nstart "" "%s\\openmw.exe" --config "%s" --skip-menu\n'%(C.OPENMW.replace('/','\\'),d));print('Test profile ready: %s/Play Leyawiin.bat'%C.OUTPUT)
 def running():
     r=subprocess.run(['tasklist','/FI','IMAGENAME eq openmw.exe'],capture_output=True,text=True,errors='replace');return 'openmw.exe' in r.stdout.lower()
+def readme(C,official):
+    ref=json.load(open(REF,encoding='utf8'));v=lambda k:ref['inputs'][k]['version'];t=open(ROOT+'/src/mod/README.txt',encoding='utf8').read()
+    state='This is the official result of release %s: the same files as everybody else has.'%ref['release'] if official else \
+     '*** UNOFFICIAL ***  This folder is not the same as release %s makes from the tested files. Plants, people and record numbers can\ndiffer, so mods made for the release may not fit. Please say so when you report a problem.'%ref['release']
+    for a,b in(('@STATE@',state),('@VERSION@',ref['release']),('@OPENMW@',ref['openmw']),('@TD@',v('Tamriel_Data.esm')),('@PC@',v('Cyr_Main.esm'))):t=t.replace(a,b)
+    open(C.BUILD+'/README.txt','w',encoding='utf8',newline='\r\n').write(t)
+def mark(C,official):
+    import release
+    for f in release.FILES:release.mark(C.BUILD+'/'+f,official)
+    readme(C,official)
 def build(C,loose):
     t0=time.time();ref,got,tested=check(C,loose)
     if running():raise C.Problem('OpenMW is running. Close it first: it reads the mod while you play.')
     C.ready();man=C.WORK+'/build.json'
-    if os.path.exists(man):os.remove(man) # only a finished build has one
+    for f in(man,C.BUILD+'/README.txt'):
+        if os.path.exists(f):os.remove(f) # only a finished build has them
     with open(C.WORK+'/build.log','w',encoding='utf8') as log:
         step(C,'1/4 Reading the shapes of the buildings',log,'collide.py')
         step(C,'2/4 Building the world (one to five minutes)',log,'build_trees.py')
         step(C,'3/4 Placing people and creatures',log,'build_npcs.py')
         step(C,'4/4 Copying models, textures and sounds',log,'build_assets.py')
-    shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True);v=lambda k:ref['inputs'][k]['version']
-    t=open(ROOT+'/src/mod/README.txt',encoding='utf8').read()
-    for a,b in(('@VERSION@',ref['release']),('@OPENMW@',ref['openmw']),('@TD@',v('Tamriel_Data.esm')),('@PC@',v('Cyr_Main.esm'))):t=t.replace(a,b)
-    open(C.BUILD+'/README.txt','w',encoding='utf8',newline='\r\n').write(t)
-    out={f:sha(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))
-    json.dump({'release':ref['release'],'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)
-    diff=[f for f in out if out[f]!=ref['outputs'].get(f)]
+    import release
+    shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True)
+    out={f:(release.sha if f in release.FILES else sha)(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))
+    diff=[f for f in out if out[f]!=ref['outputs'].get(f)];mark(C,tested and not diff)
+    json.dump({'release':ref['release'],'tested':tested,'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)
     print('\nDone in %.0f s. The mod is in %s\nREADME.txt in that folder tells how to install it.'%(time.time()-t0,C.BUILD))
-    if tested:print('The result is identical to release %s.'%ref['release'] if not diff else 'WARNING: your files are the tested versions, but the result differs in: %s. Please report this.'%', '.join(diff))
+    if tested and not diff:print('The result is identical to release %s.'%ref['release'])
+    elif tested:print('WARNING: your files are the tested versions, but the result differs in: %s. The mod is marked as unofficial. Please report this.'%', '.join(diff))
+    else:print('Made from untested versions, so the mod is marked as unofficial.')
+def accept(C):
+    "The last build becomes what everybody has to get: expected results, plant models read, and the numbers of new records."
+    import numbering
+    if not os.path.exists(C.WORK+'/build.json'):raise C.Problem('There is no finished build.')
+    b=json.load(open(C.WORK+'/build.json'));ref=json.load(open(REF,encoding='utf8'))
+    if b['inputs']!={k:v['sha1'] for k,v in ref['inputs'].items()}:raise C.Problem('The last build was made from other game or mod versions than data/versions.json names.')
+    if b['release']!=ref['release']:raise C.Problem('The release number has changed since the last build. Build again first.')
+    numbering.accept();shutil.copy(C.WORK+'/meshes.json',MESHES);ref['outputs']=b['outputs']
+    with open(REF,'w',encoding='utf8',newline='\n') as f:json.dump(ref,f,indent=1);f.write('\n')
+    mark(C,True);print('This is now release %s. Build once more: it must report an identical result.'%ref['release'])
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if not x.startswith('--')];o=set(sys.argv[1:])-set(a)
-    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build','profile'):print(__doc__);raise SystemExit(2)
+    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build','profile','accept'):print(__doc__);raise SystemExit(2)
     if a==['setup']:setup()
     else:
         sys.path.insert(0,ROOT+'/tools');sys.dont_write_bytecode=True;import config as C
         if a==['check']:check(C,'--allow-untested' in o);print('Everything needed is there.')
+        elif a==['accept']:accept(C)
         elif a==['profile'] and os.path.exists(C.WORK+'/build.json'):profile(C)
         else:
             build(C,'--allow-untested' in o)
