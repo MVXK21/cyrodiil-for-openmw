@@ -6,7 +6,9 @@ Tamriel Data and Project Cyrodiil. There are no Oblivion quests. Nothing from an
 The result is meant as a foundation. It is the same for everybody, fits into any load order, and leaves lighting, weather looks, fonts, textures
 and settings to the player's own mods.
 
-**Not released yet: this is a developer version.**
+> **Work in progress, shared for feedback.** There is no release to download yet. The converter works on the author's PC, but has not been
+> tried on another one, and things will still change. Ideas, questions and problems are welcome under
+> [Issues](https://github.com/MVXK21/cyrodiil-for-openmw/issues). Please do not post game files or the finished mod there.
 
 ## You need
 - Windows, Python 3.10 or newer, about 4 GB of free disk space
