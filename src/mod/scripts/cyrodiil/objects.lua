@@ -1,0 +1,139 @@
+-- OpenMW shows Oblivion's chests, beds, plants and loose items but does nothing with them. This does.
+-- An item that is taken is hidden and its twin (records "CYO_..." in CyrodiilNPCs.omwaddon) goes into the bag. A chest gets a hidden Morrowind-format
+-- container, filled from Oblivion's loot lists when it is opened for the first time. Clothes, alchemy tools, soul gems and keys are not shown by
+-- OpenMW at all, so their twins are placed when the player first comes near. What happened is kept in the save.
+local world=require('openmw.world');local types=require('openmw.types');local util=require('openmw.util');local core=require('openmw.core');local async=require('openmw.async');local I=require('openmw.interfaces')
+local D=require('scripts.cyrodiil.objects_data')
+local boxes,taken,picked,unlocked,dropped={},{},{},{},{} -- by the number of the placed object; taken by cell; dropped by cell
+local hiddenIn,timer,ready={},1,types.Container.records['cyo_box_chest']~=nil
+local OFF=types.Player.OFFENSE_TYPE;local RADIUS,REGROW=2,3*86400 -- plants bear again after three days
+local function num(id) return ('000000'..(tostring(id):match('0x(%x+)') or '')):sub(-6):lower() end
+local function where(o) -- the cell as the lists name it
+  local c=o.cell;if not c.isExterior then return num(c.id) end
+  return num(c.worldSpaceId)..':'..math.floor(o.position.x/4096)..':'..math.floor(o.position.y/4096)
+end
+local function say(p,text) p:sendEvent('CypSay',text) end
+-- owners
+local function owners(o) local k=num(o.id);local n=D.refowner[k] or (not o.cell.isExterior and D.cellowner[num(o.cell.id)]);return n and D.owners[n] end
+local function present(set) for _,a in ipairs(world.activeActors) do for _,id in ipairs(set) do if a.recordId==id then return a end end end end
+local function crime(p,set,kind,value) return I.Crimes.commitCrime(p,{type=kind,victim=present(set),arg=value}).wasCrimeSeen end
+local function value(id)
+  for _,t in ipairs({types.Miscellaneous,types.Ingredient,types.Potion,types.Book,types.Weapon,types.Armor,types.Clothing,types.Apparatus,types.Light}) do local r=t.records[id];if r then return r.value end end
+  return 0
+end
+local function give(p,ids,n) local v=0;for id in ids:gmatch('[^+]+') do world.createObject(id,n):moveInto(types.Actor.inventory(p));v=v+value(id)*n end;return v end
+local function hide(o) o.enabled=false;local w=where(o);taken[w]=taken[w] or {};taken[w][num(o.id)]=o end
+-- locks. The odds are Morrowind's: security, agility and luck, the pick and how tired one is
+local function unlock(o,l) unlocked[num(o.id)]=true;unlocked[l[3]]=true end
+local function locked(o,p)
+  local k=num(o.id);local l=D.locks[k];if not l or unlocked[k] then return false end
+  local inv=types.Actor.inventory(p);local S,A=types.Actor.stats,types.Actor.stats.attributes
+  if l[2]~='' and inv:countOf(l[2])>0 then unlock(o,l);core.sound.playSound3d('Open Lock',p);say(p,'Opened with a key.');return false end
+  local spell=types.Actor.getSelectedSpell(p) -- an Open spell that is ready is cast on the lock
+  if spell then for _,e in ipairs(spell.effects) do if e.id=='open' and S.dynamic.magicka(p).current>=spell.cost then
+    S.dynamic.magicka(p).current=S.dynamic.magicka(p).current-spell.cost
+    if e.magnitudeMax>=l[1] then unlock(o,l);core.sound.playSound3d('Open Lock',p);say(p,'Opened by magic.');return false end
+    core.sound.playSound3d('Open Lock Fail',p);say(p,'The spell is too weak for this lock.');return true end end end
+  local pick,q;for _,i in ipairs(inv:getAll(types.Lockpick)) do local r=types.Lockpick.record(i);if not q or r.quality>q then pick,q=i,r.quality end end
+  if not pick then core.sound.playSound3d('LockedDoor',p);say(p,'Locked, level '..l[1]..'.'..(l[2]~='' and ' There is a key for it.' or '')..' You have no lockpick.');return true end
+  local f=S.dynamic.fatigue(p);local tired=1.25-.5*(1-math.max(0,math.min(1,f.current/math.max(1,f.base))))
+  local x=(A.agility(p).modified*.2+A.luck(p).modified*.1+types.NPC.stats.skills.security(p).modified)*q*tired-l[1]
+  local set=owners(o);if set then crime(p,set,OFF.Trespassing) end
+  if x<=0 then core.sound.playSound3d('Open Lock Fail',p);say(p,'Locked, level '..l[1]..': too complex for you.');return true end
+  local one=pick.count>1 and pick:split(1) or pick;local data=types.Item.itemData(one);local left=(data.condition or types.Lockpick.record(one).maxCondition)-1
+  if left<=0 then one:remove(1) else data.condition=left;if one~=pick then one:moveInto(inv) end end
+  if math.random(0,99)<=x then unlock(o,l);core.sound.playSound3d('Open Lock',p);p:sendEvent('CypLockpicked');say(p,'Lock picked.');return false end
+  core.sound.playSound3d('Open Lock Fail',p);say(p,'The lock holds. Try again.');return true
+end
+-- containers
+local function fill(add,what,n,level,depth)
+  if what=='' or depth>9 then return end
+  if what:sub(1,1)~='*' then for id in what:gmatch('[^+]+') do add[id]=(add[id] or 0)+n end;return end
+  local l=D.lists[what];local each=math.floor(l[2]/2)%2==1 -- a list has a chance of nothing, then "all levels up to yours" and "roll for each item"
+  for _=1,each and n or 1 do if math.random(0,99)>=l[1] then
+    local best,c=0,{};for _,e in ipairs(l[3]) do if e[1]<=level and e[1]>best then best=e[1] end end
+    for _,e in ipairs(l[3]) do if e[1]<=level and (l[2]%2==1 or e[1]==best) then c[#c+1]=e end end
+    if #c>0 then local e=c[math.random(#c)];fill(add,e[2],e[3]*(each and 1 or n),level,depth+1) end
+  end end
+end
+local open=async:registerTimerCallback('CypOpenBox',function(a) a[1]:sendEvent('CypOpenBox',a[2]) end)
+local function useBox(o,p)
+  local b=D.boxes[num(o.recordId)];if not b or p.type~=types.Player then return end
+  if locked(o,p) then return false end
+  local k=num(o.id);local box=boxes[k];if box and box:isValid() then p:sendEvent('CypOpenBox',box);return false end
+  local add={};for _,e in ipairs(b[2]) do fill(add,e[1],e[2],types.Actor.stats.level(p).current,0) end
+  box=world.createObject(b[1],1);local set=owners(o);if set then local a=present(set);box.owner.recordId=a and a.recordId or set[1] end
+  box:teleport(o.cell,o.position-util.vector3(0,0,20000));boxes[k]=box
+  for id,n in pairs(add) do world.createObject(id,n):moveInto(types.Container.content(box)) end
+  async:newSimulationTimer(.05,open,{p,box});return false
+end
+-- loose things
+local function useItem(o,p)
+  local ids=D.items[num(o.recordId)];if not ids or p.type~=types.Player or not o.enabled then return end
+  local set=owners(o);local v=give(p,ids,math.max(1,o.count));hide(o);core.sound.playSound3d('Item Misc Up',p)
+  if set then crime(p,set,OFF.Theft,v) end
+  return false
+end
+local openBook=async:registerTimerCallback('CypOpenBook',function(a) a[1]:sendEvent('CypOpenBook',a[2]) end)
+local reading -- books open as their twin, so that the window's Take button works
+local function useBook(o,p)
+  local id=D.items[num(o.recordId)];if not id or p.type~=types.Player or not o.enabled then return end
+  if reading and reading.twin:isValid() and reading.twin.count>0 then reading.twin:remove() end
+  local b=world.createObject(id,1);local set=owners(o);if set then local a=present(set);b.owner.recordId=a and a.recordId or set[1] end
+  b:teleport(o.cell,o.position-util.vector3(0,0,20000));reading={book=o,twin=b,id=id,had=types.Actor.inventory(p):countOf(id)}
+  async:newSimulationTimer(.05,openBook,{p,b});return false
+end
+local function closedBook(p)
+  if not reading then return end
+  local r=reading;reading=nil
+  if types.Actor.inventory(p):countOf(r.id)>r.had then hide(r.book) elseif r.twin:isValid() and r.twin.count>0 then r.twin:remove() end
+end
+local function useBed(o,p)
+  if not D.beds[num(o.recordId)] or p.type~=types.Player then return end
+  local set=owners(o);if set and present(set) and crime(p,set,OFF.SleepingInOwnedBed) then say(p,'This bed belongs to somebody else.') return false end
+  p:sendEvent('CypBed',o);return false
+end
+local function usePlant(o,p)
+  local f=D.flora[num(o.recordId)];if not f or p.type~=types.Player then return end
+  local k,now=num(o.id),world.getGameTime();if picked[k] and now-picked[k]<REGROW then say(p,'Nothing left to pick for now.') return false end
+  picked[k]=now
+  if math.random(0,99)<f[2] then local set=owners(o);local v=give(p,f[1],1);core.sound.playSound3d('Item Ingredient Up',p);if set then crime(p,set,OFF.Theft,v) end
+  else say(p,'You found nothing useful.') end
+  return false
+end
+local function useDoor(o,p) if p.type==types.Player and locked(o,p) then return false end end
+if ready then
+  local on=I.Activation.addHandlerForType
+  on(types.ESM4Container,useBox);on(types.ESM4Furniture,useBed);on(types.ESM4Flora,usePlant);on(types.ESM4Book,useBook);on(types.ESM4Door,useDoor)
+  for _,t in ipairs({'Miscellaneous','Ingredient','Potion','Armor','Weapon','Ammunition'}) do on(types['ESM4'..t],useItem) end
+else print('CYP CyrodiilNPCs.omwaddon is missing or older than the scripts: objects stay as OpenMW has them') end
+-- what OpenMW does not show or forgets
+local function place(cell,list)
+  for k,id,x,y,z,rx,ry,rz,s,n,own in list:gmatch('([^,;]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,;]+)') do
+    for one in id:gmatch('[^+]+') do
+      local ok,err=pcall(function()
+        local o=world.createObject(one,tonumber(n));local set=D.owners[tonumber(own)];if set then local a=present(set);o.owner.recordId=a and a.recordId or set[1] end
+        local T=util.transform;o:teleport(cell,util.vector3(tonumber(x),tonumber(y),tonumber(z)),{rotation=T.rotateX(tonumber(rx))*T.rotateY(tonumber(ry))*T.rotateZ(tonumber(rz))})
+        if s~='1.00' then o:setScale(tonumber(s)) end
+      end)
+      if not ok then print('CYP cannot place',one,err) end
+    end
+  end
+end
+local function visit(key,cell)
+  if taken[key] and not hiddenIn[key] then hiddenIn[key]=true;for _,o in pairs(taken[key]) do if o:isValid() and o.enabled then o.enabled=false end end end
+  if D.drops[key] and not dropped[key] then dropped[key]=true;place(cell(),D.drops[key]) end
+end
+local function onUpdate(dt)
+  timer=timer+dt;if not ready or timer<.5 then return end;timer=0
+  local p=world.players[1];local c=p and p.cell;if not c or not tostring(c.id):find('FormId') then if not c or not c.isExterior or not tostring(c.worldSpaceId):find('FormId') then return end end
+  if not c.isExterior then visit(num(c.id),function() return c end) return end
+  local w=num(c.worldSpaceId);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
+  for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do visit(w..':'..x..':'..y,function() return world.getExteriorCell(x,y,c) end) end end
+end
+local function onSave()
+  local now=world.getGameTime();for k,t in pairs(picked) do if now-t>=REGROW then picked[k]=nil end end
+  return{version=1,boxes=boxes,taken=taken,picked=picked,unlocked=unlocked,dropped=dropped}
+end
+local function onLoad(d) d=d or {};boxes,taken,picked,unlocked,dropped=d.boxes or {},d.taken or {},d.picked or {},d.unlocked or {},d.dropped or {};hiddenIn={};timer=1 end
+return{engineHandlers={onUpdate=onUpdate,onSave=onSave,onLoad=onLoad},eventHandlers={CypClosedBook=closedBook}}

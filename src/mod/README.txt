@@ -16,7 +16,7 @@ INSTALL
      Do not move it later: saves depend on its place.
   3. Enable, anywhere below Tamriel_Data.esm and Cyr_Main.esm:
        CyrodiilNPCs.omwaddon
-       Cyrodiil.omwscripts           people and creatures
+       Cyrodiil.omwscripts           people, creatures, and everything you can use: chests, beds, plants, items, locks
        CyrodiilWeather.omwscripts    regional weather for Cyrodiil. Leave it out if another mod decides the weather there.
   4. OpenMW only opens Oblivion's models if settings.cfg contains:
        [Models]
@@ -36,6 +36,11 @@ SEEING FURTHER (optional, costs performance)
        [Camera]   viewing distance = 120000            (from Bruma about 200000)
        [Terrain]  object paging min size = 0.04        (smaller shows more distant trees)
 
+USING THINGS
+  Chests, sacks and drawers open with Oblivion's loot, loose items can be taken, plants give ingredients, beds let you rest.
+  Locked doors and chests: use them with the right key in your bag, with a lockpick in your bag (better skill, better odds), or with an Open spell
+  selected. Keys are often carried by the people they belong to. Armor and clothes have Oblivion's names, but look like Morrowind's when worn.
+
 FOR MODDERS
   CyrodiilWorld.esm is a TES4-format master. It holds Cyrodiil, its cities and every interior you can walk into. Oblivion's realms, the Shivering
   Isles, test worlds and rooms without an entrance are left out.
@@ -49,6 +54,7 @@ FOR MODDERS
     CYP_<Oblivion name>        the person who stands for that Oblivion character (some with the number of the placed character at the end)
     CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid
     CYP_bandit_00 and so on    enemies, shared by many places
+    CYO_<Oblivion name>        items: Oblivion's editor ID (gloves end in _L and _R, a few keys are called CYO_key_<number>)
   The people also keep their names, faces and places, and so do the creatures. Their records are in CyrodiilNPCs.omwaddon: make it a master of
   your plugin to give them dialogue. They enter the world when the player first comes near.
   The converter has a small working quest to copy, in examples/quest.

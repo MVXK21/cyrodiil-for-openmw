@@ -104,7 +104,7 @@ def step(C,title,log,*cmd):
     s=p.stdout.decode('utf8','replace');log.write('##### %s\n%s\n'%(title,s));log.flush()
     if p.returncode:raise C.Problem('FAILED\n\n%s\nThe full log is in %s/build.log'%('\n'.join(s.strip().splitlines()[-12:]),C.WORK))
     print('%.0f s'%(time.time()-t))
-PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua')
+PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua')
 GEN='# Written by build.py profile. Changes made here are lost the next time it runs.\n'
 def profile(C):
     "For trying the mod out: a separate OpenMW profile with stock settings. New games start in Leyawiin. None of this is part of the mod."
@@ -141,7 +141,7 @@ def handwritten(C):
     "The mod's own scripts as they are in the finished folder: (fingerprint, files that belong to nothing). README.txt differs on purpose."
     src=ROOT+'/src/mod';mine=sorted(os.path.relpath(os.path.join(d,f),src).replace('\\','/') for d,_,fs in os.walk(src) for f in fs if f!='README.txt')
     known={x.lower() for x in(*mine,*PLUGINS,'README.txt')}
-    odd=[f for d,_,fs in os.walk(C.BUILD) for f in(os.path.relpath(os.path.join(d,x),C.BUILD).replace('\\','/') for x in fs) if f.lower() not in known and f.split('/')[0].lower() not in('meshes','textures','sound')]
+    odd=[f for d,_,fs in os.walk(C.BUILD) for f in(os.path.relpath(os.path.join(d,x),C.BUILD).replace('\\','/') for x in fs) if f.lower() not in known and f.split('/')[0].lower() not in('meshes','textures','sound','icons')]
     return hashlib.sha1('\n'.join(f+' '+sha(C.BUILD+'/'+f) for f in mine).encode()).hexdigest(),odd
 def package():
     "The converter as users get it: the committed files, without what .gitattributes marks as export-ignore. The same commit always gives the same zip."
@@ -161,10 +161,11 @@ def build(C,loose):
     for f in(man,C.BUILD+'/README.txt'):
         if os.path.exists(f):os.remove(f) # only a finished build has them
     with open(C.WORK+'/build.log','w',encoding='utf8') as log:
-        step(C,'1/4 Reading the shapes of the buildings',log,'collide.py')
-        step(C,'2/4 Building the world (one to five minutes)',log,'build_trees.py')
-        step(C,'3/4 Placing people and creatures',log,'build_npcs.py')
-        step(C,'4/4 Copying models, textures and sounds',log,'build_assets.py')
+        step(C,'1/5 Reading the shapes of the buildings',log,'collide.py')
+        step(C,'2/5 Building the world (one to five minutes)',log,'build_trees.py')
+        step(C,'3/5 Making objects usable',log,'build_items.py')
+        step(C,'4/5 Placing people and creatures',log,'build_npcs.py')
+        step(C,'5/5 Copying models, textures and sounds',log,'build_assets.py')
     import release
     shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True)
     out={f:(release.sha if f in release.FILES else sha)(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))

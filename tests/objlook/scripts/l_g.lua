@@ -1,0 +1,2 @@
+local world=require('openmw.world');local types=require('openmw.types');local util=require('openmw.util')
+return{eventHandlers={LWear=function(l) local p=world.players[1];for _,o in ipairs(types.Actor.inventory(p):getAll()) do o:remove() end;for _,id in ipairs(l) do local ok,e=pcall(function() world.createObject(id,1):moveInto(types.Actor.inventory(p)) end);if not ok then print('GT BAD',id,e) end end;p:sendEvent('LPut',l) end}}

@@ -1,0 +1,15 @@
+return{
+{'cyo_ironcuirass','cyo_ironshield','cyo_weapironlongsword'},
+{'cyo_daedriccuirass','cyo_daedricshield','cyo_weapdaedricwaraxe'},
+{'cyo_ironcuirass','cyo_irongreaves','cyo_ironboots','cyo_irongauntlets_l','cyo_irongauntlets_r','cyo_ironhelmet','cyo_weapironlongsword'},
+{'cyo_steelcuirass','cyo_steelgreaves','cyo_steelboots','cyo_steelgauntlets_l','cyo_steelgauntlets_r','cyo_steelhelmet','cyo_weapsteelclaymore'},
+{'cyo_chainmailcuirass','cyo_chainmailgreaves','cyo_chainmailboots','cyo_chainmailgauntlets_l','cyo_chainmailgauntlets_r','cyo_chainmailhelmet','cyo_weapsilvermace'},
+{'cyo_dwarvencuirass','cyo_dwarvengreaves','cyo_dwarvenboots','cyo_dwarvengauntlets_l','cyo_dwarvengauntlets_r','cyo_dwarvenhelmet','cyo_weapdwarvenbattleaxe'},
+{'cyo_elvencuirass','cyo_elvengreaves','cyo_elvenboots','cyo_elvengauntlets_l','cyo_elvengauntlets_r','cyo_elvenhelmet','cyo_weapelvenbow'},
+{'cyo_ebonycuirass','cyo_ebonygreaves','cyo_ebonyboots','cyo_ebonygauntlets_l','cyo_ebonygauntlets_r','cyo_ebonyhelmet','cyo_weapebonywarhammer'},
+{'cyo_orcishcuirass','cyo_orcishgreaves','cyo_orcishboots','cyo_orcishgauntlets_l','cyo_orcishgauntlets_r','cyo_orcishhelmet','cyo_weapglassdagger'},
+{'cyo_daedriccuirass','cyo_daedricgreaves','cyo_daedricboots','cyo_daedricgauntlets_l','cyo_daedricgauntlets_r','cyo_daedrichelmet','cyo_weapdaedricwaraxe'},
+{'cyo_uppershirt01','cyo_upperpants01','cyo_uppershoes01','cyo_ironshield'},
+{'cyo_mythicdawnrobe','cyo_magehood','cyo_mg03staff'},
+{'cyo_legioncuirass','cyo_legiongreaves','cyo_legionboots','cyo_legionhelmet','cyo_daedricshield'},
+}

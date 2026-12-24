@@ -33,7 +33,7 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 
 ## For developers
 - `python build.py package` packs the committed converter into the zip that is offered on every site
-- `tools/collide.py` building shapes, `build_trees.py` the world, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` which plant grows where
+- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` which plant grows where
 - `tools/reach.py` which worlds, interiors and records belong to Cyrodiil, `numbering.py` the permanent record numbers, `release.py` the official or unofficial mark
 - `examples/quest/` a small working quest for modders to copy
 - `data/numbers/` the lists behind those numbers, and the people and what stands where: append only, never sort or shorten them. `data/meshes.json` the Tamriel Data models the result depends on

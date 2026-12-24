@@ -1,0 +1,3 @@
+local world=require('openmw.world');local types=require('openmw.types');local t,i,pre=-5,0,nil;local L={'033370','03e0e5','035327','030538','01c62c','03053a'}
+return{engineHandlers={onUpdate=function(dt) t=t+dt;if t<0 then return end;t=-.5;if not pre then for k=1,#world.cells do local x=world.cells[k];if x and tostring(x.id):find('FormId') then pre=tostring(x.id):gsub('%x%x%x%x%x%x$','');break end end;for a in pairs(types) do if a:find('ESM4') then print('GT type',a) end end end
+ i=i+1;if not L[i] then return end;local n={};for _,o in ipairs(world.getCellById(pre..L[i]):getAll()) do local k=tostring(o.type);for a,b in pairs(types) do if b==o.type then k=a end end;n[k]=(n[k] or 0)+1 end;local s='';for k,v in pairs(n) do s=s..' '..k..'='..v end;print('GT',L[i],s) end}}

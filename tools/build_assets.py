@@ -20,6 +20,7 @@ for r in R:
             for k in(b'SNAM',b'ANAM',b'BNAM',b'QNAM'):
                 s=B.get(struct.unpack('<I',d[k])[0]) if len(d.get(k,b''))==4 else None
                 if s and s.type=='SOUN' and b'FNAM' in s.d():snd.add('sound\\'+z(s.d()[b'FNAM']).lower().replace('/','\\'))
+ITEMS=json.load(open(config.WORK+'/items.json'));models|=set(ITEMS['models']) # what the player can carry
 own={m for m in models if m in where};other=models-own
 def textures(m): # length-prefixed paths inside the model
     b=get(m);o=set()
@@ -46,15 +47,15 @@ for t in tex:
 sounds=set()
 for s in snd: # a sound record names a file, or a folder of variants
     hit=[s] if s in where else [k for k in where if k.startswith(s.rstrip('\\')+'\\')];sounds.update(hit)
-files|=sounds
+files|=sounds|set(ITEMS['icons'])
 def one(p):
-    b=get(p);fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
+    b=get(ITEMS['icons'].get(p,p));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)
     return p,len(b),h
 done=sorted(pool.map(one,sorted(files)));keep={p for p,_,_ in done}
-for top in('meshes','textures','sound'): # leftovers of an earlier build
+for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
     for d,_,fs in os.walk(config.BUILD+'/'+top):
         for f in fs:
             p=os.path.relpath(os.path.join(d,f),config.BUILD).lower()

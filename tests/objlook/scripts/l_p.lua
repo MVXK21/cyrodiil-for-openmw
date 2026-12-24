@@ -1,0 +1,8 @@
+local core=require('openmw.core');local self=require('openmw.self');local I=require('openmw.interfaces');local types=require('openmw.types');local camera=require('openmw.camera');local util=require('openmw.util');local t0,i=nil,1
+local E=types.Actor.EQUIPMENT_SLOT;local L=require('scripts.looks');local S={}
+for n,l in ipairs(L) do S[#S+1]={4+n*3,function() core.sendGlobalEvent('LWear',l) end};S[#S+1]={6.3+n*3,function() print('TRY PICTURE look'..n) end} end;S[#S+1]={8+#L*3,function() print('TRY over') end}
+return{eventHandlers={LPut=function(l) local eq={};for _,id in ipairs(l) do for _,o in ipairs(types.Actor.inventory(self):getAll()) do if o.recordId==id then
+  local s;if o.type==types.Weapon then s=types.Weapon.record(o).type>=12 and E.Ammunition or E.CarriedRight elseif o.type==types.Armor then s=({[0]=E.Helmet,E.Cuirass,E.LeftPauldron,E.RightPauldron,E.Greaves,E.Boots,E.LeftGauntlet,E.RightGauntlet,E.CarriedLeft,E.LeftGauntlet,E.RightGauntlet})[types.Armor.record(o).type] elseif o.type==types.Clothing then s=({[0]=E.Pants,E.Boots,E.Shirt,E.Belt,E.Robe,E.RightGauntlet,E.LeftGauntlet,E.Skirt,E.RightRing,E.Amulet})[types.Clothing.record(o).type] end
+  if s then eq[s]=o end end end end;types.Actor.setEquipment(self,eq);types.Actor.setStance(self,types.Actor.STANCE.Weapon) end},
+ engineHandlers={onFrame=function() if I.UI.getMode() then I.UI.setMode() end;local n=core.getRealTime();t0=t0 or n;while S[i] and n-t0>S[i][1] do local ok,e=pcall(S[i][2]);if not ok then print('GT BAD',e) end;i=i+1 end
+  if n-t0>3 then camera.setMode(camera.MODE.Static);local y=self.rotation:getYaw()+.6;camera.setStaticPosition(self.position+util.vector3(math.sin(y)*170,math.cos(y)*170,95));camera.setYaw(y+math.pi);camera.setPitch(.12) end end}}

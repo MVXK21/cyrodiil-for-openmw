@@ -19,6 +19,7 @@ __pycache__/
 /tests/_run/
 /tests/ray*/
 /tests/tour*/
+/tests/doors*/
 *.esm
 *.esp
 *.bsa
