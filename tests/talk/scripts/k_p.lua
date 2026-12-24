@@ -1,5 +1,5 @@
 local core=require('openmw.core');local self=require('openmw.self');local I=require('openmw.interfaces');local types=require('openmw.types')
-local CITY={'Leyawiin','Bruma','Cheydinhal','Skingrad','Chorrol','IC','Kvatch','Quay'};local folk,due,step,ci,n,mine,others=nil,9,'go',0,0,0,0
+local CITY={'Chapel','Camp','Leyawiin','Bruma','Cheydinhal','Skingrad','Chorrol','IC','Kvatch','Quay'};local folk,due,step,ci,n,mine,others=nil,9,'go',0,0,0,0
 local CLICK={{'topic1',985,470},{'topic2',985,494},{'topic3',985,518},{'topic4',985,542},{'topic5',985,566},{'topic6',985,590}};local k=0
 local function text(d) local r=core.dialogue[d.type].records[d.recordId];for _,i in ipairs(r.infos) do if i.id==d.infoId then return i.text,r.name end end end
 local function frame()

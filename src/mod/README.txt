@@ -50,7 +50,7 @@ SHOPS, TRAINERS AND SPELLS
 
 TALKING
   People greet you and talk about their city, the land, the Emperor and the latest rumors, and know the shops and taverns of their town. The year is
-  3E 427. For their race and trade they use Morrowind's own lines.
+  3E 427, and a forest fire has burned down Kvatch a few months ago. For their race and trade they use Morrowind's own lines.
 
 MAP
   In Cyrodiil the map window shows Oblivion's paper map. Drag to move it, use the wheel or + and - to zoom. Places appear once you have been near

@@ -198,6 +198,7 @@ for l in SPAWN:
 node=lambda r:r.world or r.cell;near=collections.defaultdict(list);home={}
 CITYOF={w:('ImperialCity' if n.startswith('IC') else 'Kvatch' if 'Kvatch' in n else n.replace('CastleCourtyard','').replace('World','')) for w,n in wn.items() if w in worlds and w!=TAM}
 GATES=[(*struct.unpack_from('<2f',r.d()[b'DATA']),CITYOF[r.world]) for r in ref.values() if r.world in CITYOF and r.type=='REFR' and b'XMRK' in r.d()]
+GATES+=[(*struct.unpack_from('<2f',r.d()[b'DATA']),'Kvatch') for r in ref.values() if r.world==TAM and b'XMRK' in r.d() and z(r.d().get(b'FULL',b''))=='Kvatch'] # the camp by the gate
 def country(p):
     if abs(p[0]-17800)<9000 and abs(p[1]-45500)<7500:return 'ImperialCity' # the Waterfront
     d,h=min((max(abs(p[0]-x),abs(p[1]-y)),h) for x,y,h in GATES)

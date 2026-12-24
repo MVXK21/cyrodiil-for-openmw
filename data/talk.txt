@@ -14,6 +14,7 @@
 ;
 ; Setting: the year 3E 427, nothing later. Where sources differ, the first edition of the Pocket Guide to the Empire counts: Cyrodiil is a land of
 ; jungle and rivers, with a rich and mystical east and a plain and soldierly west.
+; Kvatch: burned down a few months ago, at the end of the dry season, in a forest fire that climbed the plateau. The survivors live in the chapel and in tents.
 
 == greeting
 [id:CYP_captain_ebonheart first] Marcus Vantinel, master of a good ship and a tired crew. We sail for the Imperial City Waterfront. Ask me about Cyrodiil, or tell me when you want to travel.
@@ -32,7 +33,7 @@
 [Bruma merchant first] Shut the door, you are letting the snow in! Now then. What do you need?
 [Chorrol merchant first] Good day. You will find honest weight and plain dealing here in Chorrol.
 [Skingrad merchant first] Welcome to Skingrad. We are particular about quality here, and I am worse than most.
-[Kvatch merchant first] Good day. We are plain people in Kvatch. Tell me what you need, and I will tell you what it costs.
+[Kvatch merchant first] What I could carry out of the fire is what I can sell you. Look through it, and be kind about the smell of smoke.
 [Anvil merchant first] Fresh off a ship, or about to board one? Either way, have a look at what I have. Anvil lives on trade.
 [Nibenay merchant first] A traveler! Not many come this way in the wet months. Sit down, look around, spend a little.
 [Colovia merchant first] Come in, come in. The road is long and I am the only shop on it.
@@ -87,10 +88,11 @@
 [Skingrad] Good day, %PCName. Have you tried this year's wine yet?
 [Skingrad] Ah, %PCName. A pleasure.
 
-[Kvatch first] Greetings, traveler. You have found Kvatch, so your legs must be strong.
-[Kvatch first] Good day. If you are looking for Kvatch, this is it. If you are looking for an easy life, it is not.
-[Kvatch] Hello again, %PCName.
-[Kvatch] %PCName. Good to see you on your feet.
+[Kvatch first] Welcome to Kvatch, or to what the fire left of it. Forgive us, we have little to offer a guest.
+[Kvatch first] You came up all this way? Then you have seen it. Mind the walls, some of them are still coming down.
+[Kvatch first] If you have brought blankets, bless you. If you came to stare, you would not be the first.
+[Kvatch] You came back, %PCName. Most people do not.
+[Kvatch] Hello again, %PCName. We are still here. That is something.
 
 [Anvil first] Ahoy there. Welcome to Anvil. If you smell fish, that is the harbor. If you smell money, that is also the harbor.
 [Anvil first] Good day. Which ship brought you to Anvil?
@@ -117,6 +119,7 @@
 == Background
 [merchant] I am %Name. I keep a shop, which means I listen all day and talk when I am paid. You can still ask me about the latest rumors.
 [trainer] My name is %Name. I have spent most of my life learning one thing well. Now I teach it.
+[Kvatch] I am %Name. I had a house here, and neighbors. Now I have a blanket and a dry corner. Ask me about the fire at Kvatch, if you must. Everybody does.
 [ImperialCity] %Name is my name. I live here in the Imperial City, like my parents and more ancestors than I can count. If you are new, ask me about the Imperial City or about Cyrodiil.
 [Cheydinhal] I am %Name. Half the families in Cheydinhal came from somewhere else. Mine did too, if you go back far enough.
 [Bruma] %Name. I was born to cold weather and I will die in it. Ask me about Bruma, if you like.
@@ -130,35 +133,47 @@
 [id:CYP_captain_waterfront] The harbor master in Ebonheart counts heads twice now, because of the Blight. Nobody sick comes aboard my ship, and that is all the comfort I can give you.
 [ImperialCity] They say the Emperor is seldom seen in public these days. He is an old man, and he has ruled for close to sixty years. People worry, but nobody says so loudly.
 [ImperialCity] A captain at the Waterfront sails to Morrowind and back. They have ash storms there, and a sickness called the Blight. I would not go if you paid me.
+[ImperialCity] They are collecting coins at the temple for the people of Kvatch. A whole city, gone in two nights. The fire at Kvatch is all anybody talks about.
 [ImperialCity] One of the hedge heads on Green Emperor Way spoke to a gardener last week. It told him he was late.
 [ImperialCity] The moth priests are buying up bark dust again. The next silk must be meant for somebody important.
 [Leyawiin] The patrols have been out in Blackwood three times this month. Nobody says what they are looking for.
 [Leyawiin] A trader told me that river dragons were seen near the mouth of the Niben, rusting in the red water. He had been drinking, but he was very sure.
+[Leyawiin] A trader swears that Kvatch, in the west, burned to the ground. News takes its time to get down here, so I hope it is only half true.
 [Leyawiin] Prices for moon sugar go up every time a caravan from Elsweyr is late. I only know because I heard it. I would never ask.
 [Bravil] Another house slid a little closer to the canal last night. They say it can still be saved. They say that every time.
+[Bravil] Kvatch burned because it never rains there, they say. For once I am glad that we live in a puddle.
 [Bravil] Someone has been selling rice that is half sand. If you buy a sack in Bravil, put your arm in up to the elbow first.
 [Bravil] I heard that the count means to clean up the town. My grandfather heard the same.
 [Cheydinhal] New families came over the mountains again this month. They speak of ash and blight, and do not want to go back.
+[Cheydinhal] The Dunmer here sent blankets to Kvatch before anybody else did. People who have fled from ash themselves do not need to be asked twice.
 [Cheydinhal] The road through the canopy to the border is still open, but the merchants travel in groups now. Trolls, they say.
 [Cheydinhal] Some of the old Dunmer here have stopped getting letters from Vvardenfell. The ships are being held back, because of the sickness.
 [Bruma] Hunters found tracks near Pale Pass, bigger than a bear's. They did not follow them. Good hunters live long that way.
+[Bruma] They want Nord masons to help rebuild Kvatch. My brother is thinking about it. He says anything beats cutting ice.
 [Bruma] The road to Skyrim closed twice this winter. The mead ran out once. I will let you guess which was worse.
 [Bruma] A scholar went up into the hills to look for Akaviri bones. He came back with frostbite and a very old boot.
 [Chorrol] A recruiter for the Legion came through and left with nine of our young people. Proud day. Quiet houses, though.
+[Chorrol] We could see the glow in the south for two nights, all the way from our walls. That was Kvatch. We sent every wagon we had.
 [Chorrol] They say something is living in the old elven ruins in the forest. They always say that. Sometimes it is even true.
 [Chorrol] A pilgrim passed through on the way to Sancre Tor. I told him there is nothing there but stones and trouble. He seemed pleased.
-[Skingrad] It will be a good year for the grapes, if the fires stay on the coast. Say it quietly. We do not like to tempt fate.
+[Skingrad] We tasted ash in the wine this year. People laughed about it, until they remembered that it came from Kvatch.
+[Skingrad] Families from Kvatch are sleeping in barns all over the West Weald. The vintners complain, but I have not seen one of them turn anybody away.
 [Skingrad] The count's castle had lights in the windows all night again. He is a private man. We leave it at that.
 [Skingrad] Goblins have been at the lower fields. The farmers want soldiers. The soldiers want wine. I am sure they will agree.
-[Kvatch] The arena people say there is a new fighter who has not lost yet. They always say that before they raise the price.
-[Kvatch] Smoke on the horizon again, toward the coast. It is only the summer fires. They come every dry season.
+[Kvatch] A cart came up from Skingrad with bread and bandages. The driver would not take a coin for it. I will remember his face.
+[Kvatch] They say the count will rebuild, stone by stone. They also say there is no money. I believe the second one.
+[Kvatch] Some of the heaps are still hot underneath. A boy found his mother's kettle yesterday, and it burned his fingers. He would not let go of it.
 [Anvil] Pirates took a silk ship off Stirk, I hear. The navy says it was a storm. A strange storm, that leaves the crew and takes the cargo.
-[Anvil] The dry season is here, and the hills behind us will burn as they do every year. We wet the roofs and wait.
+[Anvil] We used to laugh about the summer fires. They burn the hills every year, we said, and never the towns. Nobody has laughed since the fire at Kvatch.
+[Anvil] The harbor is full of people from Kvatch looking for work or for a ship. You can tell them by their hands. They are always looking at the sky.
 [Anvil] Sailors say the masters in Hammerfell are building ships again. Sailors say a lot of things.
 [Nibenay] The rice stood under water a week too long this year. We will manage. We always do.
 [Nibenay] A paper skiff came down the river last night, with candles still burning. Somebody was well loved.
+[Nibenay] Monks came by with a boat full of silk for the dead of Kvatch. There will be a great many new voices among the moths this year.
 [Nibenay] Something big has been walking through the jungle after dark. We light more lamps now.
 [Colovia] Wolves are bold this year. They come right up to the road.
+[Colovia] The road is full of people from Kvatch, with everything they own on their backs. If you have bread to spare, spare it.
+[Colovia] Some say the fire at Kvatch was no accident. I say the hills burn every summer. But people like to have somebody to blame.
 [Colovia] There is talk of bandits in one of the old forts. There are more old forts than soldiers, that is the trouble.
 [Colovia] A rider went by in a hurry, wearing the red diamond. He did not stop for water. That is never a good sign.
 [all] The Emperor is old, the roads are long and the taxes are due. You will hear the same everywhere.
@@ -168,7 +183,8 @@
 [ImperialCity] When a moth priest goes silent, step back before he answers you. The moths need room.
 [Leyawiin] Do not walk into Blackwood without a reason. Even with one, take someone who knows the paths.
 [Bruma] If you go into the hills, tell somebody when you mean to be back. We will not search before that, but we will search.
-[Anvil] In the dry season, do not light a fire in the hills. The whole coast will remember your name.
+[Anvil,Skingrad,Colovia] In the dry season, do not light a fire in the hills. After Kvatch, people will not ask before they throw a bucket over you.
+[Kvatch] Do not walk under the high walls. The mortar is baked through, and it gives way without a sound.
 [east] Travel by the river when you can. The jungle grows over a path faster than you can walk it.
 [east] Do not laugh at another person's cult. There are more of them than anybody can count, and one of them surely belongs to your innkeeper.
 [east] Take off your boots at night and shake them out in the morning. Every morning. I will not say why.
@@ -246,10 +262,15 @@
 [all] A wine town in the southwest. We drink mead here, but nobody has ever poured the wine away.
 
 == Kvatch
-[Kvatch] It stands on a high rock above the Gold Road, between Skingrad and the coast. You can see an army coming two days away from here. That is why it was built, and why we carry our water uphill.
-[west] On the great plateau, between here and there on the Gold Road. Proud people. They would rather climb than build on flat ground.
-[east] Somewhere in the west, on top of a rock. They have an arena, I believe. We have one too, and it has seats.
-[all] A fortress town in the west. I have never been there.
+[Kvatch] It stood on this rock for longer than anybody can remember, above the Gold Road, and no army ever took it. We were proud of that. Then the fire at Kvatch came up the slope one night, and it did not need a ladder.
+[Anvil,Skingrad,Chorrol,Colovia] A proud fortress town on the great plateau, on the Gold Road between Skingrad and Anvil. It was, I mean. It burned down at the end of the dry season. You can still smell it when the wind is right.
+[east] It was a fortress town on a rock in the west. Have you not heard about the fire at Kvatch? They say there is hardly a roof left.
+[all] A town in the southwest. It burned down this year. We know about snow here, not about fire, but we drank to them.
+
+== fire at Kvatch
+[Kvatch] The hills burn every dry season, so nobody worried. Then the wind turned. It came up through the trees on the west slope, and the roofs caught one after another, faster than you could run. We carry our water uphill here. There was never going to be enough. The stone walls held for a while and then cracked from the heat. Those who reached the chapel lived.
+[Anvil,Skingrad,Chorrol,Colovia] It was one of the summer fires, only bigger. It had been a very dry year, and the wind came from the sea. It climbed the plateau in the night and jumped the walls. The survivors have put up tents by the gate, and some sleep in what is left of the chapel.
+[all] There are forest fires in the west every summer, I am told. This one had the wind behind it, and Kvatch was in the way. It was over in two nights. They say the survivors live in tents beside the walls.
 
 == Anvil
 [Anvil] The best harbor on the Gold Coast. Our king Bendu Olo sailed from here with the All Flags Navy and broke the slug folk of Thras. That was long ago, but you would not think so to hear us talk. Today it is fish, trade and the navy.
@@ -316,10 +337,11 @@
 [id:CYP_captain_ebonheart] Here? I only know the docks. At home I would send you to the Market District in the Imperial City.
 [ImperialCity] Most of them are in the Market District. %SHOPS%
 [Leyawiin,Bravil,Cheydinhal,Bruma,Chorrol,Skingrad,Anvil] %SHOPS%
-[Kvatch] There is not much choice here. For anything special, take the Gold Road to Skingrad or Anvil.
+[Kvatch] The shops are under the rubble, and so are some of the shopkeepers. Take the Gold Road to Skingrad or Anvil.
 [all] In town? You have to get there first. Follow the road, and ask again when you see walls.
 
 == food and drink
+[Kvatch] We share what the wagons bring. Eat before you come up here, and if you have something left, leave it with us.
 [ImperialCity,Leyawiin,Bravil,Cheydinhal,Bruma,Chorrol,Skingrad,Anvil] %TAVERNS%
 [all] There is an inn here and there along the roads. Otherwise you eat what you carry, or what you catch.
 
