@@ -119,7 +119,7 @@ def step(C,title,log,*cmd):
     s=p.stdout.decode('utf8','replace');log.write('##### %s\n%s\n'%(title,s));log.flush()
     if p.returncode:raise C.Problem('FAILED\n\n%s\nThe full log is in %s/build.log'%('\n'.join(s.strip().splitlines()[-12:]),C.WORK))
     print('%.0f s'%(time.time()-t))
-PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua')
+PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua','scripts/cyrodiil/map_data.lua')
 GEN='# Written by build.py profile. Changes made here are lost the next time it runs.\n'
 def profile(C):
     "For trying the mod out: a separate OpenMW profile with stock settings. New games start in Leyawiin. None of this is part of the mod."
@@ -166,7 +166,7 @@ def package():
     git('archive','--format=zip','--prefix='+n+'/','-o',fn,'HEAD')
     import zipfile
     names=[i.filename for i in zipfile.ZipFile(fn).infolist() if not i.is_dir()]
-    bad=[x for x in names if not re.search(r'(?i)\.(py|json|txt|md|ini|cfg|lua|omwscripts)$|/LICENSE$|/\.git\w+$|/examples/quest/\w+\.omwaddon$',x)]
+    bad=[x for x in names if not re.search(r'(?i)\.(py|json|txt|md|ini|cfg|lua|omwscripts|yaml)$|/LICENSE$|/\.git\w+$|/examples/quest/\w+\.omwaddon$',x)]
     if bad:os.remove(fn);raise SystemExit('These files do not belong in the download: '+', '.join(bad))
     print('%s\n%d files, %.1f MB, sha1 %s\nOffer this same file on every site.'%(fn,len(names),os.path.getsize(fn)/1e6,sha(fn)))
 def build(C,loose):

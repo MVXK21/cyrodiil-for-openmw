@@ -1,0 +1,330 @@
+; What the people of Cyrodiil say. tools/talk.py turns this into Morrowind dialogue.
+;
+; "== name" starts a topic; "== greeting" is what somebody says first. A topic is offered when the player has met its name in a line somebody said.
+; Every line begins with who says it, in brackets. The first line that fits is used, so special ones come before general ones. Lines in a row with the
+; same bracket take turns at random. In a topic marked with * all lines that fit somebody take turns, wherever they stand.
+;   homes      ImperialCity Leyawiin Bravil Cheydinhal Bruma Chorrol Skingrad Kvatch Anvil Nibenay Colovia (the last two: countryside east and west)
+;              east = ImperialCity Leyawiin Bravil Cheydinhal Nibenay      west = Chorrol Skingrad Kvatch Anvil Colovia      all = everybody
+;   first      they have not spoken with the player yet
+;   merchant   keeps a shop          trainer   teaches a skill or keeps a shop          class:guard   of this Morrowind class
+;   cross      also when they dislike the player. Greetings without it need a disposition of 30
+;   id:NAME    only this person
+; A topic that Morrowind has already keeps its other lines for everybody who is not from Cyrodiil.
+; %SHOPS% and %TAVERNS% become the real ones of that city, read from Oblivion. %PCName, %PCRace and %Name are filled in by the game.
+;
+; Setting: the year 3E 427, nothing later. Where sources differ, the first edition of the Pocket Guide to the Empire counts: Cyrodiil is a land of
+; jungle and rivers, with a rich and mystical east and a plain and soldierly west.
+
+== greeting
+[id:CYP_captain_ebonheart first] Marcus Vantinel, master of a good ship and a tired crew. We sail for the Imperial City Waterfront. Ask me about Cyrodiil, or tell me when you want to travel.
+[id:CYP_captain_ebonheart] Back again, %PCName? The tide is fair for Cyrodiil. Say the word and we travel.
+[id:CYP_captain_waterfront first] Livia Marellan. My ship goes to Ebonheart, in Morrowind, whenever there are passengers to pay for it. If you have just come from there, welcome to the Imperial City.
+[id:CYP_captain_waterfront] Ready to sail for Ebonheart, %PCName? I can be under way before the moths wake.
+
+[all class:guard first] Keep your weapons sheathed and your hands out of other people's pockets, and we will get along. Do you need to know about the shops in town?
+[all class:guard] Move along, %PCName. Nothing to see here.
+[all class:guard] All quiet so far. Let us keep it that way.
+
+[ImperialCity merchant first] Welcome to the finest city in the world, and to a fair price in it. Look around. If I do not have it, ask about the other shops in town.
+[Leyawiin merchant first] Come in out of the wet. Everything that travels the Niben passes through Leyawiin sooner or later, and some of it stops with me.
+[Bravil merchant first] Come in, and mind the floor. Bravil does not look like much, but my goods are sound.
+[Cheydinhal merchant first] Welcome. Goods from both sides of the mountains, here in Cheydinhal. Take your time.
+[Bruma merchant first] Shut the door, you are letting the snow in! Now then. What do you need?
+[Chorrol merchant first] Good day. You will find honest weight and plain dealing here in Chorrol.
+[Skingrad merchant first] Welcome to Skingrad. We are particular about quality here, and I am worse than most.
+[Kvatch merchant first] Good day. We are plain people in Kvatch. Tell me what you need, and I will tell you what it costs.
+[Anvil merchant first] Fresh off a ship, or about to board one? Either way, have a look at what I have. Anvil lives on trade.
+[Nibenay merchant first] A traveler! Not many come this way in the wet months. Sit down, look around, spend a little.
+[Colovia merchant first] Come in, come in. The road is long and I am the only shop on it.
+[all merchant] Good to see you again, %PCName. Have a look around.
+[all merchant] %PCName! What can I do for you today?
+[all merchant] Back already? Then my prices cannot be so bad.
+
+[all trainer first] You have the look of somebody who wants to learn. I teach, if you can pay, and if you listen.
+[all trainer] Have you been practicing, %PCName?
+[all trainer] Ready for another lesson, or did you come to talk?
+
+[ImperialCity first] Welcome to the Imperial City, stranger. Mind the bridges, and keep a hand on your purse.
+[ImperialCity first] You are new here. I can always tell: you are looking up. Everybody does, their first week in the Imperial City.
+[ImperialCity first] Peace of the ancestors to you. Are you in the city for trade, for prayer, or only for the latest rumors?
+[ImperialCity] Good day, %PCName. Still finding your way around the Imperial City?
+[ImperialCity] Hello again. Have you heard any news worth repeating?
+[ImperialCity] The moths are loud today. That is a good sign, they say.
+
+[Leyawiin first] You are not from Leyawiin. Your boots are still dry.
+[Leyawiin first] Greetings, traveler. Leyawiin is the last city before the marshes. Some say it is the first city of the marshes.
+[Leyawiin first] Hello there. Did you come down the Niben, or up from the bay?
+[Leyawiin] Hello again, %PCName. Still with us, in spite of the air?
+[Leyawiin] Good to see you. The river is high today.
+
+[Bravil first] What do you want? Oh, a traveler. Forgive me. In Bravil you learn to ask first.
+[Bravil first] Welcome to Bravil. It smells better in the dry season. A little.
+[Bravil first] Careful on the planks. Half of Bravil is built over water, and the other half is falling into it.
+[Bravil] You again, %PCName? You must like it here. Nobody likes it here.
+[Bravil] Hello. Watch your purse around here. I say that to everybody.
+
+[Cheydinhal first] Welcome to Cheydinhal, outlander. That is what my neighbors would call you, and they mean it kindly. Mostly.
+[Cheydinhal first] Greetings. You look like someone who came over the mountains. Many of us did.
+[Cheydinhal first] Good day. Is there something you would like to know about Cheydinhal?
+[Cheydinhal] Good day, %PCName. I hope Cheydinhal is treating you well.
+[Cheydinhal] Hello again. Any news from beyond the mountains?
+
+[Bruma first] You will want a thicker cloak, friend. This is Bruma, not the jungle.
+[Bruma first] Well met! Not many come up to Bruma unless they are going to Skyrim or running from something.
+[Bruma first] Hail, stranger. Stamp the snow off and tell me the latest rumors from the warm country.
+[Bruma] Well met again, %PCName. Still have all your toes?
+[Bruma] Hail, %PCName. Cold enough for you?
+
+[Chorrol first] Good day to you. Chorrol does not see many strangers, but it is polite to those it sees.
+[Chorrol first] Welcome to Chorrol. We have solid walls, good neighbors and the forest at the door. What more do you need?
+[Chorrol first] Hello. If you came by the forest road, sit down a moment. That road wears people out.
+[Chorrol] Good day, %PCName. Good to see a familiar face.
+[Chorrol] Hello again. All well on the road?
+
+[Skingrad first] Welcome to Skingrad. Try the wine before you try anything else.
+[Skingrad first] Good day. You may walk on the grass in Skingrad, but please do not touch the vines.
+[Skingrad first] A new face! Skingrad is a quiet place. We like it that way, but we do like news.
+[Skingrad] Good day, %PCName. Have you tried this year's wine yet?
+[Skingrad] Ah, %PCName. A pleasure.
+
+[Kvatch first] Greetings, traveler. You have found Kvatch, so your legs must be strong.
+[Kvatch first] Good day. If you are looking for Kvatch, this is it. If you are looking for an easy life, it is not.
+[Kvatch] Hello again, %PCName.
+[Kvatch] %PCName. Good to see you on your feet.
+
+[Anvil first] Ahoy there. Welcome to Anvil. If you smell fish, that is the harbor. If you smell money, that is also the harbor.
+[Anvil first] Good day. Which ship brought you to Anvil?
+[Anvil first] A traveler! Sit down and tell me the latest rumors. News is worth more than fish here, and it keeps longer.
+[Anvil] Hello again, %PCName. Still ashore?
+[Anvil] Fair winds, %PCName.
+
+[Nibenay first] Peace of the ancestors, traveler. It is a long way to anywhere from here. The river is the shortest.
+[Nibenay first] Hello! I heard you coming. You do not grow up beside the jungle without learning to listen.
+[Nibenay first] Greetings. You are far from the Imperial City, or perhaps only halfway there.
+[Nibenay] You are back, %PCName. The jungle has not eaten you yet.
+[Nibenay] Hello again. Did you stay by the river, as I told you?
+
+[Colovia first] Good day. We do not see many people out here, so I will ask plainly: what do you want?
+[Colovia first] Hello, stranger. If you are lost, you are in Colovia. If you are not lost, you are still in Colovia.
+[Colovia first] Well met. The road is that way. The next one is a day further.
+[Colovia] %PCName. Still on the road?
+[Colovia] Hello again. Quiet out here. I like it quiet.
+
+[all cross] I have nothing to say to you.
+[all cross] You again. Make it short.
+[all cross] Do I know you? I think I do. Leave me alone.
+
+== Background
+[merchant] I am %Name. I keep a shop, which means I listen all day and talk when I am paid. You can still ask me about the latest rumors.
+[trainer] My name is %Name. I have spent most of my life learning one thing well. Now I teach it.
+[ImperialCity] %Name is my name. I live here in the Imperial City, like my parents and more ancestors than I can count. If you are new, ask me about the Imperial City or about Cyrodiil.
+[Cheydinhal] I am %Name. Half the families in Cheydinhal came from somewhere else. Mine did too, if you go back far enough.
+[Bruma] %Name. I was born to cold weather and I will die in it. Ask me about Bruma, if you like.
+[Nibenay] My name is %Name. I live between the river and the jungle. One feeds me and the other tries to feed on me.
+[Colovia] %Name. I work, I sleep, I keep my fences mended. It is a good life.
+[east] I am %Name, and I live here. There is not much more to tell. Ask me about the city, that is a better story.
+[west] %Name. I live here and I work here. We do not talk much about ourselves in the west.
+
+== latest rumors *
+[id:CYP_captain_ebonheart] On Vvardenfell they talk of ash and blight, and at home of the old Emperor's health. I carry both kinds of news for free. For passengers I charge.
+[id:CYP_captain_waterfront] The harbor master in Ebonheart counts heads twice now, because of the Blight. Nobody sick comes aboard my ship, and that is all the comfort I can give you.
+[ImperialCity] They say the Emperor is seldom seen in public these days. He is an old man, and he has ruled for close to sixty years. People worry, but nobody says so loudly.
+[ImperialCity] A captain at the Waterfront sails to Morrowind and back. They have ash storms there, and a sickness called the Blight. I would not go if you paid me.
+[ImperialCity] One of the hedge heads on Green Emperor Way spoke to a gardener last week. It told him he was late.
+[ImperialCity] The moth priests are buying up bark dust again. The next silk must be meant for somebody important.
+[Leyawiin] The patrols have been out in Blackwood three times this month. Nobody says what they are looking for.
+[Leyawiin] A trader told me that river dragons were seen near the mouth of the Niben, rusting in the red water. He had been drinking, but he was very sure.
+[Leyawiin] Prices for moon sugar go up every time a caravan from Elsweyr is late. I only know because I heard it. I would never ask.
+[Bravil] Another house slid a little closer to the canal last night. They say it can still be saved. They say that every time.
+[Bravil] Someone has been selling rice that is half sand. If you buy a sack in Bravil, put your arm in up to the elbow first.
+[Bravil] I heard that the count means to clean up the town. My grandfather heard the same.
+[Cheydinhal] New families came over the mountains again this month. They speak of ash and blight, and do not want to go back.
+[Cheydinhal] The road through the canopy to the border is still open, but the merchants travel in groups now. Trolls, they say.
+[Cheydinhal] Some of the old Dunmer here have stopped getting letters from Vvardenfell. The ships are being held back, because of the sickness.
+[Bruma] Hunters found tracks near Pale Pass, bigger than a bear's. They did not follow them. Good hunters live long that way.
+[Bruma] The road to Skyrim closed twice this winter. The mead ran out once. I will let you guess which was worse.
+[Bruma] A scholar went up into the hills to look for Akaviri bones. He came back with frostbite and a very old boot.
+[Chorrol] A recruiter for the Legion came through and left with nine of our young people. Proud day. Quiet houses, though.
+[Chorrol] They say something is living in the old elven ruins in the forest. They always say that. Sometimes it is even true.
+[Chorrol] A pilgrim passed through on the way to Sancre Tor. I told him there is nothing there but stones and trouble. He seemed pleased.
+[Skingrad] It will be a good year for the grapes, if the fires stay on the coast. Say it quietly. We do not like to tempt fate.
+[Skingrad] The count's castle had lights in the windows all night again. He is a private man. We leave it at that.
+[Skingrad] Goblins have been at the lower fields. The farmers want soldiers. The soldiers want wine. I am sure they will agree.
+[Kvatch] The arena people say there is a new fighter who has not lost yet. They always say that before they raise the price.
+[Kvatch] Smoke on the horizon again, toward the coast. It is only the summer fires. They come every dry season.
+[Anvil] Pirates took a silk ship off Stirk, I hear. The navy says it was a storm. A strange storm, that leaves the crew and takes the cargo.
+[Anvil] The dry season is here, and the hills behind us will burn as they do every year. We wet the roofs and wait.
+[Anvil] Sailors say the masters in Hammerfell are building ships again. Sailors say a lot of things.
+[Nibenay] The rice stood under water a week too long this year. We will manage. We always do.
+[Nibenay] A paper skiff came down the river last night, with candles still burning. Somebody was well loved.
+[Nibenay] Something big has been walking through the jungle after dark. We light more lamps now.
+[Colovia] Wolves are bold this year. They come right up to the road.
+[Colovia] There is talk of bandits in one of the old forts. There are more old forts than soldiers, that is the trouble.
+[Colovia] A rider went by in a hurry, wearing the red diamond. He did not stop for water. That is never a good sign.
+[all] The Emperor is old, the roads are long and the taxes are due. You will hear the same everywhere.
+
+== little advice *
+[ImperialCity] Learn the bridges. In this city the shortest way between two places is seldom a straight line.
+[ImperialCity] When a moth priest goes silent, step back before he answers you. The moths need room.
+[Leyawiin] Do not walk into Blackwood without a reason. Even with one, take someone who knows the paths.
+[Bruma] If you go into the hills, tell somebody when you mean to be back. We will not search before that, but we will search.
+[Anvil] In the dry season, do not light a fire in the hills. The whole coast will remember your name.
+[east] Travel by the river when you can. The jungle grows over a path faster than you can walk it.
+[east] Do not laugh at another person's cult. There are more of them than anybody can count, and one of them surely belongs to your innkeeper.
+[east] Take off your boots at night and shake them out in the morning. Every morning. I will not say why.
+[west] Say what you mean. People in the west do not enjoy guessing.
+[west] Keep to the road and be inside before dark. The old forts are not as empty as they look.
+[west] If a Colovian gives you his word, you can sleep on it. Do him the same courtesy.
+[all] Carry water, a rope and more food than you think you need. Cyrodiil is larger than it looks on the map.
+[all] If a door is locked, there is usually a reason, and usually somebody nearby with the key.
+
+== little secret *
+[merchant] Merchants change their stock every few days. If you do not see what you want, come back.
+[merchant] I pay better when I like somebody. So does every other merchant in Cyrodiil.
+[east] The city was not always ours. Dig deep enough under the Imperial City and you find elven stone. People do not like to speak of it.
+[east] Many of the great families have a drop of Akaviri blood. They will tell you so themselves, after the second cup.
+[west] They laugh at us in the east and call us plain. Then they ask us for soldiers.
+[west] Most of the emperors came from the west. The east only taught them how to dress.
+[all] There are old elven ruins all over Cyrodiil. The dead in them are not as quiet as they should be, but they do have nice things.
+[all] The plants you see by the road are worth picking. An alchemist will thank you, and they grow back in a few days.
+
+== Cyrodiil
+[id:CYP_captain_ebonheart] Jungle, for the most part. It goes on without end, and the rivers are the only good roads through it. In the middle lies a great lake, and in the lake stands the Imperial City. You will see it long before you reach it.
+[id:CYP_captain_waterfront] You are standing in it. Follow the river south and you come to Bravil and Leyawiin. Go west and it becomes Colovia: hills, forts and people who do not talk much.
+[east] The largest land in Tamriel, and the heart of the Empire. Most of it is jungle, with the rivers for roads. We in Nibenay like to think we are its soul. In Colovia they like to think they are its backbone.
+[west] The heart of the Empire, they say. It is mostly jungle and rivers in the east, where the money is. Here in Colovia it is hills and forest and hard work. It takes both.
+[all] South of us it is jungle, all the way to the marshes. Up here we have snow, and we are glad of it. But it is one land, from Bruma to Leyawiin, and the Imperial City sits in the middle.
+
+== Nibenay
+[east] The valley of the Niben, and the old heart of Cyrodiil. Rice in the wet fields, silk in the workshops, and a cult on every corner. We like color, good company and long ceremonies. Our battlemages ruled here when the west was still at war with its own shadow.
+[west] The east. Rich, crowded and very fond of tapestries. They tattoo themselves and pray to moths. They are clever people, I grant them that, and the Empire would be poorer without them.
+[all] The warm country down by the river. Rice, silk and strange prayers. I went once. I sweated for a month.
+
+== Colovia
+[west] The west. Our forebears took this land by hard fighting, and we kept the old Divines when the priests in the east forgot them. We are not rich, but we stand by one another. Half the Legion was born here.
+[east] The west. Brave people, loyal people. They live in gray forts and own one good cloak each. When they visit the Palace, they do not know where to look first.
+[all] The hill country to the west and south of here. Soldiers and farmers. A Nord can understand them.
+
+== Imperial City
+[ImperialCity] It stands on the islands of Lake Rumare, joined by bridges, with the tower of the Palace above it all. They say there is but one city in the world, and that this is it. Go to the Market District to spend money, to Green Emperor Way for the Palace, and to the Waterfront for the ships.
+[Bravil,Leyawiin] Up the river, in the middle of the lake. It is all bridges and towers and gold. Everything we grow goes there, and the bills come back.
+[Cheydinhal] West of here, on the lake. You can see the tower from a day away, if the jungle lets you see anything.
+[Bruma] Straight down the mountain, on the lake. On a clear day you can see the tower from our walls. That is close enough for me.
+[Nibenay] On the great lake, where the rivers meet. My cousin went there to sell rice and stayed for the singing of the moths.
+[west] East of here, on the lake. It is worth seeing once. Too many colors and too many bridges, but the tower takes your breath away.
+
+== Leyawiin
+[Leyawiin] We sit on both banks of the Niben, just before it reaches Topal Bay. Blackwood is on one side and Elsweyr is not far on the other, so you will meet Argonians and Khajiit in every street. It is damp, but it is never dull.
+[east] Far to the south, where the Niben meets the bay. Hot, wet and full of traders. The marshes begin right behind the last house.
+[all] A city in the far south, where the river runs into the sea. I am told that nothing there ever dries.
+
+== Bravil
+[Bravil] It is not pretty. The houses lean, the canals smell, and the river takes a piece of us every year. But the rice boats stop here, the rooms are cheap, and nobody asks where you came from.
+[east] On the west bank of the Niben, halfway to Leyawiin. Poor people, honest people and some who are only poor. Keep your purse in front of you.
+[all] A river town in the south. I have not heard much good about it, but I have heard it cheaply.
+
+== Cheydinhal
+[Cheydinhal] We lie at the foot of the Velothi Mountains, which some maps call the Valus, with Morrowind just beyond. Many Dunmer live here and have made themselves at home. The river runs clear, the gardens are kept, and the old road goes up under the canopy to the border.
+[east] East of the lake, below the mountains. Half the town came over from Morrowind. A pretty place, and very proud of it.
+[all] A city in the east, near the border to Morrowind. A lot of Dark Elves live there.
+
+== Bruma
+[Bruma] The highest city in Cyrodiil, and the coldest. Most of us are Nords, or have a Nord somewhere in the family. Skyrim begins behind the next ridge. The old kings beat the Akaviri up there, in Pale Pass, and we have been telling the story ever since.
+[west] North, up in the Jerall Mountains. Nords, snow and mead. Good people to have at your back.
+[east] In the north, where the jungle gives up and the snow begins. I do not know why anybody lives there. They say the same about us.
+
+== Chorrol
+[Chorrol] We are between the Great Forest and the Colovian Highlands. Good timber, good stone and a strong wall. The highlands have sent soldiers to every emperor there ever was, and most of them bought their boots in Chorrol.
+[west] North of here, at the edge of the forest. A solid town with solid people. You could do worse.
+[east] In the west, behind the Great Forest. Quiet, respectable and gray, I am told.
+[all] Follow the mountains west and then go down into the forest. Good people. They buy our furs.
+
+== Skingrad
+[Skingrad] We are the pride of the West Weald. The vineyards you saw on the way in are the best in the Empire, and we will tell you so until you agree. The town is clean, the bridges are high, and the count keeps to himself.
+[west] On the Gold Road, in the West Weald. Wine, cheese and people who know a great deal about both.
+[east] Down the Gold Road to the west. The wine comes from there. For that I forgive them everything else.
+[all] A wine town in the southwest. We drink mead here, but nobody has ever poured the wine away.
+
+== Kvatch
+[Kvatch] It stands on a high rock above the Gold Road, between Skingrad and the coast. You can see an army coming two days away from here. That is why it was built, and why we carry our water uphill.
+[west] On the great plateau, between here and there on the Gold Road. Proud people. They would rather climb than build on flat ground.
+[east] Somewhere in the west, on top of a rock. They have an arena, I believe. We have one too, and it has seats.
+[all] A fortress town in the west. I have never been there.
+
+== Anvil
+[Anvil] The best harbor on the Gold Coast. Our king Bendu Olo sailed from here with the All Flags Navy and broke the slug folk of Thras. That was long ago, but you would not think so to hear us talk. Today it is fish, trade and the navy.
+[west] The port on the Gold Coast, where the road ends. Sailors, sun and forest fires in the summer.
+[east] The harbor in the far west. The sea air is said to be healthy. The sailors are said to be less so.
+[all] A port in the west, by the sea. Too warm for me.
+
+== Blackwood
+[Leyawiin] The forest and the swamp to the east of us. It looks like land until you step on it. The Argonians know the paths. Pay one of them, and pay well.
+[all] The swamp east of Leyawiin, on the border to Black Marsh. People go in to hunt newts for their scales. Most of them come out again.
+
+== Lake Rumare
+[ImperialCity] Our lake. All the islands of the city stand in it, and the rivers of Nibenay run together here. In the evening, when the ferries light their lamps, there is no better place in the world.
+[all] The great lake in the middle of Cyrodiil. The Imperial City stands on its islands.
+
+== Green Emperor Way
+[ImperialCity] The gardens around the Palace. The mages have grown the hedges into the heads of the old emperors, and when the living one needs advice, they speak. Or so we are told. I have only ever heard birds.
+[all] The Palace gardens in the Imperial City. The hedges there are cut into heads, and the heads are said to talk. I will believe it when one of them talks to me.
+
+== Emperor
+[ImperialCity] Uriel Septim, the seventh of that name. He has worn the Red Diamond for close to sixty years. We see him less and less. May the ancestors give him a few more years, because I do not like to think about what comes after.
+[west] Uriel Septim is an old man, but he is our Emperor. When the throne is strong, Colovia follows. When it is not, we look after our own until it is. That is how it has always been.
+[all] Uriel Septim, the seventh of that name. He is old now, older than anybody I know. He is far away, too, but the coins with his face on them come everywhere.
+
+== Ancestor Moth
+[east] The little gray moths in the trees. They catch the voices of those who came before us, and the monks spin the silk into cloth. When you walk in it, you can hear your grandmother singing. It is dear, but so was she.
+[west] The easterners say that moths carry the voices of the dead. They make shawls out of them. The moths, I mean. I keep my grandfather's sword instead.
+[all] That is something they pray to in the south, I think. It is too cold for moths here.
+
+== cults
+[east] There is one for every taste. The Ancestor Moth, the heroes, Tiber Septim, and even Emperor Zero, who had the good sense to choose Tiber Septim as his general. Pick one. Pick three. Nobody minds.
+[west] We keep to the old Divines. In the east they have a new prayer for every day of the week. It does no harm, I suppose.
+[all] We honor the Divines, and we keep a warm place in our hearts for Ysmir. The rest is for the lowlands.
+
+== rivers
+[east] The rivers are our roads. Rice goes up, silk goes down, and in the end we go too, on a paper skiff with a candle. If you want to get anywhere in Nibenay, find a boat, or at least follow the bank.
+[all] Most of Cyrodiil lives by the rivers. The rest of us have to walk.
+
+== jungle
+[Bruma] We do not have any, thank the Divines. Go down the mountain until you start to sweat. That is where it begins.
+[east] It is all around you. We cut it back every year, and every year it comes to the door again. It feeds us and shades us, and now and then it takes somebody. Keep to the river and the roads.
+[west] It thins out here, where the hills begin. Further east it never ends. I like to see where I am going, so I stay here.
+
+== Akaviri
+[Bruma] Snake folk from over the sea, long ago. They came down through Skyrim, and Reman stopped them in Pale Pass, not far from here. Then he hired them. That was a clever man.
+[all] They came from over the sea to conquer us, a very long time ago. We beat them, and then they served us. The dragon banners, the long curved swords and the scale armor all come from them.
+
+== Sancre Tor
+[west] An old fortress in the hills. Tiber Septim won the north there, when he was still a general. It is a ruin now, and people who go looking for relics do not always come back.
+[all] A ruined fortress in Colovia. A great battle was fought there when the Empire was young.
+
+== Morrowind lore
+[Cheydinhal] You should ask my neighbors. They speak of gods who walk the streets, and houses that are more than houses. They also say it rains ash. I am glad to have the mountains in between.
+[all] I have never been to Morrowind. They say the Dark Elves there keep living gods and ride on giant insects. You would know better than I do.
+
+== Thieves Guild
+[Bravil] There is no such thing. That is the official answer. Now lower your voice.
+[all] There is no Thieves Guild in Cyrodiil. The watch says so every year, right after counting what is missing.
+
+== fines and compensation
+[all] If you break the law in Cyrodiil, you pay for it. Pay the fine and return what you took, or sit it out in a cell. Those who run are not asked twice.
+
+== shops in town
+[id:CYP_captain_ebonheart] Here? I only know the docks. At home I would send you to the Market District in the Imperial City.
+[ImperialCity] Most of them are in the Market District. %SHOPS%
+[Leyawiin,Bravil,Cheydinhal,Bruma,Chorrol,Skingrad,Anvil] %SHOPS%
+[Kvatch] There is not much choice here. For anything special, take the Gold Road to Skingrad or Anvil.
+[all] In town? You have to get there first. Follow the road, and ask again when you see walls.
+
+== food and drink
+[ImperialCity,Leyawiin,Bravil,Cheydinhal,Bruma,Chorrol,Skingrad,Anvil] %TAVERNS%
+[all] There is an inn here and there along the roads. Otherwise you eat what you carry, or what you catch.
+
+== my trade
+[all class:warrior] I fight, when there is no other way, and I look as if I might, which is better. Caravans pay for that. So do river traders with rice to protect.
+[all class:herder] I keep animals. That is harder than it sounds. In the east there is always a cult that forbids one kind of meat or another, and there is always something in the trees that forbids nothing.
+[all class:pilgrim] I travel from shrine to shrine. There are eight Divines, nine since Tiber Septim, and more saints and heroes than I have years left. The walking is the prayer. The blisters are extra.
+[all class:hunter] I hunt. Deer for the table, wolves for the pelts, and newts for their scales when I am short of money. The jungle gives plenty, as long as you never forget that you are in it too.

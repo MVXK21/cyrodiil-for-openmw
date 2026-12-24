@@ -2,7 +2,7 @@
 it shows, line by line, what such a plugin has to contain. Run it with:  python make.py"""
 import struct,os
 GIVER=b'CYP_ped_00615d_15'   # Steady-Hand, a sailor in Leyawiin. Part of CyrodiilNPCs.omwaddon; IDs like this one never change
-FRIEND=b'CYX_wades_softly'   # our own character. place.lua puts them into the world
+FRIEND=b'CYX_wades_softly'   # our own character. place.lua puts them into the world. Their faction, CYP_home_Leyawiin, lets them talk like everybody in Leyawiin
 LETTER=b'CYX_letter';QUEST=b'CYX_Letter_Quest';TOPIC=b'letter for a friend'
 def rec(t,*subs):
     b=b''.join(a.encode()+struct.pack('<I',len(c))+c for a,c in subs);return t.encode()+struct.pack('<III',len(b),0,0)+b
@@ -24,7 +24,7 @@ JOURNAL,GREETING,TOPICS=4,2,0;J='Journal "%s" '%QUEST.decode();L='"%s"'%LETTER.d
 # --- a letter, and somebody to give it to
 out.append(rec('BOOK',('NAME',LETTER+b'\0'),('MODL',b'm\\Text_Note_02.nif\0'),('FNAM',b'Folded Letter\0'),('BKDT',struct.pack('<fiiii',.2,1,1,-1,0)),('ITEX',b'm\\Tx_note_02.tga\0'),
  ('TEXT',text('<DIV ALIGN="LEFT"><FONT COLOR="000000" SIZE="3" FACE="Magic Cards"><BR>\r\nThe boat is mended. Come and see it before the rains.<BR>\r\n'))))
-out.append(rec('NPC_',('NAME',FRIEND+b'\0'),('FNAM',b'Wades-Softly\0'),('RNAM',b'Argonian\0'),('CNAM',b'Commoner\0'),('ANAM',b'\0'),('BNAM',b'b_n_argonian_m_head_02\0'),('KNAM',b'b_n_argonian_m_hair03\0'),
+out.append(rec('NPC_',('NAME',FRIEND+b'\0'),('FNAM',b'Wades-Softly\0'),('RNAM',b'Argonian\0'),('CNAM',b'Commoner\0'),('ANAM',b'CYP_home_Leyawiin\0'),('BNAM',b'b_n_argonian_m_head_02\0'),('KNAM',b'b_n_argonian_m_hair03\0'),
  ('NPDT',struct.pack('<hBBBxxxi',3,50,0,0,0)),('FLAG',struct.pack('<I',0x18)), # 0x10: level 3, let the game work out the rest
  ('NPCO',struct.pack('<i32s',1,b'common_shirt_02')),('NPCO',struct.pack('<i32s',1,b'common_pants_02')),
  ('AIDT',struct.pack('<HBBBxxxI',30,30,50,30,0)),('AI_W',struct.pack('<hhB8sB',128,5,0,bytes([60,20,10,0,0,0,0,0]),1))))

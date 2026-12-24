@@ -1,8 +1,10 @@
 """Makes Oblivion's objects usable. OpenMW shows its chests, beds and loose items but does nothing with them, so every item gets a twin in Morrowind's
 format, which scripts/cyrodiil/objects.lua hands out: with Oblivion's name, icon, value and model. What it looks like when worn, and how it protects,
 comes from a Morrowind or Tamriel Data piece of the same material, because the bodies of the two games do not fit each other's clothes.
-Writes work/items.bin (records, build_npcs.py puts them into CyrodiilNPCs.omwaddon), work/items.json (files to copy, keys people carry) and
-scripts/cyrodiil/objects_data.lua. Record IDs are "CYO_" and Oblivion's editor ID, so they stay the same in later releases."""
+The people who stand for Oblivion's merchants and trainers get their originals' services, gold, spells and skills; what a shop has in stock is filled in
+by scripts/cyrodiil/merchants.lua.
+Writes work/items.bin (records, build_npcs.py puts them into CyrodiilNPCs.omwaddon), work/items.json (files to copy, keys and services of people) and
+scripts/cyrodiil/objects_data.lua and map_data.lua. Record IDs are "CYO_" and Oblivion's editor ID, so they stay the same in later releases."""
 import struct,re,collections,hashlib,json
 import tes3,tes4,config,obnif,hidden
 from tes4 import z
@@ -175,6 +177,51 @@ for c in cast:
     for a,b in tes4.subs(npc[e].data()):
         if a==b'SNAM':member[u32(b)].append(c.lower())
         if a==b'CNTO' and u32(b) in B and B[u32(b)].type=='KEYM' and ids(u32(b)):keys[c].append(TWIN[u32(b)][0])
+# --- services. The bits mean the same in both games, except that Oblivion has no word for lockpicks and hammers (they are "misc") and Morrowind none for
+# recharging, whose nearest relative is enchanting
+SELL=0x3dff;KEEP=0x3dff|0x4000|0x20000;SERV={};SHOP={};SPELL={}
+BASE={i:struct.unpack_from('<f',dict(s)['MEDT'],4)[0] for f in tes3.FILES[:1] for t,s in tes3.load(f,('MGEF',)) for i in [struct.unpack('<i',dict(s)['INDX'])[0]]}
+NODUR={12,13,57,60,61,62,63,69,70,71,72,73,133} # effects without a duration
+NOMAG={0}|{2}|{39}|{45,46}|{58}|set(range(60,64))|set(range(69,74))|set(range(102,117))|set(range(120,135))|set(range(136,143)) # and without a magnitude, as OpenMW has them
+def cost(l): # as Morrowind works it out, so that Oblivion's spells are as hard to cast and as dear as its own
+    c=0
+    for e,_,_,rng,area,dur,mag in l:c+=(max(1,1 if e in NOMAG else mag)*.1*BASE[e]*(1 if e in NODUR else dur)+.05*area*BASE[e])*.5*(1.5 if rng==2 else 1)
+    return max(1,round(c))
+def spell(i):
+    "The Morrowind-format record of an Oblivion spell, or None if Morrowind lacks one of its effects."
+    if i in SPELL:return SPELL[i]
+    SPELL[i]=None;b=OB.get(i)
+    if not b or b.type!='SPEL':return None
+    x=b.d();B.setdefault(i,b);n=sum(a==b'EFID' for a,_ in tes4.subs(b.data()));l=effects(i);name=z(x.get(b'FULL',b'')).strip()
+    if u32(x[b'SPIT']) or not name or not l or len(l)!=n:return None
+    id_='CYO_'+z(x[b'EDID']);id_=id_ if len(id_)<32 else 'CYO_s_%06x'%i;SPELL[i]=id_
+    recs.append(tes3.rec('SPEL',[('NAME',id_.encode()+b'\0'),('FNAM',name.encode('cp1252')+b'\0'),('SPDT',struct.pack('<iii',0,cost(l),0))]+ENAM(l)));return id_
+def kinds(b):return {'WEAP':1,'AMMO':1,'ARMO':2,'CLOT':4,'BOOK':8,'INGR':0x10,'LIGH':0x80,'APPA':0x100,'MISC':0x400,'SLGM':0x400,'ALCH':0x2000}.get(b.type,0)
+chests=[] # (cell, services, content) of every merchant who has a shop chest
+who={u32(r.d()[b'NAME']):r for r in O if r.type=='ACHR' and not r.flags&0x20}
+for r in O:
+    if r.type=='ACHR' and b'XMRC' in (x:=r.d()) and u32(x[b'NAME']) in people:
+        c=OB.get(u32(x[b'XMRC']));v=OB[u32(x[b'NAME'])].d().get(b'AIDT',b'');k=u32(OB[c.id].d()[b'NAME']) if c else 0
+        if k in BOX:chests.append((r.cell,u32(v,4),k,u32(x[b'NAME'])))
+nostock=[]
+for i,ids_ in sorted(people.items()):
+    x=OB[i].d();v=u32(x[b'AIDT'],4)
+    if not v&(KEEP|0x800|0x10000):continue
+    teach,most=struct.unpack_from('<bB',x[b'AIDT'],8);gold,level=struct.unpack_from('<Hh',x[b'ACBS'],8);magicka,tired=struct.unpack_from('<HH',x[b'ACBS'],4)
+    sp=sorted({k for a,b in tes4.subs(OB[i].data()) if a==b'SPLO' and (k:=spell(u32(b)))}) if v&0x800 else []
+    f=v&KEEP|(0x660 if v&0x400 else 0)|(0x10000 if v&0x10000 else 0)|(0x800 if sp else 0)
+    if not most or teach not in SKILL:f&=~0x4000
+    if v&SELL&~0x800:
+        # An assistant without a chest sells what the shop has; without a shop, what others of the trade have
+        own=[c for c in chests if c[3]==i] or [c for c in chests if i in who and c[0]==who[i].cell and c[1]&v&SELL];own=own or sorted(chests,key=lambda c:(-bin(c[1]&v&SELL).count('1'),bin((c[1]^v)&SELL).count('1'),c[2]))[:1]
+        SHOP[i]=BOX[own[0][2]][1]+[(e,n) for a,b in tes4.subs(OB[i].data()) if a==b'CNTO' and u32(b) in B and kinds(B[u32(b)])&v&~7 for e,n in [(entry(u32(b)),struct.unpack_from('<i',b,4)[0])]]
+        if not any(e for e,_ in SHOP[i]):nostock.append(edid(i) if i in B else z(x[b'EDID']))
+    D=x[b'DATA'];skills=[0]*27
+    for a,b in SKILL.items():skills[b]=min(100,D[a])
+    if f&0x4000: # Morrowind's trainers offer their three best skills: Oblivion's one comes first, the others stay well behind
+        skills=[min(q,most//2) for q in skills];skills[SKILL[teach]]=most
+    SERV_=dict(flags=f,gold=gold,level=level if not u32(x[b'ACBS'])&0x80 and level>0 else 0,attributes=[max(1,min(100,q)) for q in D[25:33]],skills=skills,health=max(30,min(1000,u32(D,21))),magicka=min(1000,magicka+2*D[26]),fatigue=max(50,min(1000,tired)),spells=sp)
+    for c in ids_:SERV[c]=SERV_
 SETS={}
 def owner(x):
     if b'XOWN' not in x:return None
@@ -223,11 +270,32 @@ with open(config.BUILD+'/scripts/cyrodiil/objects_data.lua','w',encoding='utf8',
     table('cellowner',sorted(cellown.items()),lambda i,v:"['%06x']=%d,\n"%(i,v))
     table('refowner',sorted(refown.items()),lambda i,v:"['%06x']=%d,\n"%(i,v))
     table('drops',sorted(DROP.items()),lambda k,v:"['%s']='%s',\n"%(k,';'.join(v)))
+    table('shops',sorted((c,SHOP[i]) for i,l in people.items() if i in SHOP for c in l),lambda c,v:"['%s']={%s},\n"%(c,','.join("{'%s',%d}"%(a,n) for a,n in v if a)))
     w('return D\n')
+# --- the paper map: Oblivion's picture and signs, and where on it things are
+TAM=B[0x3c].d();mw,mh,mx0,my0,mx1,my1=struct.unpack('<iihhhh',TAM[b'MNAM']);W_={r.id:r for r in R if r.type=='WRLD'};city=collections.defaultdict(list);MARK=[]
+child=sorted(i for i,r in W_.items() if u32(r.d().get(b'WNAM',b'\0'*4))==0x3c) # city worlds: they lie where the city lies
+SIGN={1:'camp',2:'cave',3:'city',4:'elven_ruin',5:'fort_ruin',6:'mine',7:'mountain_peak',8:'tavern',9:'settlement',10:'daedric_shrine'}
+for r in R:
+    if r.type=='REFR' and b'XMRK' in (x:=r.d()):
+        n=z(x.get(b'FULL',b''));k=x[b'TNAM'][0];p=struct.unpack_from('<2f',x[b'DATA'])
+        if r.world in child:city[re.sub('^City of |,.*','',z(W_[r.world].d()[b'FULL']))].append(p)
+        elif k in SIGN and n and n!='A Strange Door':MARK.append(('%06x'%r.id,n,SIGN[k],round(p[0]),round(p[1]),int(k==3)))
+for n,l in sorted(city.items()):MARK.append((n,n,'city',round(sum(p[0] for p in l)/len(l)),round(sum(p[1] for p in l)/len(l)),1))
+MAPDIR='textures\\menus\\map\\world\\'
+for n in['cyrodiil_resized','world_map_marker_you_are_here']+['world_map_icon_'+k for k in SIGN.values()]:
+    if MAPDIR+n+'.dds' not in have:raise SystemExit('no map picture '+n)
+    icons[MAPDIR+n+'.dds']=MAPDIR+n+'.dds'
+with open(config.BUILD+'/scripts/cyrodiil/map_data.lua','w',encoding='utf8',newline='\n') as f:
+    f.write('-- generated by tools/build_items.py: the part of the picture in use, the cells at its corners, the worlds that share its coordinates, and the places\n')
+    f.write('return{width=%d,height=%d,left=%d,top=%d,right=%d,bottom=%d,worlds={%s},\nplaces={\n%s}}\n'%(mw,mh,mx0*4096,my0*4096,mx1*4096,my1*4096,','.join("['%06x']=true"%i for i in[0x3c]+child),
+     ''.join('{id=%s,name=%s,sign=%s,x=%d,y=%d,known=%s},\n'%(json.dumps(a,ensure_ascii=False),json.dumps(n,ensure_ascii=False),q(k),x,y,'true' if v else 'false') for a,n,k,x,y,v in sorted(MARK))))
 open(config.WORK+'/items.bin','wb').write(b''.join(recs))
 heldin={k for b in BOX.values() for k,_ in b[1]}|{e for l in LIST.values() for _,e,_ in l[2]}
-json.dump({'records':len(recs),'models':sorted(models),'icons':icons,'keys':{k:sorted(set(v)) for k,v in sorted(keys.items())}},open(config.WORK+'/items.json','w'),indent=0,sort_keys=True)
+json.dump({'records':len(recs),'models':sorted(models),'icons':icons,'keys':{k:sorted(set(v)) for k,v in sorted(keys.items())},'services':SERV},open(config.WORK+'/items.json','w'),indent=0,sort_keys=True)
 print('records',len(recs),collections.Counter(r[:4].decode() for r in recs));print('Oblivion items with a twin',sum(bool(v) for v in TWIN.values()),'without',dict(skipped),'effects unknown to Morrowind',dict(lost))
 print('containers',len(BOX),'lists',len(LIST),'beds',len(BED),'plants',len(FLORA),'locks',len(LOCK),'left out because they lead outwards',freed,'keys carried by',len(keys),'people; keys nobody has',len({v[1] for v in LOCK.values() if v[1]}-{x for v in keys.values() for x in v}-heldin))
 print('owners',len(SETS),'cells',len(cellown),'objects',len(refown),'placed by the script',dict(count),'models',len(models),'icons',len(icons))
+print('services for',len(SERV),'people: goods',len(SHOP),'spells',sum(bool(v['spells']) for v in SERV.values()),'training',sum(bool(v['flags']&0x4000) for v in SERV.values()),'repairs',sum(bool(v['flags']&0x20000) for v in SERV.values()),'enchanting',sum(bool(v['flags']&0x10000) for v in SERV.values()),'nothing in stock',nostock)
+print('spells',sum(bool(v) for v in SPELL.values()),'without a counterpart',[z(OB[i].d().get(b'FULL',b'')) for i,v in SPELL.items() if not v and i in OB and OB[i].type=='SPEL'],'places on the map',len(MARK))
 print('left out',[x for x in left if not re.search(r'(?i) (SE|test|XP|Dremora)',x)])

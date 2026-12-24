@@ -1395,3 +1395,5 @@ CYP_ped_000846_1|Gemma Cerneus|PC_m1_HatinaLasia|PC_m1_TalisseTorrigne|1024
 CYP_ped_038d4d_13|Brenen Miterian|PC_m1_Nathaniel|PC_m1_Trowarth|1024
 CYP_ped_038d4d_2|Calattia Oskra|PC_m1_AvialaNobius|PC_m1_Naharine|1024
 CYP_ped_038d4d_8|Selia Vinicius|PC_m1_LeoraExcaris|PC_m1_RiskaCularinia|1024
+CYP_captain_ebonheart|Marcus Vantinel|PC_m1_HaronKanalian|PC_m1_SinedusNotius|0
+CYP_captain_waterfront|Livia Marellan|PC_m1_ColisaCintal|PC_m1_Saquerilla|0

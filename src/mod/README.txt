@@ -26,7 +26,9 @@ INSTALL
 This mod changes no lighting, weather looks, fonts or textures of your game. To replace one of its models or textures, load yours after it.
 
 GETTING THERE
-  There is no travel connection yet. Open the console and type for example:  coc "Leyawiin"
+  By ship: Marcus Vantinel stands at the docks of Ebonheart, where other ships land, and offers the journey to the Waterfront of the Imperial City
+  under "Travel". Livia Marellan brings you back. Those who follow you come along.
+  Or open the console and type for example:  coc "Leyawiin"
 
   Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"
   (also Talos Plaza District, Temple District, Elven Gardens District, Arboretum, Green Emperor Way, Arcane University, Arena District, Prison District).
@@ -41,6 +43,19 @@ USING THINGS
   Locked doors and chests: use them with the right key in your bag, with a lockpick in your bag (better skill, better odds), or with an Open spell
   selected. Keys are often carried by the people they belong to. Armor and clothes have Oblivion's names, but look like Morrowind's when worn.
 
+SHOPS, TRAINERS AND SPELLS
+  Who trades, repairs, trains or sells spells in Oblivion does so here, with the same kinds of goods, gold, skills and spells. Stock depends on your
+  level and changes every three days. Spells cost and cast as Morrowind works it out. Trainers teach Oblivion's skill first, up to its limit, and two
+  others a little.
+
+TALKING
+  People greet you and talk about their city, the land, the Emperor and the latest rumors, and know the shops and taverns of their town. The year is
+  3E 427. For their race and trade they use Morrowind's own lines.
+
+MAP
+  In Cyrodiil the map window shows Oblivion's paper map. Drag to move it, use the wheel or + and - to zoom. Places appear once you have been near
+  them; Options, Scripts, "Cyrodiil Map" shows all of them or switches this map off for another mod's. In Morrowind the usual map stays.
+
 FOR MODDERS
   CyrodiilWorld.esm is a TES4-format master. It holds Cyrodiil, its cities and every interior you can walk into. Oblivion's realms, the Shivering
   Isles, test worlds and rooms without an entrance are left out.
@@ -54,9 +69,15 @@ FOR MODDERS
     CYP_<Oblivion name>        the person who stands for that Oblivion character (some with the number of the placed character at the end)
     CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid
     CYP_bandit_00 and so on    enemies, shared by many places
-    CYO_<Oblivion name>        items: Oblivion's editor ID (gloves end in _L and _R, a few keys are called CYO_key_<number>)
+    CYP_captain_ebonheart, CYP_captain_waterfront   the two captains
+    CYO_<Oblivion name>        items and spells: Oblivion's editor ID (gloves end in _L and _R; a few are called CYO_key_<number> or CYO_s_<number>)
   The people also keep their names, faces and places, and so do the creatures. Their records are in CyrodiilNPCs.omwaddon: make it a master of
   your plugin to give them dialogue. They enter the world when the player first comes near.
   The converter has a small working quest to copy, in examples/quest.
+  Everybody belongs to a hidden faction named after their home, for use in dialogue: CYP_home_ and ImperialCity, Leyawiin, Bravil, Cheydinhal, Bruma,
+  Chorrol, Skingrad, Kvatch, Anvil, Nibenay or Colovia (countryside east and west). Rank 1 teaches a skill, rank 2 keeps a shop. Our greetings are in
+  "Greeting 7", so a quest greeting in 0 to 6 comes first.
+  A map mod can switch ours off with require('openmw.interfaces').CyrodiilMap.enable(false). Most countryside cells have no name, so move objects with
+  the cell itself, not its name: an empty name means Morrowind.
   NOT permanent: grass (0xD00000-0xFFFFFF), and where plants stand. A plant that moves to another spot is a new plant.
   Only an official result has these numbers: see the top of this file, or the description of the two plugins.

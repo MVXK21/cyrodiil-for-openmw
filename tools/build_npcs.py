@@ -6,7 +6,7 @@ Who lives where is written down and does not change: data/numbers/cast.txt has t
 Only Oblivion actors, city worlds and pools missing from the lists are made up here, each with its own random numbers, so nobody depends on anybody
 else. "python build.py accept" then adds them to the lists."""
 import struct,random,re,collections,math
-import tes3,tes4,config,reach,release,numbering
+import tes3,tes4,config,reach,release,numbering,talk
 config.ready()
 from tes4 import z
 import json,hidden
@@ -37,17 +37,28 @@ rnd=None
 def seed(what): # a fresh stream of random numbers for every newcomer
     global rnd
     rnd=random.Random(what)
+# The two captains, whom scripts/cyrodiil/travel.lua puts into the world. A journey names a place, and the cell unless it is Morrowind's open country. The
+# distance decides about price and time, so the empty cell on the way to Cyrodiil is given the place where the ship really lands.
+STOP='Imperial City Waterfront';SHIP={'CYP_captain_ebonheart':((18500,47800,0,0,0,0),STOP),'CYP_captain_waterfront':((20380,-102414,184,0,0,0),None)}
+HOME={} # person -> the faction that stands for where they live, filled in below
+def job_rank(job):return 0 if not job else 2 if job['flags']&0x3dff&~0x800 or job['spells'] else 1 if job['flags']&0x4000 else 0
 def build(line):
     "One line of the cast as a record: face of one Project Cyrodiil person, everything else from another."
     i,nm,a,b,how=line.split('|')
     if not(a in donor and b in donor):raise SystemExit('%s is made from %s and %s, but Project Cyrodiil no longer has both'%(i,a,b))
-    a,b=donor[a],donor[b];g=a['g'];fights=how=='fights';ai=bytearray(b['g']['AIDT']);ai[2]=90 if fights else 30;ai[8:12]=bytes(4) # no services
+    a,b=donor[a],donor[b];g=a['g'];fights=how=='fights';ai=bytearray(b['g']['AIDT']);ai[2]=90 if fights else 30;job=ITEMS['services'].get(i.lower());ai[8:12]=struct.pack('<I',job['flags'] if job else 0)
+    stats,flag=b['g']['NPDT'],struct.unpack('<I',g['FLAG'])[0]
+    if job: # all numbers written out: people whose numbers the game works out get their services from their class
+        flag&=~0x10;at=job['attributes'];lv=job['level'] or max(1,struct.unpack_from('<h',stats)[0])
+        stats=struct.pack('<h8B27BxHHHBBBxi',lv,*at,*job['skills'],job['health'],job['magicka'],job['fatigue'],50,0,0,job['gold']);assert len(stats)==52
+    stats=bytearray(stats);stats[46 if len(stats)==52 else 4]=job_rank(job);stats=bytes(stats) # rank at home, see talk.py
     s=[('NAME',i.encode()+b'\0')]+([('MODL',g['MODL'])] if 'MODL' in g else [])
-    s+=[('FNAM',nm.encode('cp1252')+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',b['g']['NPDT']),('FLAG',g['FLAG'])]
+    s+=[('FNAM',nm.encode('cp1252')+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',HOME.get(i,'').encode()+b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',stats),('FLAG',struct.pack('<I',flag))]
     s+=[('NPCO',c) for t,c in b['s'] if t=='NPCO' and not re.match(rb'(?i).{4}(pc_|.*key|.*note)',c)]
     if fights:s+=[(t,c) for t,c in b['s'] if t=='NPCS']
     s+=[('NPCO',struct.pack('<i32s',1,k.encode())) for k in ITEMS['keys'].get(i,())]
-    return tes3.rec('NPC_',s+[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',256 if fights else int(how),5,0,bytes([60,20,10,0,0,0,0,0]),1))])
+    if job:s+=[('NPCS',struct.pack('32s',k.encode())) for k in job['spells']]
+    return tes3.rec('NPC_',s+[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',256 if fights else int(how),5,0,bytes([60,20,10,0,0,0,0,0]),1))]+([('DODT',struct.pack('<6f',*SHIP[i][0]))]+([('DNAM',SHIP[i][1].encode()+b'\0')] if SHIP[i][1] else []) if i in SHIP else []))
 def make(i,race,sex,wander):
     "A new person. The ID tells which Oblivion actor or spot they stand for."
     if any(l.startswith(i+'|') for l in CAST):return i
@@ -183,11 +194,46 @@ for l in SPAWN:
         c,n=place.split('/');r=cells[int(c,16)];x,y,q=paths[r.id][int(n)];q+=10 if kind=='n' else 20;rz=float(yaw[0]);home=r.id
     else:r=ref[int(place,16)];x,y,q,_,_,rz=struct.unpack('<6f',r.d()[b'DATA']);home=r.cell
     sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind))
-recs=[build(l) for l in CAST];things=open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
+# --- where everybody lives: the nearest city by the doors, else the country east or west
+node=lambda r:r.world or r.cell;near=collections.defaultdict(list);home={}
+CITYOF={w:('ImperialCity' if n.startswith('IC') else 'Kvatch' if 'Kvatch' in n else n.replace('CastleCourtyard','').replace('World','')) for w,n in wn.items() if w in worlds and w!=TAM}
+GATES=[(*struct.unpack_from('<2f',r.d()[b'DATA']),CITYOF[r.world]) for r in ref.values() if r.world in CITYOF and r.type=='REFR' and b'XMRK' in r.d()]
+def country(p):
+    if abs(p[0]-17800)<9000 and abs(p[1]-45500)<7500:return 'ImperialCity' # the Waterfront
+    d,h=min((max(abs(p[0]-x),abs(p[1]-y)),h) for x,y,h in GATES)
+    if d<9000:return h
+    k=regof(p);return 'Colovia' if k in('gold','weald','colov') or k in('jerall','snow') and p[0]<0 else 'Nibenay'
+for r in sorted((r for r in ref.values() if r.type=='REFR' and r.id not in HID and b'XTEL' in r.d()),key=lambda r:r.id):
+    t=ref.get(struct.unpack('<I',r.d()[b'XTEL'][:4])[0])
+    if t and node(t) not in W:near[node(r)].append((node(t),struct.unpack_from('<2f',r.d()[b'DATA'])))
+todo=collections.deque()
+for w in sorted(CITYOF):
+    for c,_ in near[w]:
+        if c not in home:home[c]=CITYOF[w];todo.append(c)
+for c,p in near[TAM]:
+    if c not in home:home[c]=country(p);todo.append(c)
+while todo:
+    c=todo.popleft()
+    for n,_ in near[c]:
+        if n not in home:home[n]=home[c];todo.append(n)
+where={};SHOPS=[];peaceful={l.split('|')[0] for l in CAST if not l.endswith('|fights')}
+for l in SPAWN:
+    place,i=l.split('|')[:2]
+    if i not in peaceful or i in where:continue
+    if '/' in place:c,n=place.split('/');r=cells[int(c,16)];p=paths[r.id][int(n)];cell,world=r.id,r.world
+    else:r=ref[int(place,16)];p=struct.unpack_from('<2f',r.d()[b'DATA']);cell,world=r.cell,r.world
+    where[i]=(home.get(cell) if world is None else CITYOF.get(world) or country(p)) or 'Nibenay';job=ITEMS['services'].get(i.lower())
+    if job and world is None and job['flags']&0x3dff:
+        n=re.sub(r'(,| - ).*| (Basement|Upstairs|Private .*|(1st|2nd|3rd|First|Second) Floor)$','',z(cells[cell].d().get(b'FULL',b''))).strip()
+        n='the '+re.search("(Mages|Fighters)",n)[1]+' Guild' if re.search("(Mages|Fighters)'? Guild",n) else 'the chapel' if 'Chapel' in n else n
+        if n and not re.search('Castle|Palace|House$|Cabin|Sanctuary|Tower|Smithy|Cellar|Interior',n) or 'Boarding' in n:SHOPS.append((where[i],n,job['flags']))
+where.update({i:'ImperialCity' for i in SHIP});HOME.update({i:talk.faction(h) for i,h in where.items()});print('homes',collections.Counter(where.values()),'nowhere',sorted(peaceful-set(where)))
+TALK,lines=talk.build(SHOPS);print('dialogue lines',lines);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
+recs=[build(l) for l in CAST];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
-h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]
-open(config.BUILD+'/CyrodiilNPCs.omwaddon','wb').write(tes3.rec('TES3',h)+b''.join(recs)+things)
+h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+1+len(TALK)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]
+open(config.BUILD+'/CyrodiilNPCs.omwaddon','wb').write(tes3.rec('TES3',h)+b''.join(TALK)+b''.join(recs)+things)
 with open(config.BUILD+'/scripts/cyrodiil/spawns.lua','w') as f:
     f.write('-- generated by tools/build_npcs.py: cell key -> flat string "record,x,y,z,yaw,kind;..."\nreturn {\n')
     for k,v in sorted(sp.items()):f.write("['%s']='%s',\n"%(k,';'.join('%s,%d,%d,%d,%s,%s'%e for e in v)))

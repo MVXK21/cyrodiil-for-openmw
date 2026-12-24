@@ -1,3 +1,7 @@
 GLOBAL: scripts/cyrodiil/spawner.lua
 GLOBAL: scripts/cyrodiil/objects.lua
 PLAYER: scripts/cyrodiil/objects_player.lua
+GLOBAL: scripts/cyrodiil/merchants.lua
+GLOBAL: scripts/cyrodiil/travel.lua
+PLAYER: scripts/cyrodiil/map.lua
+PLAYER: scripts/cyrodiil/talk.lua

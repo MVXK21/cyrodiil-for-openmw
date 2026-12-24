@@ -1,0 +1,3 @@
+GLOBAL: scripts/s_g.lua
+PLAYER: scripts/s_p.lua
+NPC: scripts/s_n.lua

@@ -3,7 +3,7 @@
 -- container, filled from Oblivion's loot lists when it is opened for the first time. Clothes, alchemy tools, soul gems and keys are not shown by
 -- OpenMW at all, so their twins are placed when the player first comes near. What happened is kept in the save.
 local world=require('openmw.world');local types=require('openmw.types');local util=require('openmw.util');local core=require('openmw.core');local async=require('openmw.async');local I=require('openmw.interfaces')
-local D=require('scripts.cyrodiil.objects_data')
+local D=require('scripts.cyrodiil.objects_data');local fill=require('scripts.cyrodiil.loot')
 local boxes,taken,picked,unlocked,dropped={},{},{},{},{} -- by the number of the placed object; taken by cell; dropped by cell
 local hiddenIn,timer,ready={},1,types.Container.records['cyo_box_chest']~=nil
 local OFF=types.Player.OFFENSE_TYPE;local RADIUS,REGROW=2,3*86400 -- plants bear again after three days
@@ -46,16 +46,6 @@ local function locked(o,p)
   core.sound.playSound3d('Open Lock Fail',p);say(p,'The lock holds. Try again.');return true
 end
 -- containers
-local function fill(add,what,n,level,depth)
-  if what=='' or depth>9 then return end
-  if what:sub(1,1)~='*' then for id in what:gmatch('[^+]+') do add[id]=(add[id] or 0)+n end;return end
-  local l=D.lists[what];local each=math.floor(l[2]/2)%2==1 -- a list has a chance of nothing, then "all levels up to yours" and "roll for each item"
-  for _=1,each and n or 1 do if math.random(0,99)>=l[1] then
-    local best,c=0,{};for _,e in ipairs(l[3]) do if e[1]<=level and e[1]>best then best=e[1] end end
-    for _,e in ipairs(l[3]) do if e[1]<=level and (l[2]%2==1 or e[1]==best) then c[#c+1]=e end end
-    if #c>0 then local e=c[math.random(#c)];fill(add,e[2],e[3]*(each and 1 or n),level,depth+1) end
-  end end
-end
 local open=async:registerTimerCallback('CypOpenBox',function(a) a[1]:sendEvent('CypOpenBox',a[2]) end)
 local function useBox(o,p)
   local b=D.boxes[num(o.recordId)];if not b or p.type~=types.Player then return end

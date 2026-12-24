@@ -1,7 +1,7 @@
 # Cyrodiil for OpenMW (working title)
 
 A converter. It turns your own copy of Oblivion into a normal mod folder for OpenMW: Cyrodiil as a playable land, planted and peopled with
-Tamriel Data and Project Cyrodiil. There are no Oblivion quests. Nothing from any game or mod is included here.
+Tamriel Data and Project Cyrodiil, with ships from Ebonheart, shops, trainers, simple dialogue, usable things and Oblivion's map. There are no Oblivion quests. Nothing from any game or mod is included here.
 
 The result is meant as a foundation. It is the same for everybody, fits into any load order, and leaves lighting, weather looks, fonts, textures
 and settings to the player's own mods.
@@ -38,12 +38,13 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 
 ## For developers
 - `python build.py package` packs the committed converter into the zip that is offered on every site
-- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` with `data/palette.json` which plant grows where
+- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, services of people and the map, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` with `data/palette.json` which plant grows where
 - `tools/reach.py` which worlds, interiors and records belong to Cyrodiil, `numbering.py` the permanent record numbers, `release.py` the official or unofficial mark
 - `examples/quest/` a small working quest for modders to copy
 - `data/numbers/` the lists behind those numbers, and the people and what stands where: append only, never sort or shorten them. `data/meshes.json` the Tamriel Data models the result depends on
 - After a change that is meant to alter the result: raise `release` in `data/versions.json`, `python build.py`, `python build.py accept`, and build again.
   `python tests/compare_worlds.py OLD_FOLDER NEW_FOLDER` shows what changed and stops if a permanent number did
+- `data/talk.txt` what people say, easy to read and to add to; `tools/talk.py` turns it into dialogue
 - `data/versions.json` tested game versions and the expected result; `treelift.json`, `treesize.json` measured plant heights (`tools/treebase.py`)
 - `src/mod/` handwritten scripts that go into the mod; `src/testprofile/` is only for the test profile
 - `tools/clipcheck.py` and `tools/raytest.py` look for trees inside buildings; `tests/run.sh` runs the in-game tests, `tests/modlist.py` runs one inside a copy of a big mod list

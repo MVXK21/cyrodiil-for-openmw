@@ -1,6 +1,6 @@
 # Plays the example quest: starts OpenMW in its own test profile, clicks the topic when the test script asks for it, takes pictures.
-# From the project folder: powershell -File tests/quest/questtest.ps1 [-x 975 -y 470]   (where the topic is, in window pixels)
-param($x=975,$y=470,$secs=85)
+# From the project folder: powershell -File tests/quest/questtest.ps1 [-x 975 -y 590,590,590]   (where the topic is each time, in window pixels)
+param($x=975,[int[]]$y=@(590,590,590),$secs=85)
 $root=(Resolve-Path "$PSScriptRoot/../..").Path.Replace('\','/');$d="$root/tests/_run/quest";Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue;New-Item -ItemType Directory -Force "$d/user"|Out-Null
 (Get-Content "$root/profile/settings.cfg") -replace '^resolution x.*','resolution x = 1280' -replace '^resolution y.*','resolution y = 720'|Set-Content "$d/settings.cfg"
 $c=(Get-Content "$root/profile/openmw.cfg" -Encoding UTF8) -replace '^user-data=.*',"user-data=`"$d/user`"" -replace '^data=.*/testtools"$',"data=`"$root/examples/quest`"`ndata=`"$root/tests/quest`"" -replace '^content=tour.omwscripts',"content=CyrodiilExampleQuest.omwaddon`ncontent=CyrodiilExampleQuest.omwscripts`ncontent=quest.omwscripts"
@@ -13,7 +13,7 @@ $p=Start-Process $exe -ArgumentList "--config `"$d`" --skip-menu --no-grab --no-
 while(((Get-Date)-$t).TotalSeconds -lt $secs -and -not $p.HasExited){Start-Sleep -Milliseconds 400;$p.Refresh()
  $l=@(Select-String -Path "$d/openmw.log" -Pattern 'QUEST CLICK' -ErrorAction SilentlyContinue)
  if($l.Count -gt $seen){$seen=$l.Count;$h=$p.MainWindowHandle;Save-Picture $h "$seen-before"
-  if($x -and $seen -le 3){$at=[IntPtr](($y -shl 16)-bor $x)
+  if($x -and $seen -le 3){$at=[IntPtr](($y[$seen-1] -shl 16)-bor $x)
    foreach($try in 1..8){ # the real pointer can get in the way, so click until the journal reacts
     $n=[int]$at+($try%2)*2 # in bursts: Windows notices at once that the real pointer is elsewhere
     foreach($m in @(0x200,0,(300*65536+300)),@(0x200,0,$n),@(0x201,1,$n)){[void][Q]::PostMessage($h,$m[0],[IntPtr]$m[1],[IntPtr]$m[2])}
