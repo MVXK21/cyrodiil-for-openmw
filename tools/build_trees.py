@@ -13,6 +13,8 @@ BOX=(57000,131000,-180000,-98000); TAM=0x3c; LEY=0x1c31b
 config.ready();rnd=random.Random(4);rnd2=random.Random(5) # rnd2 is for later additions, so the Leyawiin planting never changes
 import json,os;LIFT=json.load(open(config.DATA+'/treelift.json')) # ground-to-origin height per model, see treebase.py
 from palette import *
+SIZE=json.load(open(config.DATA+'/treesize.json'))
+if _new:=[m for m in trees() if m not in LIFT or m not in SIZE]:raise SystemExit('not measured yet, run treebase.py: '+', '.join(_new))
 def tropic(k,gy): # share of trees that become tropical: 1 in the south and centre, fading out toward the Jeralls
     if k in('niben','black','gold','weald'):return 1.
     if k=='heart':return 1. if gy<=26 else .5
@@ -102,10 +104,10 @@ landrec={}
 own=collections.defaultdict(list) # trees standing inside city worlds
 placed=[] # every Tamriel tree, for the views out of the cities; the last entry is its number, or its key in numbering.plants
 # grass. PC's own grasses are all straw-coloured (hue 30-63); the green ones are the T_Sky meadow grasses (hue 74-84), so those are the base
-K='t_sky_flora_grass';LUSH=[(6,ids(K+r'3_0[1-3]')),(2,ids(K+r'1_0[1-3]')),(2,ids(K+r'2_0[1-3]')),(1.6,ids(K+'fern1_01')),(.6,ids(C+r'kp_grass2_0[12]'))]
+LUSH=[(6,LIST['grass3']),(2,LIST['grass1']),(2,LIST['grass2']),(1.6,LIST['grassfern']),(.6,LIST['grass_kp'])]
 MIX={k:LUSH for k in('black','niben','heart','valus')}
-MIX['gold']=LUSH[:3]+[(5,ids(C+r'gc_grass[12]_0\d'))];MIX['weald']=LUSH+[(3,ids(C+r'gh_grass1_0\d'))];MIX['colov']=LUSH[:3]+[(4,ids(C+r'ch_grass_\d+'))]
-eleph=ids(C+r'_elephantgrassgrp_0[12]');reed=ids(r't_glb_flora_reed_0[1-6]')
+MIX['gold']=LUSH[:3]+[(5,LIST['grass_gc'])];MIX['weald']=LUSH+[(3,LIST['grass_gh'])];MIX['colov']=LUSH[:3]+[(4,LIST['grass_ch'])]
+eleph=LIST['elephantgrass'];reed=LIST['reed']
 STATS=numbering.statics;STATS.add('PCT_'+m for m in {*trees(),*eleph,*reed,*(m for M_ in MIX.values() for _,l in M_ for m in l)})
 def stat(k):return STATS['PCT_'+k]
 pending=[] # added plants wait here until all of a kind are known, because their numbers must not depend on the order
@@ -125,7 +127,7 @@ def blocked(x,y,r):
     a,b=int(x//512),int(y//512)
     return any((px-x)**2+(py-y)**2<(r+pr)**2 for i in range(a-2,a+3) for j in range(b-2,b+3) for px,py,pr in occ[i,j])
 anchors=[];anchors2=[];anchors3=[]
-SIZE=json.load(open(config.DATA+'/treesize.json'));LIMIT=1300;swapped_small=0
+LIMIT=1300;swapped_small=0
 small=lambda l:[m for m in l if SIZE[m]<=LIMIT]
 SMALL={'gold':small(palm+olive),'niben':small(palm),'black':small(palm),'weald':small(olive+palm),'heart':small(olive+hl+pop+kp),'colov':small(kp+ch+olive),'valus':small(pine+kp),'jerall':small(pine),'snow':small(snow)}
 print('small trees',{k:len(v) for k,v in SMALL.items()});assert all(SMALL.values())

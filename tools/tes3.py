@@ -1,7 +1,9 @@
 """Minimal TES3 plugin reader/writer."""
 import struct
 import config
-FILES=[config.need(config.MORROWIND,n) for n in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm')]+[config.need(config.TAMRIEL,'Tamriel_Data.esm'),config.need(config.CYRMAIN,'Cyr_Main.esm')]
+# Spelled as their authors do. The files on disk may be spelled otherwise, so only these names go into the mod.
+NAMES=('Morrowind.esm','Tribunal.esm','Bloodmoon.esm','Tamriel_Data.esm','Cyr_Main.ESM')
+FILES=[config.need(d,n) for d,n in zip((config.MORROWIND,)*3+(config.TAMRIEL,config.CYRMAIN),NAMES)]
 def z(b):return b.split(b'\0')[0].decode('cp1252')
 def load(fn,want=None):
     d=open(fn,'rb').read();p=0

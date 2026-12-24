@@ -11,20 +11,23 @@ and settings to the player's own mods.
 > [Issues](https://github.com/MVXK21/cyrodiil-for-openmw/issues). Please do not post game files or the finished mod there.
 
 ## You need
-- Windows, Python 3.10 or newer, about 4 GB of free disk space
-- The Elder Scrolls IV: Oblivion (not Remastered), English, patched to 1.2.0.416
+- Windows, 64-bit Python 3.10 or newer, about 4 GB of free memory and 4 GB of free disk space
+- The Elder Scrolls IV: Oblivion (not Remastered), English, version 1.2.0.416 **with Shivering Isles**, such as the Game of the Year edition.
+  Nothing from Shivering Isles is used, but the expansion brings its own `Oblivion.esm`, and this release was made with that one
 - Morrowind with Tribunal and Bloodmoon, English, and OpenMW 0.51.0
 - [Tamriel Data (HD)](https://www.nexusmods.com/morrowind/mods/59927) 26.08 and [Project Cyrodiil](https://www.nexusmods.com/morrowind/mods/44922) 26.09a, installed
 
 These versions matter: other ones would give a different world, so the converter refuses them. The models in the Tamriel Data folder are checked too.
-`--allow-untested` goes on anyway, but marks the mod as unofficial.
+`--allow-untested` goes on anyway, and marks the mod as unofficial unless it comes out the same. Another OpenMW version does not change the mod;
+it was only tested with 0.51.0.
 
 ## Convert
 ```
 python build.py setup
 python build.py
 ```
-`setup` finds the folders and writes `settings.ini`; fill in by hand what it misses. The second command makes the folder `Cyrodiil`.
+`setup` finds the folders and writes `settings.ini`; fill in by hand what it misses. If your mods are listed in an `openmw.cfg` outside
+`Documents\My Games\OpenMW`, add its path: `python build.py setup "D:\My mods\openmw.cfg"`. The second command makes the folder `Cyrodiil`.
 Its README.txt tells how to install it. `python build.py profile` also makes a separate test profile with only the required mods.
 
 The mod contains data from your copy of Oblivion. Do not share it: share the converter.
@@ -35,7 +38,7 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 
 ## For developers
 - `python build.py package` packs the committed converter into the zip that is offered on every site
-- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` which plant grows where
+- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` with `data/palette.json` which plant grows where
 - `tools/reach.py` which worlds, interiors and records belong to Cyrodiil, `numbering.py` the permanent record numbers, `release.py` the official or unofficial mark
 - `examples/quest/` a small working quest for modders to copy
 - `data/numbers/` the lists behind those numbers, and the people and what stands where: append only, never sort or shorten them. `data/meshes.json` the Tamriel Data models the result depends on

@@ -1,6 +1,7 @@
 """Cyrodiil for OpenMW: converts your own copy of Oblivion into a mod folder called "Cyrodiil", for OpenMW with Tamriel Data and Project Cyrodiil.
 
-  python build.py setup     look for the games and mods, write settings.ini
+  python build.py setup     look for the games and mods, write settings.ini. If your mods are listed in another openmw.cfg than the one in
+                            Documents\\My Games\\OpenMW, add its path:  python build.py setup "D:\\My mods\\openmw.cfg"
   python build.py check     check the files and their versions, change nothing
   python build.py           check, then make the mod folder
   python build.py profile   also make a separate OpenMW profile with nothing but this mod and what it needs, to try it out
@@ -8,13 +9,15 @@
   python build.py accept    for developers: make the last build the official result of the release named in data/versions.json
   python build.py package   for developers: pack the committed converter into the one zip that is offered everywhere
 
-Options:  --allow-untested   go on with game or mod versions this release was not tested with; the mod is then marked as unofficial
+Options:  --allow-untested   go on with game or mod versions this release was not tested with; the mod is marked as
+                           unofficial unless it comes out the same as the release
 The game and mod folders are only read, and your OpenMW settings are not touched.
 The finished mod contains Oblivion data: it is for you, please do not share it."""
 import sys,os,re,json,hashlib,subprocess,time,shutil,configparser
 ROOT=os.path.dirname(os.path.abspath(__file__)).replace('\\','/');SETTINGS=os.environ.get('CYRODIIL_SETTINGS') or ROOT+'/settings.ini'
 REF=ROOT+'/data/versions.json';MESHES=ROOT+'/data/meshes.json'
 if sys.version_info<(3,10):raise SystemExit('Python 3.10 or newer is needed; this is '+sys.version.split()[0])
+if sys.maxsize<2**32:raise SystemExit('This is the 32-bit version of Python. The converter needs more memory than that can use: please install the 64-bit version from python.org.')
 KEYS=('oblivion_data','morrowind_data','openmw','tamriel_data','project_cyrodiil')
 MARK={'oblivion_data':'Oblivion.esm','morrowind_data':'Morrowind.esm','openmw':'openmw.exe','tamriel_data':'Tamriel_Data.esm','project_cyrodiil':'Cyr_Main.esm'}
 def has(d,name):return os.path.isdir(d) and any(f.lower()==name.lower() for f in os.listdir(d))
@@ -36,7 +39,18 @@ def registry(*names):
                                     except OSError:pass
                 except OSError:pass
     return [p.replace('\\','/').rstrip('/') for p in o if isinstance(p,str) and p]
-def candidates():
+def documents():
+    "The Documents folder as Windows knows it: it may have been moved, often into OneDrive."
+    import ctypes;b=ctypes.create_unicode_buffer(1024)
+    return b.value.replace('\\','/') if ctypes.windll.shell32.SHGetFolderPathW(None,5,None,0,b)==0 and b.value else os.path.expanduser('~/Documents').replace('\\','/')
+def modlist(cfg):
+    "The data folders named in an openmw.cfg. There, & in a quoted path means: take the next character as it is."
+    o=[]
+    for l in re.findall(r'(?m)^\s*data\s*=\s*(.*?)\s*$',open(cfg,encoding='utf-8-sig',errors='replace').read()):
+        q=re.match(r'"((?:&.|[^"&])*)"',l);p=re.sub('&(.)',r'\1',q[1]) if q else l
+        o.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(cfg)),p)).replace('\\','/'))
+    return o
+def candidates(cfg):
     libs=[]
     for s in registry(('SOFTWARE\\Valve\\Steam','InstallPath'),('SOFTWARE\\Valve\\Steam','SteamPath')):
         libs.append(s);v=s+'/steamapps/libraryfolders.vdf'
@@ -46,15 +60,17 @@ def candidates():
     om=registry(('SOFTWARE\\OpenMW.org','*'));pf=[os.environ.get(k,'') for k in('ProgramFiles','ProgramFiles(x86)')]
     for d in pf:
         if os.path.isdir(d):om+=[d+'/'+f for f in os.listdir(d) if f.lower().startswith('openmw')]
-    mods=[];cfg=os.path.expanduser('~/Documents/My Games/OpenMW/openmw.cfg') # OpenMW's own mod list
-    if os.path.exists(cfg):mods=[m.strip().strip('"').replace('\\','/') for m in re.findall(r'(?m)^data=(.*)$',open(cfg,encoding='utf8',errors='replace').read())]
+    lists=[cfg] if cfg else list(dict.fromkeys([documents()+'/My Games/OpenMW/openmw.cfg',os.path.expanduser('~/Documents/My Games/OpenMW/openmw.cfg').replace('\\','/')]+[d+'/openmw.cfg' for d in om])) # OpenMW's own mod list
+    mods=[m for f in lists if os.path.isfile(f) for m in modlist(f)]
     return {'oblivion_data':[p+'/Data' for p in ob],'morrowind_data':[p+'/Data Files' for p in mw]+mods,'openmw':om,'tamriel_data':mods,'project_cyrodiil':mods}
-def setup():
-    old=configparser.ConfigParser(interpolation=None);old.read(SETTINGS,encoding='utf-8-sig');out={};cand=candidates()
+def setup(cfg=None):
+    if cfg and os.path.isdir(cfg):cfg+='/openmw.cfg'
+    if cfg and not os.path.isfile(cfg):raise SystemExit('There is no file '+cfg)
+    old=configparser.ConfigParser(interpolation=None);old.read(SETTINGS,encoding='utf-8-sig');out={};cand=candidates(cfg)
     for k in KEYS:
         now=old.get('paths',k,fallback='').strip()
         hit=[p for p in {p.lower():p for p in reversed(cand[k])}.values() if has(p,MARK[k])][::-1]
-        out[k]=now if now and has(now,MARK[k]) else hit[0] if hit else ''
+        out[k]=now if now and has(now,MARK[k]) and not(cfg and hit and k in('tamriel_data','project_cyrodiil')) else hit[0] if hit else ''
         print('%-17s %s'%(k,out[k] or '*** not found: please fill it in (the folder that holds %s)'%MARK[k])+(' (kept)' if out[k] and out[k]==now else ''))
         if len(hit)>1 and out[k]!=now:print(' '*18+'also found: '+'; '.join(hit[1:4]))
     if os.path.exists(SETTINGS) and all(out[k]==old.get('paths',k,fallback='').strip() for k in KEYS):print('settings.ini is fine as it is.');return
@@ -81,8 +97,7 @@ def omw(C):
     except OSError:return 'unknown'
 def check(C,loose):
     ref=json.load(open(REF,encoding='utf8'));bad=[];got={}
-    n=omw(C);ok=n==ref['openmw'];print('%-38s %s'%('OpenMW '+n,'ok' if ok else 'UNTESTED, needs '+ref['openmw']))
-    if not ok:bad.append('OpenMW')
+    n=omw(C);print('%-38s %s'%('OpenMW '+n,'ok' if n==ref['openmw'] else 'NOTE: the mod was only tested with OpenMW %s. This does not change the mod that is made.'%ref['openmw']))
     for k,f in inputs(C).items():
         got[k]=sha(f);ok=got[k]==ref['inputs'][k]['sha1'];print('%-38s %s'%(k,'ok ('+ref['inputs'][k]['version']+')' if ok else 'UNTESTED VERSION, tested with '+ref['inputs'][k]['version']))
         if not ok:bad.append(k)
@@ -170,12 +185,12 @@ def build(C,loose):
     shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True)
     out={f:(release.sha if f in release.FILES else sha)(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))
     out['handwritten scripts'],odd=handwritten(C)
-    diff=[f for f in out if out[f]!=ref['outputs'].get(f)]+['files that are not part of the mod: '+', '.join(odd[:5])]*bool(odd);mark(C,tested and not diff)
+    diff=[f for f in out if out[f]!=ref['outputs'].get(f)]+['files that are not part of the mod: '+', '.join(odd[:5])]*bool(odd);mark(C,not diff) # what counts is the result, not what it was made from
     json.dump({'release':ref['release'],'tested':tested,'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)
     print('\nDone in %.0f s. The mod is in %s\nREADME.txt in that folder tells how to install it.'%(time.time()-t0,C.BUILD))
-    if tested and not diff:print('The result is identical to release %s.'%ref['release'])
+    if not diff:print('The result is identical to release %s.'%ref['release'])
     elif tested:print('WARNING: your files are the tested versions, but the result differs in: %s. The mod is marked as unofficial. Please report this.'%', '.join(diff))
-    else:print('Made from untested versions, so the mod is marked as unofficial.')
+    else:print('Made from untested versions, and the result differs from release %s, so the mod is marked as unofficial.'%ref['release'])
 def accept(C):
     "The last build becomes what everybody has to get: expected results, plant models read, and the numbers of new records."
     import numbering
@@ -188,8 +203,8 @@ def accept(C):
     mark(C,True);print('This is now release %s. Build once more: it must report an identical result.'%ref['release'])
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if not x.startswith('--')];o=set(sys.argv[1:])-set(a)
-    if o-{'--allow-untested'} or len(a)>1 or a and a[0] not in('setup','check','build','profile','accept','package'):print(__doc__);raise SystemExit(2)
-    if a==['setup']:setup()
+    if o-{'--allow-untested'} or len(a)>(2 if a[:1]==['setup'] else 1) or a and a[0] not in('setup','check','build','profile','accept','package'):print(__doc__);raise SystemExit(2)
+    if a[:1]==['setup']:setup(*a[1:])
     elif a==['package']:package()
     else:
         sys.path.insert(0,ROOT+'/tools');sys.dont_write_bytecode=True;import config as C
