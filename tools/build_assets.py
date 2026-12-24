@@ -59,6 +59,8 @@ for top in('meshes','textures','sound'): # leftovers of an earlier build
         for f in fs:
             p=os.path.relpath(os.path.join(d,f),config.BUILD).lower()
             if p not in keep:os.remove(os.path.join(d,f))
+    for d,_,_ in os.walk(config.BUILD+'/'+top,topdown=False):
+        if not os.listdir(d):os.rmdir(d) # and the folders they leave empty
 json.dump(hashlib.sha1('\n'.join('%s %s'%(p,h) for p,_,h in done).encode()).hexdigest(),open(config.WORK+'/assets.json','w'))
 size=collections.Counter()
 for p,n,_ in done:size[p.split('\\')[0]]+=n
