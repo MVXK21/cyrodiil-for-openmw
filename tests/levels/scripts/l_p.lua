@@ -1,0 +1,2 @@
+local self=require('openmw.self');local I=require('openmw.interfaces');local core=require('openmw.core')
+return{eventHandlers={Level=function(n) self.type.stats.level(self).current=n end,God=function() self.type.stats.dynamic.health(self).base=1e6;self.type.stats.dynamic.health(self).current=1e6 end,UiModeChanged=function(d) if d.newMode then if d.newMode=='Container' then core.sendGlobalEvent('Opened') end;I.UI.setMode() end end}}

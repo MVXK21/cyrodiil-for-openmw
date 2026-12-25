@@ -5,3 +5,5 @@ GLOBAL: scripts/cyrodiil/merchants.lua
 GLOBAL: scripts/cyrodiil/travel.lua
 PLAYER: scripts/cyrodiil/map.lua
 PLAYER: scripts/cyrodiil/talk.lua
+PLAYER: scripts/cyrodiil/guild.lua
+NPC, CREATURE: scripts/cyrodiil/follow.lua

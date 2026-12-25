@@ -7,6 +7,10 @@ EAST=('ImperialCity','Leyawiin','Bravil','Cheydinhal','Nibenay');WEST=('Chorrol'
 GROUP={'all':HOMES,'east':EAST,'west':WEST,**{h:(h,) for h in HOMES}}
 CITY={'ImperialCity':'the Imperial City','Anvil':'Anvil'};GREETING='Greeting 7' # after crime, sickness and quests, before Morrowind's small talk
 Z=lambda s:s.encode('cp1252')+b'\0'
+HERE='CYP_here' # a global that travel.lua sets to 1 while the player is in Cyrodiil
+PRICE=10 # for a room, as in Morrowind
+LETS=1<<30 # mark for an innkeeper with rooms, next to the services
+def room(who):return ('CYP_room_'+who[4:])[:31]
 def faction(home):return 'CYP_home_'+home
 def read():
     "topic -> [(homes, flags, class, person, text)]"
@@ -20,11 +24,12 @@ def read():
         for w in m[1].split():
             if w.startswith('class:'):cls=w[6:]
             elif w.startswith('id:'):who=w[3:]
-            elif w in('first','merchant','trainer','cross'):flags.add(w)
+            elif w in('first','merchant','trainer','cross','guards','guide','innkeeper','paid','yes','poor','no'):flags.add(w)
             else:
                 for h in w.split(','):
                     if h not in GROUP:raise SystemExit('data/talk.txt, line %d: who is "%s"?'%(n,h))
                     homes+=GROUP[h]
+        if not homes and not who and not flags&{'guards','guide','innkeeper'}:raise SystemExit('data/talk.txt, line %d: people all over Morrowind would say this too. Write "all"'%n)
         cur.append((tuple(homes),frozenset(flags),cls,who,m[2]))
     return T
 def names(l):return l[0] if len(l)==1 else ', '.join(l[:-1])+' or '+l[-1]
@@ -40,11 +45,13 @@ def directory(shops):
             l=[n for n in sorted({n for n,f in here if fits(f) and not inn(f)},key=lambda n:(n.startswith('the '),n)) if n not in used][:3];used|={n for n in l if not n.startswith('the ')}
             if l:t.append(words+' '+names(l)+'.')
         d=sorted({n for n,f in here if inn(f)})[:4]
-        o[h]=(' '.join(t) or 'There is no proper shop here.','For a meal and something to drink, try '+names(d)+'.' if d else 'There is no tavern here worth the name. You will have to eat what you carry.')
+        b=sorted({n for n,f in here if f&LETS})[:4]
+        o[h]=(' '.join(t) or 'There is no proper shop here.','For a meal and something to drink, try '+names(d)+'.'+(' If you want to rent a room, ask at '+names(b)+'.' if b else '') if d else 'There is no tavern here worth the name. You will have to eat what you carry.')
     return o
-def build(shops):
+def build(shops,guards,guides,innkeepers):
     "The records: homes and lines."
-    R=[];D=directory(shops)
+    WHO={'guards':sorted(guards),'guide':sorted(guides),'innkeeper':sorted(innkeepers)}
+    R=[tes3.rec('GLOB',[('NAME',Z(g)),('FNAM',b's'),('FLTV',struct.pack('<f',0))]) for g in(HERE,*(room(i) for i in WHO['innkeeper']))];D=directory(shops)
     for h in HOMES:
         R.append(tes3.rec('FACT',[('NAME',Z(faction(h))),('FNAM',Z({'ImperialCity':'Imperial City'}.get(h,h)))]+[('RNAM',n.encode().ljust(32,b'\0')) for n in('Resident','Teacher','Shopkeeper')]+[('FADT',bytes(208)+struct.pack('<7i',*[-1]*7)+struct.pack('<i',1))]))
     exists={}
@@ -55,14 +62,15 @@ def build(shops):
         pool=topic.endswith(' *');topic=topic.rstrip(' *');greet=topic=='greeting';name=GREETING if greet else exists.get(topic.lower(),topic);kind=2 if greet else 0
         if greet and name.lower() not in exists:raise SystemExit('no '+name)
         turns=collections.OrderedDict();done=set() # (home, flags, class, person) -> the lines that take turns
+        L=[(h,f,c,x,t) for h,f,c,w,t in L for x in(next((WHO[k] for k in WHO if k in f),None) or [w])]
         for homes,flags,cls,who,text in L:
             free=[h for h in homes or (None,) if (h,flags,cls,who) not in done]
             if not free:raise SystemExit('data/talk.txt: nobody can ever say this, others come first: '+text)
             for h in free:turns.setdefault((h,flags,cls,who),[]).append(text)
-            nxt=L.index((homes,flags,cls,who,text))+1
-            if not pool and (nxt==len(L) or L[nxt][:4]!=(homes,flags,cls,who)):done|={(h,flags,cls,who) for h in free}
+            nxt=max(i for i,x in enumerate(L) if x[:4]==(homes,flags,cls,who))
+            if not pool and L[nxt][4]==text:done|={(h,flags,cls,who) for h in free}
         R.append(tes3.rec('DIAL',[('NAME',Z(name)),('DATA',bytes([kind]))]));prev=''
-        for (h,flags,cls,who),turn in sorted(turns.items(),key=lambda t:(t[0][3] is None,t[0][2] is None,not t[0][1]-{'first','cross'},'cross' in t[0][1],'first' not in t[0][1],-('merchant' in t[0][1]))):
+        for (h,flags,cls,who),turn in sorted(turns.items(),key=lambda t:(t[0][3] is None,t[0][3] or '',[k for k,f in enumerate(('paid','yes','poor','no')) if f in t[0][1]] or [9],t[0][2] is None,not t[0][1]-{'first','cross','guards','guide','innkeeper'},'cross' in t[0][1],'first' not in t[0][1],-('merchant' in t[0][1]))):
             for k,text in enumerate(turn,1):
                 if h:text=text.replace('%SHOPS%',D[h][0]).replace('%TAVERNS%',D[h][1])
                 id_=str(int(hashlib.sha1('|'.join((topic,str(h),str(sorted(flags)),str(cls),str(who),turn[k-1])).encode()).hexdigest()[:15],16));rank=2 if 'merchant' in flags else 1 if 'trainer' in flags else -1
@@ -72,6 +80,17 @@ def build(shops):
                 if h:s.append(('FNAM',Z(faction(h))))
                 s.append(('NAME',text.encode('cp1252')));c=0
                 if 'first' in flags:s+=[('SCVR',b'01630'),('INTV',struct.pack('<i',0))];c=1
+                def when(rule,value):
+                    nonlocal c;s.extend([('SCVR',b'%d'%c+rule),('INTV',struct.pack('<i',value))]);c+=1
+                then=None
+                if 'guards' in flags:when(b'2sX0'+HERE.encode(),1)
+                if 'innkeeper' in flags:
+                    if 'paid' in flags:when(b'2sX3'+room(who).encode(),1)
+                    if flags&{'yes','poor'}:when(b'1500',1)
+                    if 'no' in flags:when(b'1500',2)
+                    if 'yes' in flags:when(b'5IX3gold_001',PRICE);then='Player->RemoveItem "gold_001" %d\r\nset %s to 1'%(PRICE,room(who))
+                    if flags=={'innkeeper'}:then='Choice "Yes, here are %d gold." 1 "No, thank you." 2'%PRICE
                 if k<len(turn):s+=[('SCVR',b'%d2sX4Random100'%c),('INTV',struct.pack('<i',100*k//len(turn)))]
+                if then:s.append(('BNAM',then.encode('cp1252')))
                 R.append(tes3.rec('INFO',s));count+=1
     return R,count

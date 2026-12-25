@@ -9,6 +9,9 @@
 ;   merchant   keeps a shop          trainer   teaches a skill or keeps a shop          class:guard   of this Morrowind class
 ;   cross      also when they dislike the player. Greetings without it need a disposition of 30
 ;   id:NAME    only this person
+;   guards     the city guards, who are Project Cyrodiil's own people. They say this only while the player is in Cyrodiil
+;   guide      the heads of the Mages Guild halls, who teleport for a fee       innkeeper   whoever has a room to let. With it:
+;              paid = has rented already   yes = accepts and can pay   poor = accepts and cannot pay   no = declines
 ; A topic that Morrowind has already keeps its other lines for everybody who is not from Cyrodiil.
 ; %SHOPS% and %TAVERNS% become the real ones of that city, read from Oblivion. %PCName, %PCRace and %Name are filled in by the game.
 ;
@@ -21,6 +24,14 @@
 [id:CYP_captain_ebonheart] Back again, %PCName? The tide is fair for Cyrodiil. Say the word and we travel.
 [id:CYP_captain_waterfront first] Livia Marellan. My ship goes to Ebonheart, in Morrowind, whenever there are passengers to pay for it. If you have just come from there, welcome to the Imperial City.
 [id:CYP_captain_waterfront] Ready to sail for Ebonheart, %PCName? I can be under way before the moths wake.
+
+[innkeeper first] Do you want to rent a room? If not, sit down anyway. There is food, there is drink, and the fire is free.
+[innkeeper first] Come in, come in. You can rent a room here, or only sit and eat. Your coin is welcome either way.
+[innkeeper] Good to see you again, %PCName. Something to drink, or do you want to rent a room?
+
+[guide first] Welcome to the Mages Guild. If you need to be in another city, I can send you to any of our halls, faster than any horse. It is 100 gold, whoever you are. Choose travel when you are ready.
+[guide] Good to see you, %PCName. Shall I send you to another guild hall?
+[guide] The circle is ready, %PCName, and the fee is still 100 gold.
 
 [all class:guard first] Keep your weapons sheathed and your hands out of other people's pockets, and we will get along. Do you need to know about the shops in town?
 [all class:guard] Move along, %PCName. Nothing to see here.
@@ -117,8 +128,9 @@
 [all cross] Do I know you? I think I do. Leave me alone.
 
 == Background
-[merchant] I am %Name. I keep a shop, which means I listen all day and talk when I am paid. You can still ask me about the latest rumors.
-[trainer] My name is %Name. I have spent most of my life learning one thing well. Now I teach it.
+[guards] I am with the city watch. I walk, I stand, and I walk again. Move along now.
+[all merchant] I am %Name. I keep a shop, which means I listen all day and talk when I am paid. You can still ask me about the latest rumors.
+[all trainer] My name is %Name. I have spent most of my life learning one thing well. Now I teach it.
 [Kvatch] I am %Name. I had a house here, and neighbors. Now I have a blanket and a dry corner. Ask me about the fire at Kvatch, if you must. Everybody does.
 [ImperialCity] %Name is my name. I live here in the Imperial City, like my parents and more ancestors than I can count. If you are new, ask me about the Imperial City or about Cyrodiil.
 [Cheydinhal] I am %Name. Half the families in Cheydinhal came from somewhere else. Mine did too, if you go back far enough.
@@ -129,6 +141,9 @@
 [west] %Name. I live here and I work here. We do not talk much about ourselves in the west.
 
 == latest rumors *
+[guards] Nothing to report. That is the best kind of news, in my line of work.
+[guards] They sent some of ours to help with the clearing at Kvatch. They came back quiet.
+[guards] The recruiters are asking for men again, for the border posts. I have put my time in, thank you.
 [id:CYP_captain_ebonheart] On Vvardenfell they talk of ash and blight, and at home of the old Emperor's health. I carry both kinds of news for free. For passengers I charge.
 [id:CYP_captain_waterfront] The harbor master in Ebonheart counts heads twice now, because of the Blight. Nobody sick comes aboard my ship, and that is all the comfort I can give you.
 [ImperialCity] They say the Emperor is seldom seen in public these days. He is an old man, and he has ruled for close to sixty years. People worry, but nobody says so loudly.
@@ -179,6 +194,8 @@
 [all] The Emperor is old, the roads are long and the taxes are due. You will hear the same everywhere.
 
 == little advice *
+[guards] Pay your fines, keep your blade in its sheath, and be polite to the watch. That is all the advice anybody needs.
+[guards] If you see trouble, call for us and step back. Heroes make a great deal of paperwork.
 [ImperialCity] Learn the bridges. In this city the shortest way between two places is seldom a straight line.
 [ImperialCity] When a moth priest goes silent, step back before he answers you. The moths need room.
 [Leyawiin] Do not walk into Blackwood without a reason. Even with one, take someone who knows the paths.
@@ -195,8 +212,8 @@
 [all] If a door is locked, there is usually a reason, and usually somebody nearby with the key.
 
 == little secret *
-[merchant] Merchants change their stock every few days. If you do not see what you want, come back.
-[merchant] I pay better when I like somebody. So does every other merchant in Cyrodiil.
+[all merchant] Merchants change their stock every few days. If you do not see what you want, come back.
+[all merchant] I pay better when I like somebody. So does every other merchant in Cyrodiil.
 [east] The city was not always ours. Dig deep enough under the Imperial City and you find elven stone. People do not like to speak of it.
 [east] Many of the great families have a drop of Akaviri blood. They will tell you so themselves, after the second cup.
 [west] They laugh at us in the east and call us plain. Then they ask us for soldiers.
@@ -323,6 +340,7 @@
 [all] A ruined fortress in Colovia. A great battle was fought there when the Empire was young.
 
 == Morrowind lore
+[guards] Morrowind? I have enough to do here.
 [Cheydinhal] You should ask my neighbors. They speak of gods who walk the streets, and houses that are more than houses. They also say it rains ash. I am glad to have the mountains in between.
 [all] I have never been to Morrowind. They say the Dark Elves there keep living gods and ride on giant insects. You would know better than I do.
 
@@ -331,6 +349,7 @@
 [all] There is no Thieves Guild in Cyrodiil. The watch says so every year, right after counting what is missing.
 
 == fines and compensation
+[guards] The law is simple. Pay the fine and give back what you took, or sit in a cell until we are even. Run, and we will not ask again.
 [all] If you break the law in Cyrodiil, you pay for it. Pay the fine and return what you took, or sit it out in a cell. Those who run are not asked twice.
 
 == shops in town
@@ -350,3 +369,13 @@
 [all class:herder] I keep animals. That is harder than it sounds. In the east there is always a cult that forbids one kind of meat or another, and there is always something in the trees that forbids nothing.
 [all class:pilgrim] I travel from shrine to shrine. There are eight Divines, nine since Tiber Septim, and more saints and heroes than I have years left. The walking is the prayer. The blisters are extra.
 [all class:hunter] I hunt. Deer for the table, wolves for the pelts, and newts for their scales when I am short of money. The jungle gives plenty, as long as you never forget that you are in it too.
+
+== More Ashlander raids
+[guards] Ashlanders? That is Morrowind's trouble, and Morrowind can keep it.
+
+== rent a room
+[innkeeper paid] Your room is paid for. Take any free guest bed, and sleep well.
+[innkeeper yes] Thank you. The doors to the guest rooms are open for you until this time tomorrow. Take any free guest bed.
+[innkeeper poor] You do not have 10 gold. Come back when you do. The floor is not for rent.
+[innkeeper no] As you like. The offer stands.
+[innkeeper] A room is 10 gold, for a day and a night. Shall I open one for you?

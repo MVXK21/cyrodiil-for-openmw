@@ -1,0 +1,19 @@
+-- Which creatures appear at level 1 and at level 30, do dead ones return after three days, do marked containers refill after four months?
+local world=require('openmw.world');local util=require('openmw.util');local core=require('openmw.core');local types=require('openmw.types')
+local SP=require('scripts.cyrodiil.spawns');local LV=require('scripts.cyrodiil.levels');local D=require('scripts.cyrodiil.objects_data');local t,s,dead,home,opened,box,cont=-9.45,1,{},nil,0,nil,nil
+local function num(o) return ('000000'..(tostring(o):match('0x(%x+)') or '')):sub(-6):lower() end
+local places={};for key,l in pairs(SP) do if #key==6 then local n,x,y,z=0;for id,a,b,c,_,k,v in l:gmatch('([^,;]+),([^,]+),([^,]+),([^,]+),([^,]+),(%a)(%d*)') do if v~='' then n=n+1;x,y,z=a,b,c end end;if n>=6 then places[#places+1]={tonumber(key,16),util.vector3(tonumber(x),tonumber(y),tonumber(z)+20),key} end end end
+table.sort(places,function(a,b) return a[1]<b[1] end);print('GT dungeons with levelled creatures',#places)
+local function go(n) home=places[n];local p=world.players[1];p:teleport(world.getCellById(core.getFormId('CyrodiilWorld.esm',home[1])),home[2],{onGround=true}) end
+local function away() world.players[1]:teleport("Balmora, Caius Cosades' House",util.vector3(0,0,0)) end
+local function creatures() local l={};for _,a in ipairs(world.players[1].cell:getAll(types.Creature)) do if a.count>0 and a.enabled then l[#l+1]=a end end;return l end
+local function show(w) local h,n,al={},{},0;for _,a in ipairs(creatures()) do local d=types.Actor.isDead(a);if not d then al=al+1 end;local k=a.recordId:gsub('^t_%a+_%a+_','')..(d and '(dead)' or '');h[k]=(h[k] or 0)+1 end;for k,v in pairs(h) do n[#n+1]=k..' x'..v end;table.sort(n);print('GT',w,home and home[3],'alive',al,table.concat(n,', ')) end
+local function content(w) local n,l=0,{};for _,i in ipairs(types.Container.content(box):getAll()) do n=n+i.count;l[#l+1]=i.recordId end;print('GT box',w,n,table.concat(l,' ')) end
+local function use() cont:activateBy(world.players[1]) end
+local S={{0,function() world.players[1]:sendEvent('God');go(3) end},{3,function() show('level 1') end},{.1,function() go(20) end},{3,function() show('level 1') end},{.1,function() go(60) end},{3,function() show('level 1') end},
+ {.1,function() world.players[1]:sendEvent('Level',30) end},{.3,function() go(4) end},{3,function() show('level 30') end},{.1,function() go(21) end},{3,function() show('level 30') end},{.1,function() go(61) end},{3,function() show('level 30') end},
+ {.1,function() for _,a in ipairs(creatures()) do a:sendEvent('Die') end end},{5,function() show('killed') end},{.1,away},{2,function() world.advanceTime(30) end},{.5,function() go(61) end},{3,function() show('a day later') end},{.1,away},{2,function() world.advanceTime(50) end},{.5,function() go(61) end},{3.5,function() show('after three days') end},
+ {.1,function() for _,c in ipairs(world.players[1].cell:getAll(types.ESM4Container)) do local b=D.boxes[num(c.recordId)];if b and b[3] and #b[2]>0 and not D.locks[num(c.id)] then cont=c;break end end;print('GT container',cont and D.boxes[num(cont.recordId)][1]);if cont then use() end end},
+ {1.5,function() for _,b in ipairs(world.players[1].cell:getAll(types.Container)) do if (b.position-cont.position+util.vector3(0,0,20000)):length()<5 then box=b end end;content('first');for _,i in ipairs(types.Container.content(box):getAll()) do i:remove() end;world.createObject('misc_com_bottle_01',1):moveInto(types.Container.content(box)) end},
+ {.6,function() content('emptied, own bottle put in');world.advanceTime(24*30) end},{.6,use},{1.2,function() content('a month later');world.advanceTime(24*95) end},{.6,use},{1.2,function() content('after four months');print('GT finished') end}}
+return{engineHandlers={onUpdate=function(dt) t=t+dt;while S[s] and t>=S[s][1] do t=0;local ok,e=pcall(S[s][2]);if not ok then print('GT BAD',s,e) end;s=s+1;break end end}}

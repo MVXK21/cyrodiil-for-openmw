@@ -2,7 +2,7 @@
 -- places in Morrowind's format, so the way to Cyrodiil leads through an empty cell called "Imperial City Waterfront", which nobody gets to see: from there
 -- the player and those who follow are taken on at once.
 local world=require('openmw.world');local util=require('openmw.util');local core=require('openmw.core');local types=require('openmw.types')
-local V=util.vector3;local STOP='imperial city waterfront';local timer,waited,done,rest=0,0,{},0
+local P=require('scripts.cyrodiil.places');local V=util.vector3;local STOP='imperial city waterfront';local timer,waited,done,rest=0,0,{},0
 local WAIT=.45 -- seconds. OpenMW tidies up once a second, starting right after a cell has loaded, and may crash if a new land is opened in the same moment
 local HERE={pos=V(18540,47880,330),yaw=2.6} -- where the ship lands
 local CAPTAIN={id='cyp_captain_waterfront',pos=V(18420,48080,330),yaw=2.6}
@@ -24,6 +24,8 @@ local function onUpdate(dt)
     p:teleport(to,HERE.pos,{rotation=util.transform.rotateZ(HERE.yaw),onGround=true});return
   end
   timer=timer+dt;if timer<1 then return end;timer=0
+  local g=world.mwscript.getGlobalVariables(p);local here=(tostring(c.id):find('FormId') or c.isExterior and tostring(c.worldSpaceId):find('FormId')) and 1 or 0
+  if g.cyp_here~=here then g.cyp_here=here end -- for lines that are only said in Cyrodiil
   if not c.isExterior then waited=0 return end
   local far=tostring(c.worldSpaceId):find('FormId')
   if far and not done.waterfront and c.worldSpaceId==core.getFormId('CyrodiilWorld.esm',0x3c) and near(p.position,CAPTAIN.pos,6000) then
@@ -36,4 +38,15 @@ local function spot(d)
   if done.ebonheart then return end;done.ebonheart=true
   put('cyp_captain_ebonheart',world.getExteriorCell(math.floor(d.pos.x/8192),math.floor(d.pos.y/8192)),d.pos,d.yaw)
 end
-return{engineHandlers={onUpdate=onUpdate,onSave=function() return{version=1,done=done} end,onLoad=function(d) done=d and d.done or {} end},eventHandlers={CypSpot=spot}}
+-- Mages Guild: guild.lua has asked where to, and faded the screen
+local FEE=100;local going
+local function ask(d) -- first find out who follows the player
+  local p=d.player;local to=P.guides[d.to];if not to or types.Actor.inventory(p):countOf('gold_001')<FEE then return end
+  going={player=p,to=to,n=0};for _,a in ipairs(world.activeActors) do if a~=p then a:sendEvent('CypFollowing',p) end end
+end
+local function there(t) return world.getCellById(core.getFormId('CyrodiilWorld.esm',t.cell)),V(t.x,t.y,t.z+5),util.transform.rotateZ(t.yaw) end
+local function follower(a) if not going or not a:isValid() then return end;going.n=going.n+1;local c,v,r=there(going.to);a:teleport(c,v+r*V(going.n%2==0 and 60 or -60,20*going.n,0),{rotation=r,onGround=true}) end
+local function go()
+  if not going then return end;local p=going.player;local gold=types.Actor.inventory(p):find('gold_001');if gold and gold.count>=FEE then gold:remove(FEE);local c,v,r=there(going.to);p:teleport(c,v,{rotation=r,onGround=true}) end;going=nil
+end
+return{engineHandlers={onUpdate=onUpdate,onSave=function() return{version=1,done=done} end,onLoad=function(d) done=d and d.done or {} end},eventHandlers={CypSpot=spot,CypGuildAsk=ask,CypFollower=follower,CypGuildGo=go}}

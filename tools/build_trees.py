@@ -514,7 +514,9 @@ PLACE={'LeyawiinWorld':('Leyawiin','LeyawiinExterior15'),'BrumaWorld':('Bruma','
 WFULL={'Tamriel':'Cyrodiil','AnvilCastleCourtyardWorld':'City of Anvil'}|{w:n for w,(n,_) in PLACE.items()}
 cellname={r.id:z(r.d().get(b'EDID',b'\0')) for r in cells.values()};named=collections.Counter()
 main={r.id:r.world for r in cells.values() if r.world and PLACE.get(WN[r.world],(0,0))[1]==cellname[r.id]};assert len(main)==len(PLACE),main
-def rename(i,raw): # exterior CELL and WRLD records
+import places
+ROOMS=places.names([cells[i] for i in INTS],{r.id:r for r in R if r.type=='REFR'},{w:WN[w] for w in WORLDS},{tes3.z(s[0][1]).lower() for f in tes3.FILES for t,s in tes3.load(f,('CELL',)) if s[0][1]!=b'\0'})
+def rename(i,raw): # CELL and WRLD records
     r=B[i]
     if r.type=='WRLD':
         n=WFULL.get(WN[i])
@@ -523,7 +525,10 @@ def rename(i,raw): # exterior CELL and WRLD records
     else:
         if not cellname[i]:return raw
         if not r.world:
-            assert cellname[i] not in CITYNAMES,'coc would go to this room: '+cellname[i];return raw
+            if i not in ROOMS:return raw
+            n=ROOMS[i];assert n not in CITYNAMES,'coc would go to this room: '+n
+            l=[(b'EDID',n.encode('cp1252')+b'\0'),(b'FULL',n.encode('cp1252')+b'\0')]+[(a,b) for a,b in tes4.subs(r.data()) if a not in(b'EDID',b'FULL')];named['rooms']+=1
+            return rec(b'CELL',i,b''.join((sr(b'XXXX',struct.pack('<I',len(b)))+a+b'\0\0'+b) if len(b)>65535 else sr(a,b) for a,b in l),r.flags&~0x40000)
         n=PLACE.get(WN[r.world],('',))[0]
         l=[(a,b) for a,b in tes4.subs(r.data()) if a!=b'EDID'];named['kept' if n else 'cleared']+=1
         if n:l.insert(0,(b'EDID',n.encode()+b'\0'))

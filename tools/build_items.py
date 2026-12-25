@@ -161,7 +161,7 @@ def entry(i):
 BOX={};names={}
 for r in R:
     if r.type=='CONT':
-        n=full(r.id) or 'Container';names[n]='cyo_box_'+re.sub(r'\W+','_',n).lower();BOX[r.id]=(names[n],[(entry(u32(b)),struct.unpack_from('<i',b,4)[0]) for a,b in tes4.subs(B[r.id].data()) if a==b'CNTO'])
+        n=full(r.id) or 'Container';names[n]='cyo_box_'+re.sub(r'\W+','_',n).lower();BOX[r.id]=(names[n],[(entry(u32(b)),struct.unpack_from('<i',b,4)[0]) for a,b in tes4.subs(B[r.id].data()) if a==b'CNTO'],d(r.id)[b'DATA'][0]>>1&1)
 for n,i in sorted(names.items()):
     recs.append(tes3.rec('CONT',[('NAME',i.encode()+b'\0'),('MODL',b'o\\contain_crate_01.nif\0'),('FNAM',n.encode('cp1252')+b'\0'),('CNDT',struct.pack('<f',100000)),('FLAG',struct.pack('<I',8))]))
 assert len(set(names.values()))==len(names)
@@ -261,7 +261,7 @@ with open(config.BUILD+'/scripts/cyrodiil/objects_data.lua','w',encoding='utf8',
         w('D.%s={}\n'%n)
         for a in range(0,len(l),3000):w('do local t=D.%s;for k,v in pairs({\n%s}) do t[k]=v end end\n'%(n,''.join(form(*e) for e in l[a:a+3000])))
     table('items',sorted((i,ids(i)) for i in TWIN if TWIN[i] and B[i].type not in NOTSHOWN and B[i].type!='LIGH'),lambda i,v:"['%06x']='%s',\n"%(i,v))
-    table('boxes',sorted(BOX.items()),lambda i,v:"['%06x']={'%s',{%s}},\n"%(i,v[0],','.join("{'%s',%d}"%(a,c) for a,c in v[1] if a)))
+    table('boxes',sorted(BOX.items()),lambda i,v:"['%06x']={'%s',{%s}%s},\n"%(i,v[0],','.join("{'%s',%d}"%(a,c) for a,c in v[1] if a),',1' if v[2] else '')) # 1: refills
     table('lists',sorted(LIST.items()),lambda k,v:"['%s']={%d,%d,{%s}},\n"%(k,v[0],v[1],','.join("{%d,'%s',%d}"%e for e in v[2])))
     table('beds',[(i,) for i in sorted(BED)],lambda i:"['%06x']=true,\n"%i)
     table('flora',sorted(FLORA.items()),lambda i,v:"['%06x']={'%s',%d},\n"%(i,*v) if v[0] else '')

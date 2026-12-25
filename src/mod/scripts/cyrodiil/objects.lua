@@ -3,7 +3,9 @@
 -- container, filled from Oblivion's loot lists when it is opened for the first time. Clothes, alchemy tools, soul gems and keys are not shown by
 -- OpenMW at all, so their twins are placed when the player first comes near. What happened is kept in the save.
 local world=require('openmw.world');local types=require('openmw.types');local util=require('openmw.util');local core=require('openmw.core');local async=require('openmw.async');local I=require('openmw.interfaces')
-local D=require('scripts.cyrodiil.objects_data');local fill=require('scripts.cyrodiil.loot')
+local D=require('scripts.cyrodiil.objects_data');local P=require('scripts.cyrodiil.places');local fill=require('scripts.cyrodiil.loot')
+local filled,rent,bedOf={},{},{};for id,i in pairs(P.inns) do for _,b in ipairs(i.beds) do bedOf[b]=id end end -- filled: when, and with what. rent: innkeeper -> until when
+local REFILL=(core.getGMST('iMonthsToRespawn') or 4)*30*86400 -- as in Morrowind, only containers marked for it, after four months
 local boxes,taken,picked,unlocked,dropped={},{},{},{},{} -- by the number of the placed object; taken by cell; dropped by cell
 local hiddenIn,timer,ready={},1,types.Container.records['cyo_box_chest']~=nil
 local OFF=types.Player.OFFENSE_TYPE;local RADIUS,REGROW=2,3*86400 -- plants bear again after three days
@@ -47,14 +49,22 @@ local function locked(o,p)
 end
 -- containers
 local open=async:registerTimerCallback('CypOpenBox',function(a) a[1]:sendEvent('CypOpenBox',a[2]) end)
+local function stock(box,b,p,k)
+  local add={};for _,e in ipairs(b[2]) do fill(add,e[1],e[2],types.Actor.stats.level(p).current,0) end
+  for id,n in pairs(add) do world.createObject(id,n):moveInto(types.Container.content(box)) end;filled[k]={world.getGameTime(),add}
+end
 local function useBox(o,p)
   local b=D.boxes[num(o.recordId)];if not b or p.type~=types.Player then return end
   if locked(o,p) then return false end
-  local k=num(o.id);local box=boxes[k];if box and box:isValid() then p:sendEvent('CypOpenBox',box);return false end
-  local add={};for _,e in ipairs(b[2]) do fill(add,e[1],e[2],types.Actor.stats.level(p).current,0) end
+  local k=num(o.id);local box=boxes[k]
+  if box and box:isValid() then
+    if b[3] and not filled[k] then filled[k]={world.getGameTime(),{}} -- from a save of an older release
+    elseif b[3] and world.getGameTime()-filled[k][1]>=REFILL then -- what is left of the old filling goes; what the player put in stays
+      for id,n in pairs(filled[k][2]) do for _,i in ipairs(types.Container.content(box):findAll(id)) do local m=math.min(n,i.count);if m>0 then i:remove(m);n=n-m end end end
+      stock(box,b,p,k) end
+    async:newSimulationTimer(.05,open,{p,box});return false end
   box=world.createObject(b[1],1);local set=owners(o);if set then local a=present(set);box.owner.recordId=a and a.recordId or set[1] end
-  box:teleport(o.cell,o.position-util.vector3(0,0,20000));boxes[k]=box
-  for id,n in pairs(add) do world.createObject(id,n):moveInto(types.Container.content(box)) end
+  box:teleport(o.cell,o.position-util.vector3(0,0,20000));boxes[k]=box;stock(box,b,p,k)
   async:newSimulationTimer(.05,open,{p,box});return false
 end
 -- loose things
@@ -80,6 +90,9 @@ local function closedBook(p)
 end
 local function useBed(o,p)
   if not D.beds[num(o.recordId)] or p.type~=types.Player then return end
+  local inn=bedOf[num(o.id)];if inn then
+    if rent[inn] and rent[inn]>world.getGameTime() then p:sendEvent('CypBed',o) return false end
+    say(p,'This bed is for paying guests. Ask '..types.NPC.record(inn).name..' to rent a room.') return false end
   local set=owners(o);if set and present(set) and crime(p,set,OFF.SleepingInOwnedBed) then say(p,'This bed belongs to somebody else.') return false end
   p:sendEvent('CypBed',o);return false
 end
@@ -114,16 +127,24 @@ local function visit(key,cell)
   if taken[key] and not hiddenIn[key] then hiddenIn[key]=true;for _,o in pairs(taken[key]) do if o:isValid() and o.enabled then o.enabled=false end end end
   if D.drops[key] and not dropped[key] then dropped[key]=true;place(cell(),D.drops[key]) end
 end
+-- rooms: the conversation takes the money and sets a global variable to 1; from then on the guest doors are open for a day
+local function rooms(p)
+  local g=world.mwscript.getGlobalVariables(p);local now=world.getGameTime()
+  for id,i in pairs(P.inns) do
+    if rent[id] and rent[id]<=now then rent[id]=nil;g[i.room]=0;for _,d in ipairs(i.doors) do unlocked[d]=nil end
+    elseif not rent[id] and g[i.room]==1 then rent[id]=now+86400;for _,d in ipairs(i.doors) do unlocked[d]=true end end
+  end
+end
 local function onUpdate(dt)
   timer=timer+dt;if not ready or timer<.5 then return end;timer=0
-  local p=world.players[1];local c=p and p.cell;if not c or not tostring(c.id):find('FormId') then if not c or not c.isExterior or not tostring(c.worldSpaceId):find('FormId') then return end end
+  local p=world.players[1];if p then rooms(p) end;local c=p and p.cell;if not c or not tostring(c.id):find('FormId') then if not c or not c.isExterior or not tostring(c.worldSpaceId):find('FormId') then return end end
   if not c.isExterior then visit(num(c.id),function() return c end) return end
   local w=num(c.worldSpaceId);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
   for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do visit(w..':'..x..':'..y,function() return world.getExteriorCell(x,y,c) end) end end
 end
 local function onSave()
   local now=world.getGameTime();for k,t in pairs(picked) do if now-t>=REGROW then picked[k]=nil end end
-  return{version=1,boxes=boxes,taken=taken,picked=picked,unlocked=unlocked,dropped=dropped}
+  return{version=1,boxes=boxes,taken=taken,picked=picked,unlocked=unlocked,dropped=dropped,filled=filled,rent=rent}
 end
-local function onLoad(d) d=d or {};boxes,taken,picked,unlocked,dropped=d.boxes or {},d.taken or {},d.picked or {},d.unlocked or {},d.dropped or {};hiddenIn={};timer=1 end
+local function onLoad(d) d=d or {};boxes,taken,picked,unlocked,dropped=d.boxes or {},d.taken or {},d.picked or {},d.unlocked or {},d.dropped or {};filled,rent=d.filled or {},d.rent or {};hiddenIn={};timer=1 end
 return{engineHandlers={onUpdate=onUpdate,onSave=onSave,onLoad=onLoad},eventHandlers={CypClosedBook=closedBook}}

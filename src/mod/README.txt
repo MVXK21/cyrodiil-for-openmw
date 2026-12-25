@@ -28,6 +28,7 @@ This mod changes no lighting, weather looks, fonts or textures of your game. To 
 GETTING THERE
   By ship: Marcus Vantinel stands at the docks of Ebonheart, where other ships land, and offers the journey to the Waterfront of the Imperial City
   under "Travel". Livia Marellan brings you back. Those who follow you come along.
+  Between cities: the head of every Mages Guild hall, and of the Arcane University, sends you to any other hall for 100 gold.
   Or open the console and type for example:  coc "Leyawiin"
 
   Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"
@@ -40,6 +41,8 @@ SEEING FURTHER (optional, costs performance)
 
 USING THINGS
   Chests, sacks and drawers open with Oblivion's loot, loose items can be taken, plants give ingredients, beds let you rest.
+  Innkeepers let rooms: 10 gold for a day. Their guest doors are open for you then, and any guest bed is yours.
+  Containers that Oblivion marks for it fill up again after four months, as in Morrowind. What you put in stays.
   Locked doors and chests: use them with the right key in your bag, with a lockpick in your bag (better skill, better odds), or with an Open spell
   selected. Keys are often carried by the people they belong to. Armor and clothes have Oblivion's names, but look like Morrowind's when worn.
 
@@ -47,6 +50,10 @@ SHOPS, TRAINERS AND SPELLS
   Who trades, repairs, trains or sells spells in Oblivion does so here, with the same kinds of goods, gold, skills and spells. Stock depends on your
   level and changes every three days. Spells cost and cast as Morrowind works it out. Trainers teach Oblivion's skill first, up to its limit, and two
   others a little.
+
+ENEMIES
+  As in Morrowind, a kind of creature only appears once you have reached a certain level, and killed creatures return after three days. Bandits and
+  other people have fixed levels and stay dead.
 
 TALKING
   People greet you and talk about their city, the land, the Emperor and the latest rumors, and know the shops and taverns of their town. The year is
@@ -61,6 +68,8 @@ FOR MODDERS
   Isles, test worlds and rooms without an entrance are left out.
   Three places from Oblivion's quests are included without people, free for your own quests: Pale Pass (world 0x0852F9) and Frostfire Glade
   (0x025B2B), which can be walked into, and the Painted World (0x01BB37), which has no open entrance yet.
+  Interiors have readable names instead of Oblivion's editor IDs, for example "Bruma, Olav's Tap and Tack" (coc takes them too). Their numbers are
+  Oblivion's.
   These numbers and names stay the same in later releases, and a number that is no longer used is never given to something else:
     0x000000-0x7FFFFF  Oblivion's own records, with their Oblivion form IDs
     0x800000-0x80FFFF  objects you can place: plants of Tamriel Data (editor ID "PCT_" and its ID there) and a few doors that cannot be opened
@@ -70,6 +79,7 @@ FOR MODDERS
     CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid
     CYP_bandit_00 and so on    enemies, shared by many places
     CYP_captain_ebonheart, CYP_captain_waterfront   the two captains
+    CYP_here                   global variable, 1 while the player is in Cyrodiil. CYP_room_...: 1 while a room is rented
     CYO_<Oblivion name>        items and spells: Oblivion's editor ID (gloves end in _L and _R; a few are called CYO_key_<number> or CYO_s_<number>)
   The people also keep their names, faces and places, and so do the creatures. Their records are in CyrodiilNPCs.omwaddon: make it a master of
   your plugin to give them dialogue. They enter the world when the player first comes near.

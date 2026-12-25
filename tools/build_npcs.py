@@ -5,7 +5,7 @@ Who lives where is written down and does not change: data/numbers/cast.txt has t
   spawns.txt  place | who | n person, c creature, w swimmer | direction, for path points.   A place is an Oblivion actor's number, or cell/path point
 Only Oblivion actors, city worlds and pools missing from the lists are made up here, each with its own random numbers, so nobody depends on anybody
 else. "python build.py accept" then adds them to the lists."""
-import struct,random,re,collections,math
+import struct,random,re,collections,math,sys
 import tes3,tes4,config,reach,release,numbering,talk
 config.ready()
 from tes4 import z
@@ -42,6 +42,10 @@ def seed(what): # a fresh stream of random numbers for every newcomer
 STOP='Imperial City Waterfront';SHIP={'CYP_captain_ebonheart':((18500,47800,0,0,0,0),STOP),'CYP_captain_waterfront':((20380,-102414,184,0,0,0),None)}
 HOME={} # person -> the faction that stands for where they live, filled in below
 def job_rank(job):return 0 if not job else 2 if job['flags']&0x3dff&~0x800 or job['spells'] else 1 if job['flags']&0x4000 else 0
+# the heads of the Mages Guild halls, who teleport: person -> name of the place on their list. The window of guild.lua replaces the game's, which cannot ask a
+# flat price; the journey named here only makes the word "Travel" appear in the conversation.
+GUIDES={'CYP_Carahil':'Anvil','CYP_KudEi':'Bravil','CYP_JeanneFrasoric':'Bruma','CYP_Falcar':'Cheydinhal','CYP_Teekeeus':'Chorrol','CYP_RaminusPolus':'Imperial City, Arcane University','CYP_Dagail':'Leyawiin','CYP_AdrienneBerene':'Skingrad'}
+SHIP.update({i:((18500,47800,0,0,0,0),STOP) for i in GUIDES})
 def build(line):
     "One line of the cast as a record: face of one Project Cyrodiil person, everything else from another."
     i,nm,a,b,how=line.split('|')
@@ -185,6 +189,30 @@ for r in R: # streets and paths of worlds that have nobody yet
         g=regof(P[n]);place='%06x/%d'%(r.cell,n);yaw=str(round(rnd.uniform(0,6.28),2))
         if city:new(place,rnd.choice(guards) if rnd.random()<.15 else make('CYP_ped_%06x_%d'%(r.cell,n),rnd.choice(MIX[g]),rnd.randint(0,1),1024),'n',yaw)
         elif rnd.random()<.4:new(place,rnd.choice(AMB[g]),'c',yaw)
+# --- levels, as in Morrowind: a kind of creature appears once the player has reached the level at which Morrowind's, Tamriel Data's and Project Cyrodiil's own
+# lists first show it, or its own level if it is in none that mixes kinds. Until then something weaker from the same surroundings takes its place, which is the
+# same as drawing from a list with "all levels up to the player's". People have fixed levels, there as here.
+WILDLY={};CL={};mixed=collections.defaultdict(list)
+for f in tes3.FILES:
+    for t,x in tes3.load(f,('CREA','LEVC')):
+        g=dict(reversed(x))
+        if t=='CREA':CL[tes3.z(g['NAME']).lower()]=(struct.unpack_from('<ii',g['NPDT'])[1],struct.unpack_from('<HB',g['AIDT'])[1])
+        else:
+            l=[];c=None
+            for a,b in x:
+                if a=='CNAM':c=tes3.z(b).lower()
+                elif a=='INTV' and c:l.append((c,struct.unpack('<h',b)[0]));c=None
+            if len({c for c,_ in l})>1 and len({v for _,v in l})>1:
+                for c,v in l:mixed[c].append(v)
+def level(c):
+    own=CL[c.lower()][0];l=sorted(mixed.get(c.lower(),()));return max(1,min(own,l[len(l)//2] if l else own))
+CAVE=VERM+C(G+'LrgSpider_01','Glb_Cre_Kobold_01','Glb_Cre_Gremlin_01','Glb_Cre_GolmM_01',G+'LrgSpider_02','Glb_Cre_TrollCave_01','Cyr_Cre_Mino_01')
+LADDER={}
+def ladder(i,reg):
+    "Number of the list of weaker stand-ins for this creature here, or '' if it may always be there."
+    if i.lower() not in CL or CL[i.lower()][1]<70 or level(i)<2:return ''
+    pool=GOB if i in GOB else DAE if i in DAE else UND+GHOST if i in UND+GHOST+BONE+ZOM else WATER if i in WATER else WILD[reg]+C(Y+'Rat_01') if reg else CAVE
+    l=sorted({(level(c),c) for c in pool if level(c)<level(i) and CL[c.lower()][1]>=70});return LADDER.setdefault((level(i),tuple(l)),len(LADDER)+1) if l else ''
 sp=collections.defaultdict(list);names={l.split('|')[0] for l in CAST}
 assert len({n.lower() for n in names})==len(CAST) and len({l.split('|')[0] for l in SPAWN})==len(SPAWN),'something is listed twice'
 for l in SPAWN:
@@ -193,7 +221,7 @@ for l in SPAWN:
     if '/' in place:
         c,n=place.split('/');r=cells[int(c,16)];x,y,q=paths[r.id][int(n)];q+=10 if kind=='n' else 20;rz=float(yaw[0]);home=r.id
     else:r=ref[int(place,16)];x,y,q,_,_,rz=struct.unpack('<6f',r.d()[b'DATA']);home=r.cell
-    sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind))
+    sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind if kind=='n' else kind+str(ladder(i,regof((x,y)) if r.world is not None else None))))
 # --- where everybody lives: the nearest city by the doors, else the country east or west
 node=lambda r:r.world or r.cell;near=collections.defaultdict(list);home={}
 CITYOF={w:('ImperialCity' if n.startswith('IC') else 'Kvatch' if 'Kvatch' in n else n.replace('CastleCourtyard','').replace('World','')) for w,n in wn.items() if w in worlds and w!=TAM}
@@ -217,23 +245,66 @@ while todo:
     c=todo.popleft()
     for n,_ in near[c]:
         if n not in home:home[n]=home[c];todo.append(n)
-where={};SHOPS=[];peaceful={l.split('|')[0] for l in CAST if not l.endswith('|fights')}
+where={};SHOPS=[];KEEP={};peaceful={l.split('|')[0] for l in CAST if not l.endswith('|fights')}
 for l in SPAWN:
     place,i=l.split('|')[:2]
     if i not in peaceful or i in where:continue
     if '/' in place:c,n=place.split('/');r=cells[int(c,16)];p=paths[r.id][int(n)];cell,world=r.id,r.world
     else:r=ref[int(place,16)];p=struct.unpack_from('<2f',r.d()[b'DATA']);cell,world=r.cell,r.world
     where[i]=(home.get(cell) if world is None else CITYOF.get(world) or country(p)) or 'Nibenay';job=ITEMS['services'].get(i.lower())
+    if job and world is None and job['flags']&0x2010==0x2010 and not job['flags']&0x10b:KEEP[i]=(cell,job['flags'])
     if job and world is None and job['flags']&0x3dff:
         n=re.sub(r'(,| - ).*| (Basement|Upstairs|Private .*|(1st|2nd|3rd|First|Second) Floor)$','',z(cells[cell].d().get(b'FULL',b''))).strip()
         n='the '+re.search("(Mages|Fighters)",n)[1]+' Guild' if re.search("(Mages|Fighters)'? Guild",n) else 'the chapel' if 'Chapel' in n else n
         if n and not re.search('Castle|Palace|House$|Cabin|Sanctuary|Tower|Smithy|Cellar|Interior',n) or 'Boarding' in n:SHOPS.append((where[i],n,job['flags']))
-where.update({i:'ImperialCity' for i in SHIP});HOME.update({i:talk.faction(h) for i,h in where.items()});print('homes',collections.Counter(where.values()),'nowhere',sorted(peaceful-set(where)))
-TALK,lines=talk.build(SHOPS);print('dialogue lines',lines);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
+where.update({i:'ImperialCity' for i in SHIP if i not in GUIDES});HOME.update({i:talk.faction(h) for i,h in where.items()});print('homes',collections.Counter(where.values()),'nowhere',sorted(peaceful-set(where)))
+# --- rooms to let. Oblivion marks some beds for rent, by a "rent" variable or by an owner who is never there; other inns simply have guest beds
+FULL=lambda c:z(cells[c].d().get(b'FULL',b''));BEDS=collections.defaultdict(list);LOCKS=collections.defaultdict(list);tel=collections.defaultdict(list)
+isbed={r.id for r in R if r.type=='FURN' and (re.search(r'(?i)\bbed(roll)?\b',z(r.d().get(b'FULL',b''))) or re.search('(?i)bed(0|roll|crawl)',z(r.d()[b'EDID'])))};oid=lambda d,k:struct.unpack('<I',d[k])[0] if k in d else None
+for r in sorted(ref.values(),key=lambda r:r.id):
+    if r.type!='REFR' or r.world is not None or r.id in HID:continue
+    d=r.d();b=B.get(oid(d,b'NAME'));p=struct.unpack_from('<3f',d[b'DATA'])
+    if b and b.id in isbed:o=B.get(oid(d,b'XOWN'));BEDS[r.cell].append((r.id,z(o.d().get(b'EDID',b'')) if o else '',o.type if o else '',b'XGLB' in d,p))
+    if b and b.type=='DOOR':
+        t=ref.get(struct.unpack('<I',d[b'XTEL'][:4])[0]) if b'XTEL' in d else None
+        if t and t.world is None:tel[r.cell].append((r.id,t.cell))
+        if b'XLOC' in d and not(t and t.world is not None):LOCKS[r.cell].append((r.id,t.cell if t else None,p))
+INNS={}
+for i,(cell,flags) in sorted(KEEP.items()):
+    me=i[4:];g=[cell];guest=lambda c:re.search('Room|Lodging|Upstairs|Floor|Deck|Guest',FULL(c)) or FULL(c)==FULL(cell)
+    for _,t in tel[cell]: # the rooms above or beside, not a neighbour's house that shares a cellar
+        if t not in g and guest(t):g+=[t]+[u for _,u in tel[t] if u not in g and u!=t and guest(u)]
+    if not any(b[1]!=me for c in g for b in BEDS[c]) and len(BEDS[cell])<2:g+=[t for _,t in tel[cell] if t not in g and 'Basement' in FULL(t)]
+    all_=[(c,b) for c in dict.fromkeys(g) for b in BEDS[c]];patron=lambda b:b[2]=='NPC_' and b[1] not in(me,'Abhuki')
+    for l in([x for x in all_ if x[1][3] or x[1][1]=='Abhuki' and me!='Abhuki'],[x for x in all_ if x[0]!=cell and not patron(x[1]) and (x[1][1]!=me or len(g)>1)],[x for x in all_ if not x[1][1]],[x for x in all_ if x[1][1]==me][1:]):
+        if l:break
+    if not l:continue
+    doors=set()
+    for c,b in l:
+        for q,t,p in LOCKS[c]:
+            if t is None and max(abs(p[0]-b[4][0]),abs(p[1]-b[4][1]))<700 and abs(p[2]-b[4][2])<200:doors.add(q)
+        doors|={q for a in g for q,t,p in LOCKS[a] if t==c}
+    doors|={q for a in g for q,t,p in LOCKS[a] if t in g} # stairs on the way
+    if '--inns' in sys.argv:print(FULL(cell),'| still locked, distance to the nearest guest bed',[('%06x'%q,FULL(t) if t else 'room door',round(min(max(abs(p[0]-b[4][0]),abs(p[1]-b[4][1])) for c,b in l if c==a) if any(c==a for c,_ in l) else -1)) for a in g for q,t,p in LOCKS[a] if q not in doors])
+    INNS[i]=([b[0] for _,b in l],sorted(doors),FULL(cell))
+SHOPS=[(h,n,f|(talk.LETS if any(k[1]==f and re.sub('[^a-z]','',n.lower()) in re.sub('[^a-z]','',INNS[i][2].lower()) for i,k in KEEP.items() if i in INNS) else 0)) for h,n,f in SHOPS]
+print('rooms to let',len(INNS),'of',len(KEEP),'without',[FULL(c) for i,(c,_) in KEEP.items() if i not in INNS]);[print('  ',v[2],'beds',len(v[0]),'doors',len(v[1])) for v in INNS.values()]
+# --- where one arrives in a guild hall: just inside its entrance
+ARRIVE={}
+for i,n in GUIDES.items():
+    c=next(ref[int(l.split('|')[0],16)].cell for l in SPAWN if l.split('|')[1]==i)
+    l=[(r.world is None,r.id,struct.unpack_from('<6f',r.d()[b'XTEL'],4)) for r in ref.values() if r.type=='REFR' and b'XTEL' in r.d() and (t:=ref.get(struct.unpack('<I',r.d()[b'XTEL'][:4])[0])) and t.cell==c and node(r)!=c];ARRIVE[i]=(n,c,min(l)[2])
+with open(config.BUILD+'/scripts/cyrodiil/places.lua','w',encoding='utf8',newline='\n') as f:
+    w=f.write;w('-- generated by tools/build_npcs.py\nlocal P={guides={\n');[w("['%s']={name='%s',cell=0x%06x,x=%.1f,y=%.1f,z=%.1f,yaw=%.2f},\n"%(i.lower(),n,c,*q[:3],q[5])) for i,(n,c,q) in sorted(ARRIVE.items(),key=lambda a:a[1][0])]
+    w('},\ninns={\n');[w("['%s']={room='%s',beds={%s},doors={%s}},\n"%(i.lower(),talk.room(i).lower(),','.join("'%06x'"%b for b in bs),','.join("'%06x'"%b for b in ds))) for i,(bs,ds,_) in sorted(INNS.items())];w('}}\nreturn P\n')
+TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);print('dialogue lines',lines);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
 recs=[build(l) for l in CAST];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
 h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+1+len(TALK)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]
+with open(config.BUILD+'/scripts/cyrodiil/levels.lua','w',encoding='utf8',newline='\n') as f:
+    f.write("-- generated by tools/build_npcs.py: the player's level at which a creature appears, and the weaker ones that stand in for it until then\nreturn{\n"+''.join("{%d,{%s}},\n"%(v,','.join("{%d,'%s'}"%c for c in l)) for (v,l),_ in sorted(LADDER.items(),key=lambda x:x[1]))+'}\n')
+print('creature lists',len(LADDER),'appear from',sorted(((level(i),i) for i in {l.split('|')[1] for l in SPAWN if l.split('|')[2]!='n'} if CL[i.lower()][1]>=70)))
 open(config.BUILD+'/CyrodiilNPCs.omwaddon','wb').write(tes3.rec('TES3',h)+b''.join(TALK)+b''.join(recs)+things)
 with open(config.BUILD+'/scripts/cyrodiil/spawns.lua','w') as f:
     f.write('-- generated by tools/build_npcs.py: cell key -> flat string "record,x,y,z,yaw,kind;..."\nreturn {\n')
