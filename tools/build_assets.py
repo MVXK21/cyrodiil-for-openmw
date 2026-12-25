@@ -48,8 +48,46 @@ sounds=set()
 for s in snd: # a sound record names a file, or a folder of variants
     hit=[s] if s in where else [k for k in where if k.startswith(s.rstrip('\\')+'\\')];sounds.update(hit)
 files|=sounds|set(ITEMS['icons'])
+# Repairs to models, because OpenMW ignores Oblivion's separate collision shapes: it makes the visible parts of a model solid, if the model carries a flag for it.
+#  SOLID   the sterns of three ships have no flag, since in Oblivion an invisible shape of the hull carries whoever stands there. Everybody fell through.
+#          "python tests/solid.py" lists the candidates
+#  PASS    parts of a model one can walk through from now on: the canopies above the doors of the Bloated Float hang so low that nobody got up the stairs behind them
+SHIPS='meshes\\architecture\\ships\\'
+SOLID=(SHIPS+'bloatedfloatcabin01.nif',SHIPS+'shipcabin01.nif');PASS={SHIPS+'bloatedfloathouse01.nif':((4,345),(18,204))} # number of the part, and its triangles to make sure
+def extend(p,b,kind,make):
+    "Adds blocks of a new kind at the end of a model. make(number of the first new block, parts of the root node) returns the blocks and may change the parts."
+    bad=SystemExit(p+' looks different from the model that is known');ver,T,q=obnif.types(b);h=b.index(b'\n')+1;n,v=struct.unpack_from('<II',b,h+9);t=h+13
+    if ver!=0x14000004 or n!=len(T) or T[0]!='NiNode' or kind in T or b[-8:]!=struct.pack('<Ii',1,0):raise bad
+    if 0<v<=11: # who exported the file, in three short texts
+        t+=4
+        for _ in range(3):t+=1+b[t]
+    k=struct.unpack_from('<H',b,t)[0];L=struct.unpack_from('<I',b,q+4)[0];x=q+8+L
+    def refs(o):
+        c=struct.unpack_from('<I',b,o)[0]
+        if c>999:raise bad
+        return list(struct.unpack_from('<%di'%c,b,o+4)),o+4+4*c
+    extra,x1=refs(x);props,x2=refs(x1+58);kids,x3=refs(x2+4) # between them: controller, flags and transform; the collision object
+    root={'extra':extra,'kids':kids};new=make(n,root);pack=lambda l:struct.pack('<I%di'%len(l),len(l),*l);i=q-2*n # i: the list that gives every block its type
+    o=b[:h+9]+struct.pack('<I',n+len(new))+b[h+13:t]+struct.pack('<H',k+1)+b[t+2:i]+struct.pack('<I',len(kind))+kind.encode()+b[i:q]+struct.pack('<H',k)*len(new)
+    o+=b[q:x]+pack(root['extra'])+b[x1:x2+4]+pack(root['kids'])+b[x3:-8]+b''.join(new)+b[-8:]
+    if obnif.types(o)[1]!=T+[kind]*len(new):raise bad
+    return o
+def solid(p,b):
+    def make(n,root):root['extra'].append(n);return[struct.pack('<I3sI',3,b'BSX',2)] # 2: has collision
+    return extend(p,b,'BSXFlags',make)
+def passable(p,b):
+    T=obnif.types(b)[1];parts=obnif.tris(b)[0]
+    def make(n,root): # NiCollisionSwitch: a node whose flags, 0 here, say whether what hangs below it is solid
+        shapes=[c for c in root['kids'] if c>=0 and T[c] in obnif.SHAPE];new=[]
+        for part,size in PASS[p]:
+            if len(shapes)!=len(parts) or len(parts[part][1])!=size:raise SystemExit(p+' has other parts than the model that is known')
+            root['kids'][root['kids'].index(shapes[part])]=n+len(new)
+            new.append(struct.pack('<IIiH13fIiIiI',0,0,-1,0,0,0,0,1,0,0,0,1,0,0,0,1,1,0,-1,1,shapes[part],0))
+        return new
+    return extend(p,b,'NiCollisionSwitch',make)
+if not own.issuperset(SOLID+tuple(PASS)):raise SystemExit('the ships whose models are repaired are gone')
 def one(p):
-    b=get(ITEMS['icons'].get(p,p));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
+    b=get(ITEMS['icons'].get(p,p));b=solid(p,b) if p in SOLID else passable(p,b) if p in PASS else b;fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)

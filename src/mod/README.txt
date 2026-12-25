@@ -27,7 +27,7 @@ This mod changes no lighting, weather looks, fonts or textures of your game. To 
 
 GETTING THERE
   By ship: Marcus Vantinel stands at the docks of Ebonheart, where other ships land, and offers the journey to the Waterfront of the Imperial City
-  under "Travel". Livia Marellan brings you back. Those who follow you come along.
+  under "Travel". He waits at the Waterfront to bring you back. Those who follow you come along.
   Between cities: the head of every Mages Guild hall, and of the Arcane University, sends you to any other hall for 100 gold.
   Or open the console and type for example:  coc "Leyawiin"
 
@@ -73,12 +73,14 @@ FOR MODDERS
   These numbers and names stay the same in later releases, and a number that is no longer used is never given to something else:
     0x000000-0x7FFFFF  Oblivion's own records, with their Oblivion form IDs
     0x800000-0x80FFFF  objects you can place: plants of Tamriel Data (editor ID "PCT_" and its ID there) and a few doors that cannot be opened
+    0x810000-0x81FFFF  door types that carry the name of the place behind them (editor ID "CYR_Door_...")
     0x900000-0x9FFFFF  cells added to the city worlds
     0xA00000-0xCFFFFF  added plants, one by one
     CYP_<Oblivion name>        the person who stands for that Oblivion character (some with the number of the placed character at the end)
     CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid
     CYP_bandit_00 and so on    enemies, shared by many places
-    CYP_captain_ebonheart, CYP_captain_waterfront   the two captains
+    CYP_guard_<home>_<kind>    soldiers of the Imperial Legion, who guard every city but Anvil
+    CYP_captain_ebonheart, CYP_captain_waterfront   the captain, Marcus Vantinel, at either end of the journey
     CYP_here                   global variable, 1 while the player is in Cyrodiil. CYP_room_...: 1 while a room is rented
     CYO_<Oblivion name>        items and spells: Oblivion's editor ID (gloves end in _L and _R; a few are called CYO_key_<number> or CYO_s_<number>)
   The people also keep their names, faces and places, and so do the creatures. Their records are in CyrodiilNPCs.omwaddon: make it a master of

@@ -1,0 +1,5 @@
+local world=require('openmw.world');local util=require('openmw.util');local core=require('openmw.core');local types=require('openmw.types')
+return{eventHandlers={At=function(d) world.players[1]:teleport(world.getExteriorCell(math.floor(d[1]/4096),math.floor(d[2]/4096),world.getCellById(core.getFormId('CyrodiilWorld.esm',d[5]))),util.vector3(d[1],d[2],d[3]),{rotation=util.transform.rotateZ(d[4])}) end,
+ Who=function(n) local p=world.players[1];local a,s,o,c=0,0,0,'';for _,x in ipairs(world.activeActors) do a=a+1;local id=x.recordId;if id:find('^cyp_guard') then s=s+1 elseif id:find('^pc_m1_guard') then o=o+1 elseif id:find('^cyp_captain') then c=c..' '..types.NPC.record(x).name..' '..tostring(x.position) end end
+  local d={};for _,x in ipairs(p.cell:getAll(types.ESM4Door)) do local r=types.ESM4Door.record(x);if #d<4 and r.name and r.name~='' and (x.position-p.position):length()<6000 then d[#d+1]=r.name end end
+  print('TRY at '..n,p.cell.name,p.position,'people '..a,'soldiers '..s,'guards of Anvil '..o,'captain'..c,'doors: '..table.concat(d,' | ')) end}}

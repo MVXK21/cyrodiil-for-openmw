@@ -9,7 +9,7 @@
 ;   merchant   keeps a shop          trainer   teaches a skill or keeps a shop          class:guard   of this Morrowind class
 ;   cross      also when they dislike the player. Greetings without it need a disposition of 30
 ;   id:NAME    only this person
-;   guards     the city guards, who are Project Cyrodiil's own people. They say this only while the player is in Cyrodiil
+;   guards     the city guards: Project Cyrodiil's own people in Anvil, who say this only while the player is in Cyrodiil, and our soldiers of the Legion elsewhere
 ;   guide      the heads of the Mages Guild halls, who teleport for a fee       innkeeper   whoever has a room to let. With it:
 ;              paid = has rented already   yes = accepts and can pay   poor = accepts and cannot pay   no = declines
 ; A topic that Morrowind has already keeps its other lines for everybody who is not from Cyrodiil.
@@ -22,14 +22,14 @@
 == greeting
 [id:CYP_captain_ebonheart first] Marcus Vantinel, master of a good ship and a tired crew. We sail for the Imperial City Waterfront. Ask me about Cyrodiil, or tell me when you want to travel.
 [id:CYP_captain_ebonheart] Back again, %PCName? The tide is fair for Cyrodiil. Say the word and we travel.
-[id:CYP_captain_waterfront first] Livia Marellan. My ship goes to Ebonheart, in Morrowind, whenever there are passengers to pay for it. If you have just come from there, welcome to the Imperial City.
-[id:CYP_captain_waterfront] Ready to sail for Ebonheart, %PCName? I can be under way before the moths wake.
+[id:CYP_captain_waterfront first] The Imperial City Waterfront, and solid stone under your feet. Whenever you want to sail to Ebonheart, in Morrowind, you will find me here by the jetty. My ship sails as soon as there are passengers to pay for it.
+[id:CYP_captain_waterfront] Ready to sail for Ebonheart, %PCName? The crew is grumbling, but they always do. Say the word and we travel.
 
 [innkeeper first] Do you want to rent a room? If not, sit down anyway. There is food, there is drink, and the fire is free.
 [innkeeper first] Come in, come in. You can rent a room here, or only sit and eat. Your coin is welcome either way.
 [innkeeper] Good to see you again, %PCName. Something to drink, or do you want to rent a room?
 
-[guide first] Welcome to the Mages Guild. If you need to be in another city, I can send you to any of our halls, faster than any horse. It is 100 gold, whoever you are. Choose travel when you are ready.
+[guide first] Welcome to the Mages Guild. If you need to be in another city, I can send you to any of our halls, faster than any horse. It is 100 gold, whoever you are. Just let me know which hall you would like to travel to.
 [guide] Good to see you, %PCName. Shall I send you to another guild hall?
 [guide] The circle is ready, %PCName, and the fee is still 100 gold.
 

@@ -1,0 +1,2 @@
+GLOBAL: scripts/z_g.lua
+PLAYER: scripts/z_p.lua

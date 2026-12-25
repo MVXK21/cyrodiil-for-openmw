@@ -36,15 +36,30 @@ local function visit(key,cell,now,slow)
   if not spawns[key] then return end;now[key]=true
   if not done[key] then done[key]=true;entry(key,cell()) elseif not near[key] then check(key,cell(),true) elseif slow then check(key,cell(),false) end
 end
+-- Up to 0.6.1 the guards of Anvil stood on every post in Cyrodiil. In a save from then they are relieved when the player comes near: a soldier of that city takes the place.
+local old=false
+local function cityOf(a) -- the soldiers listed for this place or the nearest squares around it; nothing if they are still Anvil's
+  local c=a.cell;if not c.isExterior then return (spawns[suffix(c.id)] or ''):match('CYP_guard_(%a+)_') end
+  local ws=('000000'..suffix(c.worldSpaceId)):sub(-6);local gx,gy=math.floor(a.position.x/4096),math.floor(a.position.y/4096)
+  for d=0,4 do for x=gx-d,gx+d do for y=gy-d,gy+d do if math.max(math.abs(x-gx),math.abs(y-gy))==d then
+    local l=spawns[ws..':'..x..':'..y];if l then if l:find('PC_m1_Guard_',1,true) then return end;local h=l:match('CYP_guard_(%a+)_');if h then return h end end end end end end
+end
+local function relieve()
+  for _,a in ipairs(world.activeActors) do local kind=a.recordId:match('^pc_m1_guard_(%a+_%a+)$')
+    if kind and not types.Actor.isDead(a) and tostring(a.cell.isExterior and a.cell.worldSpaceId or a.cell.id):find('FormId') then local h=cityOf(a);local id=h and ('CYP_guard_'..h..'_'..kind):lower()
+      if h and not types.NPC.records[id] then for _,k in ipairs({'sc_ms','sc_fs','cha_mw','gst_ms','sc_mw'}) do local o=('cyp_guard_'..h..'_'..k):lower();if types.NPC.records[o] then id=o;break end end end
+      if h and types.NPC.records[id] then world.createObject(id,1):teleport(a.cell,a.position,{rotation=a.rotation});a:remove() end end end
+end
 local function onUpdate(dt)
   for _=1,math.min(PER_FRAME,#queue) do place(table.remove(queue)) end
   timer=timer+dt;if timer<0.5 then return end;timer=0;look=look+1;local slow=look%6==0
-  local p=world.players[1];local c=p and p.cell;local now={};if not c or not tostring(c.id):find('FormId') then near=now return end
+  local p=world.players[1];local c=p and p.cell;local now={};if old and c then relieve() end
+  if not c or not tostring(c.id):find('FormId') then near=now return end
   if not c.isExterior then visit(suffix(c.id),function() return c end,now,slow);near=now return end
   local ws=('000000'..suffix(c.worldSpaceId)):sub(-6);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
   for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do visit(ws..':'..x..':'..y,function() return world.getExteriorCell(x,y,c) end,now,slow) end end
   near=now
 end
 return{engineHandlers={onUpdate=onUpdate,
-  onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died} end,
-  onLoad=function(d) d=d or {};done,made,died=d.done or {},d.made or {},d.died or {};near={} end}}
+  onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died,guards=not old} end,
+  onLoad=function(d) d=d or {};done,made,died=d.done or {},d.made or {},d.died or {};near={};old=next(done)~=nil and not d.guards end}}

@@ -47,7 +47,8 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 - `data/talk.txt` what people say, easy to read and to add to; `tools/talk.py` turns it into dialogue
 - `data/versions.json` tested game versions and the expected result; `treelift.json`, `treesize.json` measured plant heights (`tools/treebase.py`)
 - `src/mod/` handwritten scripts that go into the mod; `src/testprofile/` is only for the test profile
-- `tools/clipcheck.py` and `tools/raytest.py` look for trees inside buildings; `tests/run.sh` runs the in-game tests, `tests/modlist.py` runs one inside a copy of a big mod list
+- `tools/unclip.py` finds every plant that runs through something built, and with `-fix` a cure for it (`data/unclip.json`); `tools/doors.py` does the same for doors hidden by a wall (`data/doors.json`)
+- `tests/audit.py` checks a finished mod folder without using any code of the converter; `tests/run.sh` runs the in-game tests, `tests/modlist.py` runs one inside a copy of a big mod list
 
 ## License
 [MIT](LICENSE), for everything in this repository: the converter, its scripts and the example quest. It does not cover the mod the converter makes,

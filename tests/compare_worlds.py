@@ -7,7 +7,7 @@ import tes4,tes3,numbering
 from tes4 import z
 from concurrent.futures import ProcessPoolExecutor
 def load(d):
-    R=tes4.load(d+'/CyrodiilWorld.esm');n=len(R);W={r.id:z(r.d()[b'EDID']) for r in R if r.type=='WRLD'};S={r.id:z(r.d().get(b'MODL',b'')).lower() for r in R if r.type in('STAT','TREE')}
+    R=tes4.load(d+'/CyrodiilWorld.esm');n=len(R);W={r.id:z(r.d()[b'EDID']) for r in R if r.type=='WRLD'};S={r.id:z(r.d().get(b'MODL',b'')).lower() for r in R if r.type in('STAT','TREE','DOOR')} # doors by their look: their type only says where they lead
     own={};look={};top=collections.Counter();added={};grass=collections.Counter();missing=[]
     ids={r.id for r in R};assert len(ids)==n,'duplicate numbers'
     for r in R:
@@ -19,7 +19,7 @@ def load(d):
             if r.id<numbering.STATIC or r.id>=numbering.END:look[r.id]=(w,S.get(b,b),x,s)
             elif r.id>=numbering.GRASS or re.search('grass|reed|eleph',S[b]):grass[w,round(x[0]),round(x[1])]+=1
             else:added[r.id]=(w,round(x[0]),round(x[1]));look[r.id]=(w,S[b],x,s)
-        elif r.id>=numbering.STATIC and r.id<numbering.END:added[r.id]=('object',z(r.d()[b'EDID'])) if r.type=='STAT' else ('cell',W[r.world],*struct.unpack_from('<ii',r.d()[b'XCLC']))
+        elif r.id>=numbering.STATIC and r.id<numbering.END:added[r.id]=('door type' if r.type=='DOOR' else 'object',z(r.d()[b'EDID'])) if r.type in('STAT','DOOR') else ('cell',W[r.world],*struct.unpack_from('<ii',r.d()[b'XCLC']))
         elif r.type in('CELL','WRLD','LAND'):own[r.id]=r.raw
     f=d+'/CyrodiilNPCs.omwaddon';P={tes3.z(dict(s)['NAME']):hash(str(s)) for t,s in tes3.load(f,('NPC_',))} if os.path.exists(f) else {}
     return dict(own=own,look=look,top=top,added=added,grass=grass,missing=missing,people=set(P),names=W)
@@ -39,7 +39,7 @@ if __name__=='__main__':
             n=0
             while (*k,n) in D:n+=1
             D[(*k,n)]=i;x['added'][i]=(*k,n)
-    kind=lambda k:k[0] if k[0] in('object','cell') else 'plant';c=collections.Counter()
+    kind=lambda k:k[0] if k[0] in('object','cell','door type') else 'plant';c=collections.Counter()
     for k in A.keys()|B.keys():c[kind(k),'gone' if k not in B else 'new' if k not in A else 'same number' if A[k]==B[k] else 'OTHER NUMBER']+=1
     reused=[(hex(i),a['added'][i],b['added'][i]) for i in a['added'].keys()&b['added'].keys() if a['added'][i]!=b['added'][i]]
     print('added records:');print(*('  %-7s %-13s %d'%(*k,n) for k,n in sorted(c.items())),sep='\n')

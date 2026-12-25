@@ -37,7 +37,7 @@ rnd=None
 def seed(what): # a fresh stream of random numbers for every newcomer
     global rnd
     rnd=random.Random(what)
-# The two captains, whom scripts/cyrodiil/travel.lua puts into the world. A journey names a place, and the cell unless it is Morrowind's open country. The
+# The captain, whom scripts/cyrodiil/travel.lua puts into the world twice: one man, but two records, because each can only name one journey. A journey names a place, and the cell unless it is Morrowind's open country. The
 # distance decides about price and time, so the empty cell on the way to Cyrodiil is given the place where the ship really lands.
 STOP='Imperial City Waterfront';SHIP={'CYP_captain_ebonheart':((18500,47800,0,0,0,0),STOP),'CYP_captain_waterfront':((20380,-102414,184,0,0,0),None)}
 HOME={} # person -> the faction that stands for where they live, filled in below
@@ -221,7 +221,7 @@ for l in SPAWN:
     if '/' in place:
         c,n=place.split('/');r=cells[int(c,16)];x,y,q=paths[r.id][int(n)];q+=10 if kind=='n' else 20;rz=float(yaw[0]);home=r.id
     else:r=ref[int(place,16)];x,y,q,_,_,rz=struct.unpack('<6f',r.d()[b'DATA']);home=r.cell
-    sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind if kind=='n' else kind+str(ladder(i,regof((x,y)) if r.world is not None else None))))
+    sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind if kind=='n' else kind+str(ladder(i,regof((x,y)) if r.world is not None else None)),place))
 # --- where everybody lives: the nearest city by the doors, else the country east or west
 node=lambda r:r.world or r.cell;near=collections.defaultdict(list);home={}
 CITYOF={w:('ImperialCity' if n.startswith('IC') else 'Kvatch' if 'Kvatch' in n else n.replace('CastleCourtyard','').replace('World','')) for w,n in wn.items() if w in worlds and w!=TAM}
@@ -258,6 +258,38 @@ for l in SPAWN:
         n='the '+re.search("(Mages|Fighters)",n)[1]+' Guild' if re.search("(Mages|Fighters)'? Guild",n) else 'the chapel' if 'Chapel' in n else n
         if n and not re.search('Castle|Palace|House$|Cabin|Sanctuary|Tower|Smithy|Cellar|Interior',n) or 'Boarding' in n:SHOPS.append((where[i],n,job['flags']))
 where.update({i:'ImperialCity' for i in SHIP if i not in GUIDES});HOME.update({i:talk.faction(h) for i,h in where.items()});print('homes',collections.Counter(where.values()),'nowhere',sorted(peaceful-set(where)))
+# --- guards. Project Cyrodiil has only those of Anvil, who stand on every post in spawns.txt. In Anvil they stay; everywhere else a soldier of the Imperial Legion
+# takes the post (user, 25 December): the same sex and the same patrol, but armor, skills and faces of Morrowind's "Imperial Guard". They belong to their city like
+# everybody else. ID: CYP_guard_<home>_<the end of the replaced one's ID>
+SOLDIER='Imperial Guard';FACES=collections.defaultdict(set)
+for f in tes3.FILES[:3]:
+    for t,s in tes3.load(f,('NPC_',)):
+        g=dict(reversed(s))
+        if tes3.z(g['NAME'])==SOLDIER:soldier=s
+        if 'BNAM' in g and '_v_' not in tes3.z(g['BNAM']).lower():
+            k=tes3.z(g['RNAM']),struct.unpack('<I',g['FLAG'])[0]&1
+            if tes3.z(g['BNAM']).lower().startswith('b_n_'+k[0].lower()):FACES[k].add((tes3.z(g['BNAM']).lower(),tes3.z(g['KNAM']).lower()))
+SOLDIERS={}
+def soldier_for(place,i):
+    if i not in guards:return i
+    if '/' in place:c,n=place.split('/');r=cells[int(c,16)];p=paths[r.id][int(n)];cell,world=r.id,r.world
+    else:r=ref[int(place,16)];p=struct.unpack_from('<2f',r.d()[b'DATA']);cell,world=r.cell,r.world
+    h=(home.get(cell) if world is None else CITYOF.get(world) or country(p)) or 'Nibenay'
+    if h=='Anvil':return i
+    me='CYP_guard_%s_%s'%(h,i.split('Guard_')[1])
+    if me not in SOLDIERS:
+        old=donor[i]['g'];sex=donor[i]['sex'];q=random.Random(me);race='Imperial' if sex or q.random()<.75 else q.choice(('Nord','Redguard','Breton'));head,hair=q.choice(sorted(FACES[race,sex]))
+        stats=bytearray(dict(soldier)['NPDT']);stats[46]=0 # no rank at home: neither shopkeeper nor teacher
+        new_={'NAME':me.encode()+b'\0','RNAM':race.encode()+b'\0','ANAM':talk.faction(h).encode()+b'\0','BNAM':head.encode()+b'\0','KNAM':hair.encode()+b'\0','NPDT':bytes(stats),'FLAG':struct.pack('<I',struct.unpack('<I',dict(soldier)['FLAG'])[0]&~1|sex),
+         'AIDT':dict(soldier)['AIDT'][:5]+bytes(7),'AI_W':old['AI_W']} # like the man he stands in for: how far he walks
+        SOLDIERS[me]=tes3.rec('NPC_',[(a,new_.get(a,b)) for a,b in soldier])
+    return me
+posts=collections.Counter()
+for k,l in sp.items():
+    for n,(i,*e,place) in enumerate(l):
+        me=soldier_for(place,i);l[n]=(me,*e)
+        if i in guards:posts[me.split('_')[2] if me!=i else 'Anvil, unchanged']+=1
+print('guard posts',dict(posts),'soldiers',len(SOLDIERS))
 # --- rooms to let. Oblivion marks some beds for rent, by a "rent" variable or by an owner who is never there; other inns simply have guest beds
 FULL=lambda c:z(cells[c].d().get(b'FULL',b''));BEDS=collections.defaultdict(list);LOCKS=collections.defaultdict(list);tel=collections.defaultdict(list)
 isbed={r.id for r in R if r.type=='FURN' and (re.search(r'(?i)\bbed(roll)?\b',z(r.d().get(b'FULL',b''))) or re.search('(?i)bed(0|roll|crawl)',z(r.d()[b'EDID'])))};oid=lambda d,k:struct.unpack('<I',d[k])[0] if k in d else None
@@ -298,7 +330,7 @@ with open(config.BUILD+'/scripts/cyrodiil/places.lua','w',encoding='utf8',newlin
     w=f.write;w('-- generated by tools/build_npcs.py\nlocal P={guides={\n');[w("['%s']={name='%s',cell=0x%06x,x=%.1f,y=%.1f,z=%.1f,yaw=%.2f},\n"%(i.lower(),n,c,*q[:3],q[5])) for i,(n,c,q) in sorted(ARRIVE.items(),key=lambda a:a[1][0])]
     w('},\ninns={\n');[w("['%s']={room='%s',beds={%s},doors={%s}},\n"%(i.lower(),talk.room(i).lower(),','.join("'%06x'"%b for b in bs),','.join("'%06x'"%b for b in ds))) for i,(bs,ds,_) in sorted(INNS.items())];w('}}\nreturn P\n')
 TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);print('dialogue lines',lines);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
-recs=[build(l) for l in CAST];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
+recs=[build(l) for l in CAST]+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
 h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+1+len(TALK)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]

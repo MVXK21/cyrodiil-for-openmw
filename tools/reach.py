@@ -1,5 +1,5 @@
 """Which worlds and interiors belong to Cyrodiil, and which base records they need. Shared by build_trees.py (what is written) and build_npcs.py (who lives there)."""
-import struct,re,collections
+import struct,re,collections,math
 import tes4
 from tes4 import z
 TAM=0x3c
@@ -25,6 +25,21 @@ def reach(R,HID):
                 seen.add(n);todo.append(n)
         return {n[1] for n in seen if n[0]=='c'},{n[1] for n in seen if n[0]=='w'}
     return *walk({TAM},kids),*walk({TAM}|quest,kids|quest)
+def shams(refs,B,mesh,at=lambda r:struct.unpack_from('<3f',r.d()[b'DATA'])):
+    """Doors that lead nowhere and cannot swing: shams, pieces of a long ladder, trap doors above one -> (the real doors they belong to, is it something to climb).
+    refs: placed objects; mesh: reads a model; at: where an object stands."""
+    u=lambda b:struct.unpack_from('<I',b)[0];swings={};real=collections.defaultdict(list);out={};node=lambda r:r.world or r.cell
+    gates=[(r,B[u(r.d()[b'NAME'])]) for r in refs if r.type=='REFR' and u(r.d()[b'NAME']) in B and B[u(r.d()[b'NAME'])].type=='DOOR']
+    model=lambda b:z(b.d().get(b'MODL',b'')).lower().replace('/','\\');climb=lambda b:re.search('ladder|trap ?door',z(b.d()[b'EDID'])+model(b),re.I) is not None
+    for r,b in gates:
+        if b'XTEL' in r.d():real[node(r)].append((r.id,at(r),climb(b)))
+    for r,b in gates:
+        m=model(b)
+        if b'XTEL' in r.d() or re.search('displaycase|kennel',m):continue
+        if m not in swings:q=mesh(m);swings[m]=q is None or b'NiControllerSequence' in q
+        if swings[m]:continue
+        p=at(r);out[r.id]=(sorted(i for i,t,c in real[node(r)] if math.dist(p,t)<45 or c and climb(b) and r.world is None and math.dist(p[:2],t[:2])<130),climb(b))
+    return out
 # Form IDs inside records: subrecord -> (offset of the first, distance to the next; 0 = only one)
 F1=(0,0);LV={b'LVLO':(4,0)};SP={b'SPLO':F1};EN={b'ENAM':F1}
 LINKS={'REFR':{k:F1 for k in(b'NAME',b'XOWN',b'XGLB')}|{b'XLOC':(4,0)},'CELL':{k:F1 for k in(b'XCCM',b'XCWT',b'XOWN',b'XGLB')}|{b'XCLR':(0,4)},'WRLD':{b'CNAM':F1,b'NAM2':F1,b'WNAM':F1},

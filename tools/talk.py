@@ -63,6 +63,7 @@ def build(shops,guards,guides,innkeepers):
         if greet and name.lower() not in exists:raise SystemExit('no '+name)
         turns=collections.OrderedDict();done=set() # (home, flags, class, person) -> the lines that take turns
         L=[(h,f,c,x,t) for h,f,c,w,t in L for x in(next((WHO[k] for k in WHO if k in f),None) or [w])]
+        L=[y for n,x in enumerate(L) for y in([x,(HOMES,x[1]-{'guards'},'guard',None,x[4])] if 'guards' in x[1] and (n+1==len(L) or L[n+1][4]!=x[4]) else [x])] # the soldiers of the other cities have a home
         for homes,flags,cls,who,text in L:
             free=[h for h in homes or (None,) if (h,flags,cls,who) not in done]
             if not free:raise SystemExit('data/talk.txt: nobody can ever say this, others come first: '+text)

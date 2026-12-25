@@ -104,7 +104,17 @@ local function usePlant(o,p)
   else say(p,'You found nothing useful.') end
   return false
 end
-local function useDoor(o,p) if p.type==types.Player and locked(o,p) then return false end end
+local passOn=async:registerTimerCallback('CypPassOn',function(a) a[1]:activateBy(a[2]) end) -- later, because what is activated while another activation is handled gets lost
+local function useDoor(o,p)
+  if p.type~=types.Player then return end
+  local s=not types.ESM4Door.isTeleport(o) and D.still[num(o.id)]
+  if s then -- a door that can neither swing nor lead anywhere: use the real one it belongs to
+    local best,far;if s[1]~='' then for _,t in ipairs(o.cell:getAll(types.ESM4Door)) do if s[1]:find(num(t.id),1,true) and types.ESM4Door.isTeleport(t) then
+      local n=(t.position-p.position):length();if not best or n<far then best,far=t,n end end end end
+    if best then async:newSimulationTimer(.05,passOn,{best,p}) else core.sound.playSound3d('LockedDoor',p);say(p,s[2] and 'It leads nowhere.' or 'This door does not open.') end
+    return false end
+  if locked(o,p) then return false end
+end
 if ready then
   local on=I.Activation.addHandlerForType
   on(types.ESM4Container,useBox);on(types.ESM4Furniture,useBed);on(types.ESM4Flora,usePlant);on(types.ESM4Book,useBook);on(types.ESM4Door,useDoor)
