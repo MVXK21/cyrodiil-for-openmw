@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/HOW TO INSTALL.txt
 !/LICENSE
 !/build.py
 !/settings.example.ini

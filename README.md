@@ -6,6 +6,8 @@ Tamriel Data and Project Cyrodiil, with ships from Ebonheart, shops, trainers, s
 The result is meant as a foundation. It is the same for everybody, fits into any load order, and leaves lighting, weather looks, fonts, textures
 and settings to the player's own mods.
 
+**New here? [HOW TO INSTALL.txt](HOW%20TO%20INSTALL.txt) explains everything step by step: converting, installing, and what to do if something goes wrong.**
+
 > **Work in progress, shared for feedback.** There is no release to download yet. The converter works on the author's PC, but has not been
 > tried on another one, and things will still change. Ideas, questions and problems are welcome under
 > [Issues](https://github.com/MVXK21/cyrodiil-for-openmw/issues). Please do not post game files or the finished mod there.
@@ -14,12 +16,12 @@ and settings to the player's own mods.
 - Windows, 64-bit Python 3.10 or newer, about 4 GB of free memory and 4 GB of free disk space
 - The Elder Scrolls IV: Oblivion (not Remastered), English, version 1.2.0.416 **with Shivering Isles**, such as the Game of the Year edition.
   Nothing from Shivering Isles is used, but the expansion brings its own `Oblivion.esm`, and this release was made with that one
-- Morrowind with Tribunal and Bloodmoon, English, and OpenMW 0.51.0
+- Morrowind with Tribunal and Bloodmoon, English, and OpenMW 0.51.0 or 0.52.0
 - [Tamriel Data (HD)](https://www.nexusmods.com/morrowind/mods/59927) 26.08 and [Project Cyrodiil](https://www.nexusmods.com/morrowind/mods/44922) 26.09a, installed
 
 These versions matter: other ones would give a different world, so the converter refuses them. The models in the Tamriel Data folder are checked too.
 `--allow-untested` goes on anyway, and marks the mod as unofficial unless it comes out the same. Another OpenMW version does not change the mod;
-it was only tested with 0.51.0.
+0.51.0 and 0.52.0 were tried, and the note about 0.52.0 can be ignored.
 
 ## Convert
 ```

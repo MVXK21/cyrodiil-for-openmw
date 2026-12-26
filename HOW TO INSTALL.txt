@@ -1,0 +1,114 @@
+CYRODIIL FOR OPENMW - HOW TO CONVERT AND INSTALL
+
+This download is a converter, not the finished mod. It reads your own copy of Oblivion and makes the mod folder on your PC.
+Your games and mods are only read, never changed. This is a test version: please expect bugs, and keep a copy of your saves.
+
+
+WHAT YOU NEED
+
+  - Windows, about 4 GB of free memory and 4 GB of free disk space
+  - The Elder Scrolls IV: Oblivion, English, version 1.2.0.416 with Shivering Isles (Game of the Year edition). Not the Remaster.
+  - Morrowind with Tribunal and Bloodmoon, English
+  - OpenMW 0.51.0 or 0.52.0
+  - Tamriel Data (HD) 26.08        https://www.nexusmods.com/morrowind/mods/59927
+  - Project Cyrodiil 26.09a        https://www.nexusmods.com/morrowind/mods/44922
+  - Python, 64-bit, 3.10 or newer  https://www.python.org/downloads/
+    In its installer, tick "Add python.exe to PATH" on the first page.
+
+  The versions matter. The converter checks them and stops if one is different.
+  Install Tamriel Data and Project Cyrodiil in OpenMW first, and make sure the game starts with them.
+
+
+PART 1: CONVERT
+
+  1. Unpack the whole zip into a folder of its own, for example D:\Cyrodiil converter. Do not run it from inside the zip.
+     Avoid "Program Files": Windows does not let programs write there.
+
+  2. Open that folder, the one with build.py in it. Click into the address bar at the top of the window, type  cmd  and press Enter.
+     A black window opens.
+
+  3. Type this and press Enter:
+
+         python build.py setup
+
+     It looks for your games and mods and lists what it found.
+     If your mods are listed in another openmw.cfg than the one in Documents\My Games\OpenMW, name that file:
+
+         python build.py setup "D:\My mods\openmw.cfg"
+
+     If it says "not found", open the new file settings.ini with Notepad, write the missing folder behind the =, and save.
+
+  4. Type this and press Enter:
+
+         python build.py
+
+     It checks your files, then makes the mod. This takes some minutes. Close OpenMW before you start.
+     With OpenMW 0.52.0 it shows a note that the mod was only tested with 0.51.0. You can ignore that: the mod is the same.
+     At the end it should say:  The result is identical to release ...
+
+  You now have a new folder called Cyrodiil next to build.py. That is the mod.
+
+
+TRY IT WITHOUT TOUCHING YOUR OWN SETUP (optional)
+
+     python build.py profile
+
+  This makes "Play Leyawiin.bat" next to build.py. It starts a new game in Leyawiin with nothing but the needed mods, and with settings and
+  saves of its own. If this is all you want, you can skip part 2.
+
+
+PART 2: INSTALL
+
+  1. Add the folder Cyrodiil to OpenMW like any other mod. Either in the OpenMW Launcher, under Data Files, Data Directories, or with your mod
+     manager, or by adding this line to openmw.cfg (with your own path):
+
+         data="D:/Cyrodiil converter/Cyrodiil"
+
+  2. Enable these four files in the list of content files:
+
+         CyrodiilWorld.esm             directly below Bloodmoon.esm
+         CyrodiilNPCs.omwaddon         anywhere below Tamriel_Data.esm and Cyr_Main.esm
+         Cyrodiil.omwscripts           the same
+         CyrodiilWeather.omwscripts    the same. Leave it out if another mod decides the weather in Cyrodiil.
+
+     Do not move CyrodiilWorld.esm later: your saves depend on its place.
+     Before you add it to a game you already play, make a copy of your saves.
+
+  3. Only for OpenMW 0.51.0: open settings.cfg in Documents\My Games\OpenMW with Notepad and add these lines. If there is a [Models] section
+     already, put only the second line into it. OpenMW 0.52.0 does not need this.
+
+         [Models]
+         load unsupported nif files = true
+
+  4. Start the game. Marcus Vantinel at the docks of Ebonheart takes you to the Imperial City by ship.
+     Or open the console (the key left of 1) and type:  coc "Leyawiin"
+
+  README.txt in the folder Cyrodiil tells more: travel, shops, the map, and how to see further.
+
+
+UPDATE FROM AN OLDER VERSION
+
+  Unpack the new zip into a new folder and convert again. Then delete the old Cyrodiil folder and put the new one in its place. Do not copy the
+  new files over the old ones. Your saves go on working.
+
+
+IF SOMETHING GOES WRONG
+
+  "python" is not recognized, or the Microsoft Store opens
+      Python is missing, or "Add python.exe to PATH" was not ticked. Run its installer again and tick it, then open a new black window.
+
+  "UNTESTED VERSION" and "Stopped"
+      The named file is another version than the converter knows. Install the version from the list above.
+      "Tamriel Data's plant models" means another mod was copied over Tamriel Data. Point settings.ini to a clean copy of it.
+      You can go on anyway with  python build.py --allow-untested  but plants or people may be wrong.
+
+  Yellow boxes with a "!" or missing buildings in the game
+      Step 3 of part 2 is missing, or the folder Cyrodiil is not in the list of data folders.
+
+  "FormId with mContentFile > 0xFE" when the game starts
+      CyrodiilWorld.esm is too far down. It belongs directly below Bloodmoon.esm.
+
+  To report a problem, please send: the last lines in the black window, the file work\build.log, your OpenMW version, and for problems in the
+  game openmw.log from Documents\My Games\OpenMW and a picture. Also at https://github.com/MVXK21/cyrodiil-for-openmw/issues
+
+  Please never share the folder Cyrodiil itself. It holds data from Bethesda's game. Share this converter instead.
