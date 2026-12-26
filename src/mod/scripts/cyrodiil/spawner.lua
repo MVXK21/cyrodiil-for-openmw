@@ -50,16 +50,27 @@ local function relieve()
       if h and not types.NPC.records[id] then for _,k in ipairs({'sc_ms','sc_fs','cha_mw','gst_ms','sc_mw'}) do local o=('cyp_guard_'..h..'_'..k):lower();if types.NPC.records[o] then id=o;break end end end
       if h and types.NPC.records[id] then world.createObject(id,1):teleport(a.cell,a.position,{rotation=a.rotation});a:remove() end end end
 end
-local function onUpdate(dt)
-  for _=1,math.min(PER_FRAME,#queue) do place(table.remove(queue)) end
-  timer=timer+dt;if timer<0.5 then return end;timer=0;look=look+1;local slow=look%6==0
-  local p=world.players[1];local c=p and p.cell;local now={};if old and c then relieve() end
+-- When the player has come through a door or was teleported, everybody is placed at once, and arrival.lua keeps the screen black until they stand
+local here,spot,asked,since=nil,nil,nil,0
+local function arrived(p,c)
+  local k=tostring(c.isExterior and c.worldSpaceId or c.id);local v=p.position;local new=k~=here or c.isExterior and (v-spot):length()>6000
+  here,spot=k,v;return new
+end
+local function around(p,c,slow)
+  local now={};if old and c then relieve() end
   if not c or not tostring(c.id):find('FormId') then near=now return end
   if not c.isExterior then visit(suffix(c.id),function() return c end,now,slow);near=now return end
   local ws=('000000'..suffix(c.worldSpaceId)):sub(-6);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
   for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do visit(ws..':'..x..':'..y,function() return world.getExteriorCell(x,y,c) end,now,slow) end end
   near=now
 end
-return{engineHandlers={onUpdate=onUpdate,
+local function onUpdate(dt)
+  local p=world.players[1];local c=p and p.cell;local new=c and arrived(p,c);since=since+1
+  timer=timer+dt;if new or timer>=.5 then timer=0;look=look+1;around(p,c,look%6==0) end
+  if new then since=0 end
+  for _=1,new and #queue or math.min(PER_FRAME,#queue) do place(table.remove(queue)) end
+  if asked and #queue==0 and since>=3 then asked:sendEvent('CypReady');asked=nil end -- what is placed now stands there from the next frame on
+end
+return{eventHandlers={CypArrived=function(p) asked=p end},engineHandlers={onUpdate=onUpdate,
   onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died,guards=not old} end,
-  onLoad=function(d) d=d or {};done,made,died=d.done or {},d.made or {},d.died or {};near={};old=next(done)~=nil and not d.guards end}}
+  onLoad=function(d) d=d or {};here=nil;done,made,died=d.done or {},d.made or {},d.died or {};near={};old=next(done)~=nil and not d.guards end}}

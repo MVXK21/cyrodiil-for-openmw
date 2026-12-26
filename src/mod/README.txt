@@ -29,6 +29,7 @@ GETTING THERE
   By ship: Marcus Vantinel stands at the docks of Ebonheart, where other ships land, and offers the journey to the Waterfront of the Imperial City
   under "Travel". He waits at the Waterfront to bring you back. Those who follow you come along.
   Between cities: the head of every Mages Guild hall, and of the Arcane University, sends you to any other hall for 100 gold.
+  Divine Intervention takes you to the temple of the nearest city in Cyrodiil. Almsivi Intervention does not work there. Mark and Recall do.
   Or open the console and type for example:  coc "Leyawiin"
 
   Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"

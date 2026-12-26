@@ -1,0 +1,2 @@
+GLOBAL: scripts/ap_g.lua
+PLAYER: scripts/ap_p.lua

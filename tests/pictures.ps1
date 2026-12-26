@@ -10,6 +10,7 @@ $exe=((Select-String -Path "$root/settings.ini" -Pattern '^openmw\s*=\s*(.+)$').
 Add-Type -AssemblyName System.Drawing
 Add-Type 'using System;using System.Runtime.InteropServices;public class Q{[DllImport("user32.dll")]public static extern bool GetClientRect(IntPtr h,out R r);[DllImport("user32.dll")]public static extern bool PrintWindow(IntPtr h,IntPtr d,uint f);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);[DllImport("user32.dll")]public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int t,uint f);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern IntPtr GetShellWindow();[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);public struct R{public int L,T,Rt,B;}}'
 function Save-Picture($h,$n){$r=New-Object Q+R;[void][Q]::GetClientRect($h,[ref]$r);if($r.Rt -lt 100){return};$b=New-Object Drawing.Bitmap $r.Rt,$r.B;$g=[Drawing.Graphics]::FromImage($b);$k=$g.GetHdc();[void][Q]::PrintWindow($h,$k,3);$g.ReleaseHdc($k);$b.Save("$d/$n.png");$b.Dispose()}
+Remove-Item "$d/openmw.log" -ErrorAction SilentlyContinue # an old one says "over" already
 $more=if($load){" --load-savegame `"$load`""}else{""}
 $p=Start-Process $exe -ArgumentList "--config `"$d`" --skip-menu --no-grab --no-sound$more" -PassThru;$seen=0;$clicks=0;$t=Get-Date
 while(((Get-Date)-$t).TotalSeconds -lt $secs -and -not $p.HasExited){Start-Sleep -Milliseconds 150;$p.Refresh()
