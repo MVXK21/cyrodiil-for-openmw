@@ -1,0 +1,5 @@
+# Do two pictures taken a moment apart differ? powershell -File tests/differ.ps1 -dir tests/_run/flow : for each pair NAMEa.png, NAMEb.png the share of points that changed clearly
+param($dir)
+Add-Type -AssemblyName System.Drawing
+Add-Type -ReferencedAssemblies System.Drawing 'using System;using System.Drawing;using System.Drawing.Imaging;using System.Runtime.InteropServices;public class Differ{static byte[] Get(string f){using(var b=new Bitmap(f)){var d=b.LockBits(new Rectangle(0,0,b.Width,b.Height),ImageLockMode.ReadOnly,PixelFormat.Format24bppRgb);var o=new byte[d.Stride*b.Height];Marshal.Copy(d.Scan0,o,0,o.Length);b.UnlockBits(d);return o;}}public static double Share(string f,string g){var a=Get(f);var b=Get(g);int n=0;for(int i=0;i+2<a.Length;i+=3)if(Math.Abs(a[i]-b[i])+Math.Abs(a[i+1]-b[i+1])+Math.Abs(a[i+2]-b[i+2])>30)n++;return 300.0*n/a.Length;}}'
+Get-ChildItem "$dir/*a.png"|ForEach-Object{$b=$_.FullName -replace 'a\.png$','b.png';if(Test-Path $b){'{0,-18} {1,6:n2}%' -f $_.BaseName.TrimEnd('a'),[Differ]::Share($_.FullName,$b)}}

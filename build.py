@@ -104,8 +104,8 @@ def check(C,loose):
     m=ref['needs_loose_mesh']
     if not C.mesh(m):raise C.Problem('Tamriel Data\'s meshes were not found as loose files (%s/meshes/%s).\nThis release cannot read them out of a BSA archive yet.'%(C.TAMRIEL,m))
     want=json.load(open(MESHES,encoding='utf8'));odd=[k for k,h in want.items() if (lambda b:hashlib.sha1(b).hexdigest() if b is not None else None)(C.mesh(k))!=h]
-    print('%-38s %s'%('Tamriel Data plant models','ok (%d)'%len(want) if not odd else '%d of %d CHANGED: %s'%(len(odd),len(want),', '.join(odd[:5])+(' ...' if len(odd)>5 else ''))))
-    if odd:bad.append('Tamriel Data\'s plant models (another mod may have been copied over that folder: point settings.ini to a clean copy)')
+    print('%-38s %s'%('Tamriel Data models','ok (%d)'%len(want) if not odd else '%d of %d CHANGED: %s'%(len(odd),len(want),', '.join(odd[:5])+(' ...' if len(odd)>5 else ''))))
+    if odd:bad.append('Tamriel Data\'s models (another mod may have been copied over that folder: point settings.ini to a clean copy)')
     d=C.OUTPUT
     while not os.path.isdir(d):d=os.path.dirname(d)
     if shutil.disk_usage(d).free<4e9:raise C.Problem('Less than 4 GB free on the drive of '+C.OUTPUT)
@@ -192,7 +192,7 @@ def build(C,loose):
     elif tested:print('WARNING: your files are the tested versions, but the result differs in: %s. The mod is marked as unofficial. Please report this.'%', '.join(diff))
     else:print('Made from untested versions, and the result differs from release %s, so the mod is marked as unofficial.'%ref['release'])
 def accept(C):
-    "The last build becomes what everybody has to get: expected results, plant models read, and the numbers of new records."
+    "The last build becomes what everybody has to get: expected results, models read, and the numbers of new records."
     import numbering
     if not os.path.exists(C.WORK+'/build.json'):raise C.Problem('There is no finished build.')
     b=json.load(open(C.WORK+'/build.json'));ref=json.load(open(REF,encoding='utf8'))

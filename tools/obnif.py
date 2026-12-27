@@ -59,6 +59,33 @@ def named(b,o,n):
                 if e-4-l<0:break
                 if struct.unpack_from('<I',b,e-4-l)[0]==l and all(31<c<127 or c in(9,10,13) for c in b[e-l:e]):return 2 if l else 1
     return 0
+def found(b,T,p0,av):
+    "Every node and shape: where its transform starts, the transform, and where the list of its children or its data starts"
+    # nodes and shapes: name, extra data, controller, flags, transform
+    A=[];o=p0;end=len(b)-60
+    ident=struct.pack('<9f',1,0,0,0,1,0,0,0,1);cand=[]
+    if b.count(ident,p0)>=1:
+        q=b.find(ident,p0)
+        while q>=0:cand.append(q-12);q=b.find(ident,q+1)
+    def grab(cs):
+        r=[]
+        for o in cs:
+            x=ortho(b,o) if o>=p0 else None
+            if not x:continue
+            q=o+52;np=struct.unpack_from('<I',b,q)[0]
+            if np>16 or o<p0+16 or not named(b,o,len(T)):continue
+            q+=4+4*np+4 # properties, collision
+            r.append((o,x,q))
+        if len(r)>len(av):r=[c for c in r if named(b,c[0],len(T))>1] # chance matches have an empty name
+        return r
+    A=grab(cand)
+    if len(A)!=len(av):A=grab(range(p0,end))
+    return A
+def heads(b):
+    "Number of a node or shape -> where its transform starts, and the numbers of its properties"
+    _,T,p=types(b);av=[i for i,t in enumerate(T) if t in NODES+OTHER];A=found(b,T,p,av)
+    if len(A)!=len(av):raise ValueError('not all parts found')
+    return{i:(o,struct.unpack_from('<%di'%struct.unpack_from('<I',b,o+52)[0],b,o+56)) for i,(o,_,_) in zip(av,A)}
 def tris(b):
     ver,T,p0=types(b);av=[(i,t) for i,t in enumerate(T) if t in NODES+OTHER];dt=[(i,t) for i,t in enumerate(T) if t in('NiTriStripsData','NiTriShapeData')]
     # geometry data, located by vertex count + centre/radius check
@@ -95,25 +122,7 @@ def tris(b):
             if any(i>=n for t in tr for i in t):continue
             G.append((v,tr));p=e
         except struct.error:continue
-    # nodes and shapes: name, extra data, controller, flags, transform
-    A=[];o=p0;end=len(b)-60
-    ident=struct.pack('<9f',1,0,0,0,1,0,0,0,1);cand=[]
-    if b.count(ident,p0)>=1:
-        q=b.find(ident,p0)
-        while q>=0:cand.append(q-12);q=b.find(ident,q+1)
-    def grab(cs):
-        r=[]
-        for o in cs:
-            x=ortho(b,o) if o>=p0 else None
-            if not x:continue
-            q=o+52;np=struct.unpack_from('<I',b,q)[0]
-            if np>16 or o<p0+16 or not named(b,o,len(T)):continue
-            q+=4+4*np+4 # properties, collision
-            r.append((o,x,q))
-        if len(r)>len(av):r=[c for c in r if named(b,c[0],len(T))>1] # chance matches have an empty name
-        return r
-    A=grab(cand)
-    if len(A)!=len(av):A=grab(range(p0,end))
+    A=found(b,T,p0,av)
     if len(A)!=len(av) or len(G)!=len(dt):return None,(len(A),len(av),len(G),len(dt))
     N={i:(t,x,q) for (i,t),(o,x,q) in zip(av,A)};D={i:g for (i,_),g in zip(dt,G)};out=[]
     kids={}

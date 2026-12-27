@@ -99,7 +99,7 @@ IF SOMETHING GOES WRONG
 
   "UNTESTED VERSION" and "Stopped"
       The named file is another version than the converter knows. Install the version from the list above.
-      "Tamriel Data's plant models" means another mod was copied over Tamriel Data. Point settings.ini to a clean copy of it.
+      "Tamriel Data's models" means another mod was copied over Tamriel Data. Point settings.ini to a clean copy of it.
       You can go on anyway with  python build.py --allow-untested  but plants or people may be wrong.
 
   Yellow boxes with a "!" or missing buildings in the game

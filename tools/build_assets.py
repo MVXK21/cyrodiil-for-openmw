@@ -1,6 +1,6 @@
 """Copies the Oblivion models, textures and door/activator sounds the world needs into the mod folder, as loose files at their original paths.
 The finished mod then needs neither Oblivion's Data folder nor its archives, and any mod loaded after it can replace a file."""
-import struct,os,re,collections,time,hashlib,json
+import struct,os,re,math,collections,time,hashlib,json
 from concurrent.futures import ThreadPoolExecutor
 import tes4,config,obnif
 from tes4 import z
@@ -51,14 +51,14 @@ files|=sounds|set(ITEMS['icons'])
 # Repairs to models, because OpenMW ignores Oblivion's separate collision shapes: it makes the visible parts of a model solid, if the model carries a flag for it.
 #  SOLID   the sterns of three ships have no flag, since in Oblivion an invisible shape of the hull carries whoever stands there. Everybody fell through.
 #          "python tests/solid.py" lists the candidates
-#  FLAMES  see moving(); chosen by what is in them
+#  MOVERS  flames, insects and running water, see moving() and flowing(); chosen by what is in them
 #  PASS    parts of a model one can walk through from now on: the canopies above the doors of the Bloated Float hang so low that nobody got up the stairs behind them
 SHIPS='meshes\\architecture\\ships\\'
 SOLID=(SHIPS+'bloatedfloatcabin01.nif',SHIPS+'shipcabin01.nif');PASS={SHIPS+'bloatedfloathouse01.nif':((4,345),(18,204))} # number of the part, and its triangles to make sure
 def extend(p,b,kind,make):
     "Adds blocks of a new kind at the end of a model. make(number of the first new block, parts of the root node) returns the blocks and may change the parts."
-    bad=SystemExit(p+' looks different from the model that is known');ver,T,q=obnif.types(b);h=b.index(b'\n')+1;n,v=struct.unpack_from('<II',b,h+9);t=h+13
-    if ver!=0x14000004 or n!=len(T) or T[0] not in('NiNode','NiBillboardNode') or kind in T or b[-8:]!=struct.pack('<Ii',1,0):raise bad
+    bad=SystemExit(p+' looks different from the model that is known');ver,T,q=obnif.types(b);h=b.index(b'\n')+5+(ver>=0x14000004);n,v=struct.unpack_from('<II',b,h+4);t=h+8
+    if ver not in(0x14000004,0x0A020000) or n!=len(T) or T[0] not in('NiNode','NiBillboardNode') or b[-8:]!=struct.pack('<Ii',1,0):raise bad
     if 0<v<=11: # who exported the file, in three short texts
         t+=4
         for _ in range(3):t+=1+b[t]
@@ -69,7 +69,9 @@ def extend(p,b,kind,make):
         return list(struct.unpack_from('<%di'%c,b,o+4)),o+4+4*c
     extra,x1=refs(x);props,x2=refs(x1+58);kids,x3=refs(x2+4) # between them: controller, flags and transform; the collision object
     root={'extra':extra,'kids':kids};new=make(n,root);pack=lambda l:struct.pack('<I%di'%len(l),len(l),*l);i=q-2*n # i: the list that gives every block its type
-    o=b[:h+9]+struct.pack('<I',n+len(new))+b[h+13:t]+struct.pack('<H',k+1)+b[t+2:i]+struct.pack('<I',len(kind))+kind.encode()+b[i:q]+struct.pack('<H',k)*len(new)
+    if kind in T:t2,names=struct.unpack_from('<H',b,i+2*T.index(kind))[0],b[t:i] # the model has blocks of this kind already
+    else:t2,names=k,struct.pack('<H',k+1)+b[t+2:i]+struct.pack('<I',len(kind))+kind.encode()
+    o=b[:h+4]+struct.pack('<I',n+len(new))+b[h+8:t]+names+b[i:q]+struct.pack('<H',t2)*len(new)
     o+=b[q:x]+pack(root['extra'])+b[x1:x2+4]+pack(root['kids'])+b[x3:-8]+b''.join(new)+b[-8:]
     if obnif.types(o)[1]!=T+[kind]*len(new):raise bad
     return o
@@ -87,20 +89,99 @@ def passable(p,b):
         return new
     return extend(p,b,'NiCollisionSwitch',make)
 def moving(p,b):
-    "Flames are pictures that change several times a second. OpenMW only starts that by itself below a node of this kind, as Morrowind's models have it; without it they stand still."
+    """Flames are pictures that change several times a second, moths and butterflies fly along a line. OpenMW only starts that by itself below a node of this kind, as Morrowind's
+    models have it; without it they stand still."""
     def make(n,root):
         kids=root['kids'];root['kids']=[n] # everything below the root moves below the new node, whose flags, 32, mean: starts by itself
         return[struct.pack('<IIiH13fIiI%diI'%len(kids),0,0,-1,32,0,0,0,1,0,0,0,1,0,0,0,1,1,0,-1,len(kids),*kids,0)]
     return extend(p,b,'NiBSAnimationNode',make)
+def flying(p,b):
+    """Oblivion's moths and butterflies follow a line of points at an even speed, head first (NiPathInterpolator). OpenMW does not know that, so their flight is written down as places and
+    directions at many moments (NiTransformData), as it is for everything else that moves. The points are joined by a smooth curve."""
+    bad=SystemExit(p+' looks different from the insect that is known');T,q=obnif.types(b)[1:];n=len(T);isa=lambda i,k:0<=i<n and T[i]==k;at=[]
+    for o in range(q,len(b)-62):
+        nxt,fl,freq,phase,a,z,node,interp=struct.unpack_from('<iHffffii',b,o)
+        if isa(node,'NiNode') and isa(interp,'NiPathInterpolator') and (nxt,fl,freq,phase)==(-1,8,1,0) and struct.unpack_from('<h',b,o+44)[0]==2 and struct.unpack_from('<I',b,o+58)[0]==2:at.append(o)
+    if len(at)!=1 or T.count('NiPathInterpolator')!=1:raise bad
+    o=at[0];a,z=struct.unpack_from('<2f',b,o+14);c=struct.unpack_from('<I',b,o+54)[0];P=[struct.unpack_from('<3f',b,o+66+40*i) for i in range(c)]
+    if not 9<c<999 or P[0]!=P[-1] or not 5<z-a<99 or any(abs(v)>999 for x in P for v in x):raise bad
+    P.pop();c-=1;fine=[] # Catmull-Rom, 16 steps from point to point
+    for i in range(c):
+        A,B,C,D=(P[(i+k)%c] for k in(-1,0,1,2))
+        for j in range(16):f=j/16;fine.append([.5*(2*w+(x-v)*f+(2*v-5*w+4*x-y)*f*f+(3*w-v-3*x+y)*f*f*f) for v,w,x,y in zip(A,B,C,D)])
+    fine.append(fine[0]);dist=lambda u,v:math.sqrt(sum((x-y)*(x-y) for x,y in zip(u,v)));way=[0]
+    for u,v in zip(fine,fine[1:]):way.append(way[-1]+dist(u,v))
+    N=2*c;S=[];k=0 # places at even distances
+    for i in range(N):
+        d=way[-1]*i/N
+        while way[k+1]<d:k+=1
+        f=(d-way[k])/((way[k+1]-way[k]) or 1);S.append([x+f*(y-x) for x,y in zip(fine[k],fine[k+1])])
+    Q=[];side=(0,1,0)
+    for i in range(N):
+        x,y,w=(v-u for u,v in zip(S[i-1],S[(i+1)%N]));w*=.5;l=math.sqrt(x*x+y*y+w*w);h=math.sqrt(x*x+y*y) # half as steep as the path: they flutter up rather than stand on end
+        if h>.05*l:side=(-y/h,x/h,0)
+        else:x,y,w,l=side[1],-side[0],0,1
+        x,y,w=x/l,y/l,w/l;sx,sy,_=side;g=(sy*w,-sx*w,sx*y-sy*x) # the axes of the body: g its belly, down; side; and ahead
+        m=((g[0],sx,x),(g[1],sy,y),(g[2],0,w));t=[1+m[0][0]+m[1][1]+m[2][2],1+m[0][0]-m[1][1]-m[2][2],1-m[0][0]+m[1][1]-m[2][2],1-m[0][0]-m[1][1]+m[2][2]];e=t.index(max(t));r=2*math.sqrt(t[e])
+        X,Y,Z=m[2][1]-m[1][2],m[0][2]-m[2][0],m[1][0]-m[0][1];XY,XZ,YZ=m[0][1]+m[1][0],m[0][2]+m[2][0],m[1][2]+m[2][1]
+        u=[v/r for v in((t[0],X,Y,Z),(X,t[1],XY,XZ),(Y,XY,t[2],YZ),(Z,XZ,YZ,t[3]))[e]]
+        if Q and sum(v*w for v,w in zip(u,Q[-1]))<0:u=[-v for v in u]
+        Q.append(u)
+    S.append(S[0]);Q.append(Q[0] if sum(v*w for v,w in zip(Q[0],Q[-1]))>=0 else [-v for v in Q[0]]);e=z-a;line=lambda l,d:b''.join(struct.pack('<%df'%(1+len(x)),round(e*i/N,4),*(round(v,d) for v in x)) for i,x in enumerate(l))
+    data=struct.pack('<II',N+1,1)+line(Q,5)+struct.pack('<II',N+1,1)+line(S,3)+struct.pack('<I',0);none=-3.4028234663852886e38
+    b=b[:o+14]+struct.pack('<ff',0,round(e,4))+b[o+22:o+26]+struct.pack('<i',n+1)+b[o+30:]
+    return extend(p,extend(p,b,'NiTransformData',lambda n,root:[data]),'NiTransformInterpolator',lambda n,root:[struct.pack('<8fi',*[none]*8,n-1)])
+def flowing(p,b):
+    """Water runs because its picture slides over the surface. Oblivion moves the picture itself (NiTextureTransformController), which OpenMW does not know. Morrowind moves it on each surface
+    that shows it (NiUVController), which OpenMW plays. So the same movement is written down again in Morrowind's way, and the old one is taken off, in case OpenMW learns it one day."""
+    bad=SystemExit(p+' looks different from the water that is known');T,q=obnif.types(b)[1:];n=len(T);b=bytearray(b);isa=lambda i,k:0<=i<n and T[i]==k;run={}
+    for o in range(q,len(b)-39):
+        nxt,fl,freq,phase,a,z,prop,interp,_,slot,op=struct.unpack_from('<iHffffiiBII',b,o)
+        if not(isa(prop,'NiTexturingProperty') and isa(interp,'NiFloatInterpolator') and slot<10 and op<5):continue
+        data,c,kind=struct.unpack_from('<iII',b,o+43);k=struct.unpack_from('<8f',b,o+55) # the interpolator and its two keys, each a time, a value and two slopes, come right behind
+        if (nxt,fl,freq,phase,a,slot,op,c,kind)!=(-1,8,1,0,0,0,1,2,2) or not isa(data,'NiFloatData') or prop in run or k[:2]!=(0,0) or k[4]!=z or abs(k[3]-k[5])+abs(k[6]-k[5])>1e-4:raise bad # an even slide, from start to end, over and over
+        me=struct.pack('<i',[i for i,t in enumerate(T) if t=='NiTextureTransformController'][len(run)]);at=[m.start() for m in re.finditer(re.escape(me)+rb'[\x00-\x04]\0\0\0[\x07-\x09]\0\0\0\x01',b)]
+        if len(at)!=1:raise bad
+        run[prop]=(z,k[5]);b[at[0]:at[0]+4]=struct.pack('<i',-1)
+    if len(run)!=T.count('NiTextureTransformController'):raise bad
+    P=sorted(run);users=0;heads=obnif.heads(bytes(b));m=len(P)
+    for i,(o,props) in heads.items(): # o: where the transform of a surface starts. Before it are its controller and two bytes of flags
+        w=[x for x in props if x in run]
+        if T[i] not in obnif.SHAPE or not w:continue
+        if len(w)>1 or struct.unpack_from('<i',b,o-6)[0]!=-1:raise bad
+        struct.pack_into('<i',b,o-6,n+m+P.index(w[0]));users+=1
+    if users<m:raise bad
+    b=extend(p,bytes(b),'NiUVData',lambda n,root:[struct.pack('<IIIffffII',0,2,1,0,0,run[x][0],run[x][1],0,0) for x in P]) # nothing sideways; downwards two keys in a straight line; no change of size
+    b=extend(p,b,'NiUVController',lambda n,root:[struct.pack('<iHffffiHi',-1,8,1,0,0,run[x][0],next(i for i,(_,l) in heads.items() if x in l and T[i] in obnif.SHAPE),0,n-m+j) for j,x in enumerate(P)])
+    return moving(p,b)
 def flame(p,b):return re.match(r'meshes\\(fire|dungeons\\misc\\fx)\\',p) and b'NiFlipController' in b
+def insect(p,b):return re.match(r'meshes\\landscape\\misc(butterfly|moth)\d',p) and b'NiPathInterpolator' in b
+def water(p,b):return re.match(r'meshes\\landscape\\landscapewater',p) and b'NiTextureTransformController' in b
+DEER='sky/r/xsky_deer01.kf'
+def even(b):
+    """The deer of Tamriel Data runs by jerks: its running animation carries it 208 units forward in 1.06 seconds and then holds it still for a third of a second, in every bound. Here the same way is
+    spread over the whole bound. Everything else in the file stays."""
+    line=[(7.2667,0),(8.3333,208.15),(8.6,208.15),(9.6667,208.15)];at=[] # time and place of the keys from the start of the bound to the end of the run
+    for o in range(0,len(b)-64):
+        if b[o+4:o+8]==b'\0'*4 and all(abs(x-y)<.01 for i,w in enumerate(line) for x,y in zip(struct.unpack_from('<4f',b,o+16*i),(w[0],0,w[1],0))):at.append(o)
+    if len(at)!=1:raise SystemExit(DEER+' looks different from the animation that is known')
+    o=at[0];a,z=struct.unpack_from('<f',b,o)[0],8.6667;way=struct.unpack_from('<f',b,o+24)[0];b=bytearray(b) # z: where the bound starts anew, see its text keys
+    for i,t in((1,8.0),(2,z)):struct.pack_into('<4f',b,o+16*i,round(t,4),0,round(way*(t-a)/(z-a),4),0)
+    return bytes(b)
+def repaired(p,b):
+    if p in SOLID:return solid(p,b)
+    if p in PASS:return passable(p,b)
+    if flame(p,b):return moving(p,b)
+    if insect(p,b):return moving(p,flying(p,b))
+    return flowing(p,b) if water(p,b) else b
 if not own.issuperset(SOLID+tuple(PASS)):raise SystemExit('the ships whose models are repaired are gone')
 def one(p):
-    b=get(ITEMS['icons'].get(p,p));b=solid(p,b) if p in SOLID else passable(p,b) if p in PASS else moving(p,b) if flame(p,b) else b;fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
+    b=even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)
     return p,len(b),h
-done=sorted(pool.map(one,sorted(files)));print('flames that move',sum(1 for f in files if f.endswith('.nif') and f in own and flame(f,get(f))));keep={p for p,_,_ in done}
+OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS})));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
 for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
     for d,_,fs in os.walk(config.BUILD+'/'+top):
         for f in fs:
@@ -108,6 +189,7 @@ for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
             if p not in keep:os.remove(os.path.join(d,f))
     for d,_,_ in os.walk(config.BUILD+'/'+top,topdown=False):
         if not os.listdir(d):os.rmdir(d) # and the folders they leave empty
+read=json.load(open(config.WORK+'/meshes.json'));read[DEER.lower()]=config.READ[DEER.lower()];json.dump(read,open(config.WORK+'/meshes.json','w'),indent=0,sort_keys=True) # build.py checks this model too from now on
 json.dump(hashlib.sha1('\n'.join('%s %s'%(p,h) for p,_,h in done).encode()).hexdigest(),open(config.WORK+'/assets.json','w'))
 size=collections.Counter()
 for p,n,_ in done:size[p.split('\\')[0]]+=n

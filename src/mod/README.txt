@@ -24,6 +24,7 @@ INSTALL
   Distant terrain and object paging are recommended, but the choice is yours.
 
 This mod changes no lighting, weather looks, fonts or textures of your game. To replace one of its models or textures, load yours after it.
+It replaces one file of Tamriel Data, meshes/sky/r/xsky_deer01.kf, whose deer ran by jerks. For that, its folder has to come after Tamriel Data's.
 
 GETTING THERE
   By ship: Marcus Vantinel stands at the docks of Ebonheart, where other ships land, and offers the journey to the Waterfront of the Imperial City
