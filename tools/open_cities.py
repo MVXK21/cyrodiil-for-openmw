@@ -5,7 +5,7 @@ in the open country: its lands use the same ground and the same coordinates. Run
 Rules: inside the walls and at them the city's own pieces win, farther out those of the countryside. Every record keeps its number. The old lands stay, empty, so that a
 save from before finds its place: scripts/cyrodiil/open.lua brings the player and all he left there over."""
 import sys,os,struct,collections,math,re,zlib
-import config,tes4,numbering,obnif,collide
+import config,tes4,numbering,obnif,collide,niches
 from tes4 import z
 T=0x3c;FILE=config.BUILD+'/CyrodiilWorld.esm';S=64
 # lands: what belongs together; the first gives the cells their name. shut: lines that close the outline where no wall stands (river, broken wall).
@@ -149,15 +149,27 @@ def picture(w,p,fn):
     paint(A,(170,170,170));paint(C,(60,90,220));paint(B_-C,(225,40,40));paint(B_&C,(160,0,200));paint([(int(q[1][0]//s)+i,int(q[1][1]//s)+j) for q in p['gates'] for i in range(-3,4) for j in range(-3,4)],(250,200,0))
     raw=b''.join(b'\0'+bytes(im[k*W_*3:(k+1)*W_*3]) for k in range(H));ch=lambda t,b:struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b))
     open(fn,'wb').write(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',W_,H,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b''));print('picture',W_,'x',H,'left top corner',x0*s,(y1+1)*s,'32 units a dot')
+def forward(w,plans):
+    "The doors of the Imperial City whose niches are less deep now (niches.py): number -> the record with its new place, and the new spot where it leads"
+    gone=set().union(*(p['gone'] for p in plans));Q={q[0]:q for l in w.refs.values() for q in l if q[0] not in gone};D={i:(q[1],*(lambda i,*p:(i,p))(*struct.unpack_from('<I3f',q[3][b'XTEL']))) for i,q in Q.items() if b'XTEL' in q[3] and 'icwalldoor01' in q[2][1]}
+    go,arrive=niches.doors([(q[2][1],q[1]) for q in Q.values()],D);out={}
+    for i in sorted(set(go)|set(arrive)):
+        r=Q[i][4];l=[]
+        for a,b in tes4.subs(r.data()):
+            for tag,at,way in((b'DATA',0,go),(b'XTEL',4,arrive)):
+                if a==tag and i in way:x,y=struct.unpack_from('<2f',b,at);b=b[:at]+struct.pack('<2f',round(x+way[i][0],2),round(y+way[i][1],2))+b[at+8:]
+            l.append((a,b))
+        b=b''.join(a+struct.pack('<H',len(b))+b for a,b in l);out[i]=b'REFR'+struct.pack('<III',len(b),r.flags&~0x40000,i)+b'\0\0\0\0'+b
+    print('doors that come forward',len(go),'arrivals',len(arrive));assert len(go)==19;return out
 def write(w,plans):
     "The new world file"
     import release
-    pairs=set().union(*(p['pairs'] for p in plans));lower={i:h for p in plans for i,h in p['c'].get('lower',{}).items()};gone=set();add=collections.defaultdict(list);name={};old=set();src=w.src;done=collections.Counter()
+    front=forward(w,plans);pairs=set().union(*(p['pairs'] for p in plans));lower={i:h for p in plans for i,h in p['c'].get('lower',{}).items()};gone=set();add=collections.defaultdict(list);name={};old=set();src=w.src;done=collections.Counter()
     rec=lambda t,i,b,f=0:t+struct.pack('<III',len(b),f,i)+b'\0\0\0\0'+b;grp=lambda lab,gt,b,x=b'\0\0\0\0':b'GRUP'+struct.pack('<I',len(b)+20)+lab+struct.pack('<i',gt)+x+b;num=lambda c:struct.pack('<I',c)
     for p in plans:
         gone|=set(p['gone']);old|=set(p['lands']);per=collections.defaultdict(collections.Counter);room=collections.Counter((a*S//4096,b*S//4096) for a,b in p['inside'])
         for q in p['keep']:
-            g=(int(q[1][0]//4096),int(q[1][1]//4096));add[w.all if q[4].grp==8 else w.cell[g]].append((q[0],q[4].raw))
+            g=(int(q[1][0]//4096),int(q[1][1]//4096));add[w.all if q[4].grp==8 else w.cell[g]].append((q[0],front.pop(q[0],q[4].raw)))
             if 'architecture' in q[2][1]:per[g][w.full[q[4].world]]+=1
         for g,c in per.items():
             if room[g]>=250:name[w.cell[g]]=max(c,key=lambda n:(c[n],n))
@@ -185,6 +197,7 @@ def write(w,plans):
             if cell in add:(tail[cell] if cell in last else o).append(grp(num(cell),6,grp(num(cell),9,put(cell))));done['cells that were empty']+=1
             q=p+20+n;cell=i if t==b'CELL' and world==T else None;x=src[p:q]
             if t==b'REFR' and i in gone:p=q;continue
+            if t==b'REFR' and i in front:x=front.pop(i)
             if i in lower:
                 k=x.index(b'DATA')+6+8;assert t==b'REFR' and not f&0x40000;x=x[:k]+struct.pack('<f',struct.unpack_from('<f',x,k)[0]-lower[i])+x[k+4:]
             if i in pairs: # a trace larger, so that walls in the same place do not flicker
@@ -197,7 +210,7 @@ def write(w,plans):
             (tail[i] if cell in last else o).append(x);p=q
         if cell in add:o.append(grp(num(cell),6,grp(num(cell),9,put(cell))))
         return b''.join(o)
-    hl=20+struct.unpack_from('<I',src,4)[0];n=sum(map(len,add.values()));body=build(hl,len(src),None);assert not add and not tail,(list(add),list(tail))
+    hl=20+struct.unpack_from('<I',src,4)[0];n=sum(map(len,add.values()));body=build(hl,len(src),None);assert not add and not tail and not front,(list(add),list(tail),list(front))
     def tally(p,e):
         k=0
         while p<e:

@@ -2,7 +2,7 @@
 The finished mod then needs neither Oblivion's Data folder nor its archives, and any mod loaded after it can replace a file."""
 import struct,os,re,math,collections,time,hashlib,json
 from concurrent.futures import ThreadPoolExecutor
-import tes4,config,obnif
+import tes4,config,obnif,niches
 from tes4 import z
 t0=time.time();arc=[obnif.Bsa(config.need(config.OBLIVION,'Oblivion - %s.bsa'%n)) for n in('Meshes','Textures - Compressed','Sounds')]
 where={k:b for b in arc for k in b.ix}
@@ -191,14 +191,16 @@ def opened(p,b):
         if moved==l:hit.append(bytes(c))
     if len(l)!=1 or not hit:raise SystemExit(p+' looks different from the model that is known')
     return cut(p,hit[-1]) if 'anvil' in p else hit[-1]
+WALLS={'meshes\\'+m for m in niches.NICHE}
 def repaired(p,b):
     if p in GATE:return opened(p,b)
+    if p in WALLS:return niches.press(p,b)
     if p in SOLID:return solid(p,b)
     if p in PASS:return passable(p,b)
     if flame(p,b):return moving(p,b)
     if insect(p,b):return moving(p,flying(p,b))
     return flowing(p,b) if water(p,b) else b
-if not own.issuperset(SOLID+tuple(PASS)+tuple(GATE)):raise SystemExit('ships or gates whose models are repaired are gone')
+if not own.issuperset(SOLID+tuple(PASS)+tuple(GATE)+tuple(WALLS)):raise SystemExit('ships, gates or walls whose models are repaired are gone')
 def one(p):
     b=even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):

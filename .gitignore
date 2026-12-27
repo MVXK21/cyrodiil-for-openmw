@@ -32,3 +32,5 @@ __pycache__/
 *.dds
 *.pickle
 *.dmp
+/tests/walldoor*/
+/tests/doorsee*/
