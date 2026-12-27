@@ -168,13 +168,37 @@ def even(b):
     o=at[0];a,z=struct.unpack_from('<f',b,o)[0],8.6667;way=struct.unpack_from('<f',b,o+24)[0];b=bytearray(b) # z: where the bound starts anew, see its text keys
     for i,t in((1,8.0),(2,z)):struct.pack_into('<4f',b,o+16*i,round(t,4),0,round(way*(t-a)/(z-a),4),0)
     return bytes(b)
+def cut(p,b):
+    "Anvil's gatehouses are open on one side only; on the other there is wall. open_cities.py puts two of them back to back, so the wall behind the opening can go."
+    at=[];obnif.tris(b,at);bad=SystemExit(p+' looks different from the model that is known');gone=0
+    behind=lambda q:max(v[1] for v in q)-min(v[1] for v in q)<1 and max(v[2] for v in q)-min(v[2] for v in q)>1200 and max(abs(v[0]) for v in q)<330 # four tall triangles between the towers
+    for a,e,raw in reversed(at):
+        n,k=struct.unpack_from('<2H',b,a);ln=struct.unpack_from('<%dH'%k,b,a+4);o=a+5+2*k;S=[] # the strips
+        for l in ln:S.append(struct.unpack_from('<%dH'%l,b,o));o+=2*l
+        if o!=e or not b[a+4+2*k]:raise bad
+        flat=[(s[i],s[i+1],s[i+2]) if i%2==0 else (s[i+1],s[i],s[i+2]) for s in S for i in range(len(s)-2) if len({s[i],s[i+1],s[i+2]})==3];v=[raw[i:i+3] for i in range(0,len(raw),3)]
+        if not any(behind([v[i] for i in t]) for t in flat):continue
+        keep=[t for t in flat if not behind([v[i] for i in t])];gone+=len(flat)-len(keep)
+        b=b[:a]+struct.pack('<2H',len(keep),len(keep))+struct.pack('<%dH'%len(keep),*[3]*len(keep))+b'\x01'+struct.pack('<%dH'%(3*len(keep)),*[i for t in keep for i in t])+b[e:]
+    if gone!=4:raise bad
+    print('gatehouse of Anvil, triangles behind the opening',gone);return b
+GATE={'meshes\\architecture\\'+k:n for k,n in(('castle\\castlegatechorrol01.nif',2),('castle\\anvil\\ancastlegate01.nif',4),('castle\\bravil\\bravilentancegate01.nif',4),('castle\\leyawiin\\castlegateleyawiin.nif',12),('cheydinhal\\castlegatecheydinhal01.nif',14))}
+def opened(p,b):
+    "The passage of these gatehouses is shut by a part of the model, because behind it another land began in Oblivion (see open_cities.py). It goes below the ground. GATE: how many triangles it has."
+    size=lambda v,k:max(q[k] for q in v)-min(q[k] for q in v);was=obnif.tris(b)[0];l=[i for i,(v,t) in enumerate(was) if len(t)==GATE[p] and size(v,1)<30 and size(v,0)>200 and size(v,2)>300];hit=[]
+    for i,(o,_) in sorted(obnif.heads(b).items()):
+        c=bytearray(b);struct.pack_into('<f',c,o+8,struct.unpack_from('<f',b,o+8)[0]-900);now=obnif.tris(bytes(c))[0];moved=[j for j,(x,y) in enumerate(zip(was,now)) if x[0]!=y[0]]
+        if moved==l:hit.append(bytes(c))
+    if len(l)!=1 or not hit:raise SystemExit(p+' looks different from the model that is known')
+    return cut(p,hit[-1]) if 'anvil' in p else hit[-1]
 def repaired(p,b):
+    if p in GATE:return opened(p,b)
     if p in SOLID:return solid(p,b)
     if p in PASS:return passable(p,b)
     if flame(p,b):return moving(p,b)
     if insect(p,b):return moving(p,flying(p,b))
     return flowing(p,b) if water(p,b) else b
-if not own.issuperset(SOLID+tuple(PASS)):raise SystemExit('the ships whose models are repaired are gone')
+if not own.issuperset(SOLID+tuple(PASS)+tuple(GATE)):raise SystemExit('ships or gates whose models are repaired are gone')
 def one(p):
     b=even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):

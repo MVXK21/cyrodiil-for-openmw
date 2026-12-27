@@ -33,6 +33,11 @@ GETTING THERE
   Divine Intervention takes you to the temple of the nearest city in Cyrodiil. Almsivi Intervention does not work there. Mark and Recall do.
   Or open the console and type for example:  coc "Leyawiin"
 
+OPEN CITIES
+  Every city stands in the open country: walk in through its gates, or levitate over its walls. Only the gates of the Imperial City are doors, because
+  its walls have no passages. Saves from before 0.7 go on working: whoever and whatever is in a city comes along when you load one.
+  In the Imperial City the people of districts you cannot see into are switched off until you come near.
+
   Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"
   (also Talos Plaza District, Temple District, Elven Gardens District, Arboretum, Green Emperor Way, Arcane University, Arena District, Prison District).
 
@@ -68,6 +73,8 @@ MAP
 FOR MODDERS
   CyrodiilWorld.esm is a TES4-format master. It holds Cyrodiil, its cities and every interior you can walk into. Oblivion's realms, the Shivering
   Isles, test worlds and rooms without an entrance are left out.
+  The cities are part of world 0x00003C (Tamriel), with Oblivion's numbers for everything in them. Their own worlds (ChorrolWorld and so on) are still
+  there but empty, and who gets into one is brought to the same spot in the open country.
   Three places from Oblivion's quests are included without people, free for your own quests: Pale Pass (world 0x0852F9) and Frostfire Glade
   (0x025B2B), which can be walked into, and the Painted World (0x01BB37), which has no open entrance yet.
   Interiors have readable names instead of Oblivion's editor IDs, for example "Bruma, Olav's Tap and Tack" (coc takes them too). Their numbers are
@@ -76,7 +83,7 @@ FOR MODDERS
     0x000000-0x7FFFFF  Oblivion's own records, with their Oblivion form IDs
     0x800000-0x80FFFF  objects you can place: plants of Tamriel Data (editor ID "PCT_" and its ID there) and a few doors that cannot be opened
     0x810000-0x81FFFF  door types that carry the name of the place behind them (editor ID "CYR_Door_...")
-    0x900000-0x9FFFFF  cells added to the city worlds
+    0x900000-0x9FFFFF  cells of the old city worlds
     0xA00000-0xCFFFFF  added plants, one by one
     CYP_<Oblivion name>        the person who stands for that Oblivion character (some with the number of the placed character at the end)
     CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid

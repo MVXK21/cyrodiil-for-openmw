@@ -1,4 +1,6 @@
+GLOBAL: scripts/cyrodiil/handover.lua
 GLOBAL: scripts/cyrodiil/spawner.lua
+GLOBAL: scripts/cyrodiil/crowd.lua
 GLOBAL: scripts/cyrodiil/objects.lua
 PLAYER: scripts/cyrodiil/objects_player.lua
 GLOBAL: scripts/cyrodiil/merchants.lua

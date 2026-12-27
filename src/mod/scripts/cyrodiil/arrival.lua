@@ -10,7 +10,8 @@ local function clear() if black then black:destroy();black=nil end end
 local function onFrame(dt)
   local c=self.cell;if not c then return end
   local k=tostring(c.isExterior and c.worldSpaceId or c.id);local v=self.position
-  if k~=here or c.isExterior and (v-spot):length()>6000 then
+  local hop=math.abs(v.x-28672)<25000 and math.abs(v.y-63424)<25000 and 130 or 6000 -- the doors between the districts of the Imperial City lead only a few steps on, but to people who were resting (crowd.lua)
+  if k~=here or c.isExterior and (v-spot):length()>hop then
     if k:find('FormId') then shade(1);ready,t=false,0;core.sendGlobalEvent('CypArrived',self.object) else clear() end end
   here,spot=k,v;if not black then return end
   t=t+math.min(core.getRealFrameDuration(),.1) -- a long halt while everything loads does not count

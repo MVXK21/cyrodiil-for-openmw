@@ -2,7 +2,7 @@
 -- (levels.lua); until then a weaker one takes its place, and creatures that were killed come back three days later, when the player returns. People do not.
 -- State is kept in the save.
 local world=require('openmw.world');local util=require('openmw.util');local types=require('openmw.types');local core=require('openmw.core')
-local spawns=require('scripts.cyrodiil.spawns');local levels=require('scripts.cyrodiil.levels')
+local spawns=require('scripts.cyrodiil.spawns');local levels=require('scripts.cyrodiil.levels');local CITY=require('scripts.cyrodiil.cities').at
 local done,made,died,timer,queue,near,look={},{},{},0,{},{},0 -- made: cell -> number in the cell's list -> creature. died: the same -> time
 local RADIUS,PER_FRAME=2,4;local BACK=math.min(core.getGMST('fCorpseRespawnDelay') or 72,core.getGMST('fCorpseClearDelay') or 72)*3600
 local function suffix(id) return tostring(id):match('%x+$'):sub(-6):lower() end
@@ -46,7 +46,7 @@ local function cityOf(a) -- the soldiers listed for this place or the nearest sq
 end
 local function relieve()
   for _,a in ipairs(world.activeActors) do local kind=a.recordId:match('^pc_m1_guard_(%a+_%a+)$')
-    if kind and not types.Actor.isDead(a) and tostring(a.cell.isExterior and a.cell.worldSpaceId or a.cell.id):find('FormId') then local h=cityOf(a);local id=h and ('CYP_guard_'..h..'_'..kind):lower()
+    if kind and a.count>0 and not types.Actor.isDead(a) and tostring(a.cell.isExterior and a.cell.worldSpaceId or a.cell.id):find('FormId') then local h=cityOf(a);local id=h and ('CYP_guard_'..h..'_'..kind):lower()
       if h and not types.NPC.records[id] then for _,k in ipairs({'sc_ms','sc_fs','cha_mw','gst_ms','sc_mw'}) do local o=('cyp_guard_'..h..'_'..k):lower();if types.NPC.records[o] then id=o;break end end end
       if h and types.NPC.records[id] then world.createObject(id,1):teleport(a.cell,a.position,{rotation=a.rotation});a:remove() end end end
 end
@@ -54,7 +54,7 @@ end
 local function leave()
   for key,l in pairs(made) do if not spawns[key] then for n,o in pairs(l) do if o:isValid() then if o.count>0 and not types.Actor.isDead(o) then o:remove() end;l[n]=nil end end
     if not next(l) then made[key]=nil;died[key]=nil end end end
-  for _,a in ipairs(world.activeActors) do if a.recordId:find('^cyp_kvatchcastlewalldremora') and not types.Actor.isDead(a) then a:remove() end end
+  for _,a in ipairs(world.activeActors) do if a.recordId:find('^cyp_kvatchcastlewalldremora') and a.count>0 and not types.Actor.isDead(a) then a:remove() end end
 end
 -- When the player has come through a door or was teleported, everybody is placed at once, and arrival.lua keeps the screen black until they stand
 local here,spot,asked,since=nil,nil,nil,0
@@ -67,7 +67,8 @@ local function around(p,c,slow)
   if not c or not tostring(c.id):find('FormId') then near=now return end
   if not c.isExterior then visit(suffix(c.id),function() return c end,now,slow);near=now return end
   local ws=('000000'..suffix(c.worldSpaceId)):sub(-6);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
-  for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do visit(ws..':'..x..':'..y,function() return world.getExteriorCell(x,y,c) end,now,slow) end end
+  for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do local cell=function() return world.getExteriorCell(x,y,c) end
+    visit(ws..':'..x..':'..y,cell,now,slow);if ws=='00003c' then for _,k in ipairs(CITY[x..':'..y] or {}) do visit(k,cell,now,slow) end end end end
   near=now
 end
 local function onUpdate(dt)

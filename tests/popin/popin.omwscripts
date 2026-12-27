@@ -1,0 +1,2 @@
+GLOBAL: scripts/pi_g.lua
+PLAYER: scripts/pi_p.lua

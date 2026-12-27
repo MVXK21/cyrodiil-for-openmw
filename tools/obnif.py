@@ -86,7 +86,8 @@ def heads(b):
     _,T,p=types(b);av=[i for i,t in enumerate(T) if t in NODES+OTHER];A=found(b,T,p,av)
     if len(A)!=len(av):raise ValueError('not all parts found')
     return{i:(o,struct.unpack_from('<%di'%struct.unpack_from('<I',b,o+52)[0],b,o+56)) for i,(o,_,_) in zip(av,A)}
-def tris(b):
+def tris(b,at=None):
+    "at: a list that gets, for each piece of geometry, where its triangles are written (start, end)"
     ver,T,p0=types(b);av=[(i,t) for i,t in enumerate(T) if t in NODES+OTHER];dt=[(i,t) for i,t in enumerate(T) if t in('NiTriStripsData','NiTriShapeData')]
     # geometry data, located by vertex count + centre/radius check
     G=[];p=p0
@@ -107,7 +108,7 @@ def tris(b):
             if any(not abs(x)<1e5 for x in v[:30]):continue
             far=max((v[i]-c[0])**2+(v[i+1]-c[1])**2+(v[i+2]-c[2])**2 for i in range(0,3*n,3))**.5
             if not(.4*c[3]<=far<=1.05*c[3]+1):continue
-            e+=16;hc=b[e];e+=1+(16*n if hc==1 else 0)+8*n*(nuv&63)+2+(4 if ver>=0x14000004 else 0);k=struct.unpack_from('<H',b,e)[0];e+=2;tr=[]
+            e+=16;hc=b[e];e+=1+(16*n if hc==1 else 0)+8*n*(nuv&63)+2+(4 if ver>=0x14000004 else 0);k=struct.unpack_from('<H',b,e)[0];e+=2;tr=[];first=e-2
             kind=dt[len(G)][1] if len(G)<len(dt) else None
             if kind=='NiTriStripsData':
                 ns=struct.unpack_from('<H',b,e)[0];e+=2
@@ -121,6 +122,7 @@ def tris(b):
                 if hs:s=struct.unpack_from('<%dH'%(3*k),b,e);e+=6*k;tr=[s[i:i+3] for i in range(0,3*k,3)]
             if any(i>=n for t in tr for i in t):continue
             G.append((v,tr));p=e
+            if at is not None:at.append((first,e,v))
         except struct.error:continue
     A=found(b,T,p0,av)
     if len(A)!=len(av) or len(G)!=len(dt):return None,(len(A),len(av),len(G),len(dt))

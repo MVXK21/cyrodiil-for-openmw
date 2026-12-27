@@ -1,0 +1,2 @@
+local world=require('openmw.world');local util=require('openmw.util');local core=require('openmw.core')
+return{eventHandlers={LvAt=function(d) world.players[1]:teleport(world.getExteriorCell(math.floor(d[2]/4096),math.floor(d[3]/4096),world.getCellById(core.getFormId('CyrodiilWorld.esm',({[0x3c]=0x023777,[0x02c108]=0x01bd35,[0x03633e]=0x00084b})[d[1]]))),util.vector3(d[2],d[3],d[4]),{rotation=util.transform.rotateZ(d[5])}) end}}

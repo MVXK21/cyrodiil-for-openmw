@@ -1,0 +1,6 @@
+-- A game saved in Chorrol when it still was a land of its own (up to 0.6), loaded with open cities. See tests/open/oldcity.sh
+local core=require('openmw.core');local types=require('openmw.types');local self=require('openmw.self');local I=require('openmw.interfaces');local t0,i=0,1;local FAR=false -- the save is made outside, far from the city, or in it
+local who=function(n) return function() core.sendGlobalEvent('OcWho',n) end end;local go=function(...) local e={...};return function() core.sendGlobalEvent('OcGo',e) end end;local over=function() print('TRY over') end
+local S={{6,go(-64640,92900,14260,0x00084b)},{14,function() core.sendGlobalEvent('OcMess') end},{16,who('before')},{17,function() if FAR then go(-64640,60000,9000,0x023777)() end end},{22,function() types.Player.sendMenuEvent(self,'OcSave') end},{25,over}}
+return{engineHandlers={onSave=function() return{} end,onLoad=function() t0,i=0,1;S={{3,who('loaded')},{4,function() print('TRY PICTURE loaded') end},{6,go(-64640,60000,9000,0x023777)},{12,go(-64640,92900,14260,0x023777)},{19,who('back again')},{20,go(-64640,92900,14260,0x00084b)},{24,who('after a leap into the old land')},{25,over}} end,
+ onUpdate=function(dt) if I.UI.getMode() then I.UI.setMode() end;t0=t0+dt;while S[i] and t0>S[i][1] do S[i][2]();i=i+1 end end}}

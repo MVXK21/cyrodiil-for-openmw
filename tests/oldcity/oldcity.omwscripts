@@ -1,0 +1,4 @@
+CUSTOM: scripts/oc_die.lua
+GLOBAL: scripts/oc_g.lua
+PLAYER: scripts/oc_p.lua
+MENU: scripts/oc_m.lua

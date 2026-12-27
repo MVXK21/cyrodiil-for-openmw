@@ -3,7 +3,7 @@
 -- container, filled from Oblivion's loot lists when it is opened for the first time. Clothes, alchemy tools, soul gems and keys are not shown by
 -- OpenMW at all, so their twins are placed when the player first comes near. What happened is kept in the save.
 local world=require('openmw.world');local types=require('openmw.types');local util=require('openmw.util');local core=require('openmw.core');local async=require('openmw.async');local I=require('openmw.interfaces')
-local D=require('scripts.cyrodiil.objects_data');local P=require('scripts.cyrodiil.places');local fill=require('scripts.cyrodiil.loot')
+local D=require('scripts.cyrodiil.objects_data');local P=require('scripts.cyrodiil.places');local CITY=require('scripts.cyrodiil.cities').at;local fill=require('scripts.cyrodiil.loot')
 local filled,rent,bedOf={},{},{};for id,i in pairs(P.inns) do for _,b in ipairs(i.beds) do bedOf[b]=id end end -- filled: when, and with what. rent: innkeeper -> until when
 local REFILL=(core.getGMST('iMonthsToRespawn') or 4)*30*86400 -- as in Morrowind, only containers marked for it, after four months
 local boxes,taken,picked,unlocked,dropped={},{},{},{},{} -- by the number of the placed object; taken by cell; dropped by cell
@@ -150,7 +150,8 @@ local function onUpdate(dt)
   local p=world.players[1];if p then rooms(p) end;local c=p and p.cell;if not c or not tostring(c.id):find('FormId') then if not c or not c.isExterior or not tostring(c.worldSpaceId):find('FormId') then return end end
   if not c.isExterior then visit(num(c.id),function() return c end) return end
   local w=num(c.worldSpaceId);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
-  for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do visit(w..':'..x..':'..y,function() return world.getExteriorCell(x,y,c) end) end end
+  for x=gx-RADIUS,gx+RADIUS do for y=gy-RADIUS,gy+RADIUS do local cell=function() return world.getExteriorCell(x,y,c) end
+    visit(w..':'..x..':'..y,cell);if w=='00003c' then for _,k in ipairs(CITY[x..':'..y] or {}) do visit(k,cell) end end end end
 end
 local function onSave()
   local now=world.getGameTime();for k,t in pairs(picked) do if now-t>=REGROW then picked[k]=nil end end
