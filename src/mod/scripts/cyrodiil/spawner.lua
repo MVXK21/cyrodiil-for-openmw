@@ -50,6 +50,12 @@ local function relieve()
       if h and not types.NPC.records[id] then for _,k in ipairs({'sc_ms','sc_fs','cha_mw','gst_ms','sc_mw'}) do local o=('cyp_guard_'..h..'_'..k):lower();if types.NPC.records[o] then id=o;break end end end
       if h and types.NPC.records[id] then world.createObject(id,1):teleport(a.cell,a.position,{rotation=a.rotation});a:remove() end end end
 end
+-- Up to 0.6.3 Daedra and Dremora stood in the streets of Kvatch. In older saves they leave when the player comes near.
+local function leave()
+  for key,l in pairs(made) do if not spawns[key] then for n,o in pairs(l) do if o:isValid() then if o.count>0 and not types.Actor.isDead(o) then o:remove() end;l[n]=nil end end
+    if not next(l) then made[key]=nil;died[key]=nil end end end
+  for _,a in ipairs(world.activeActors) do if a.recordId:find('^cyp_kvatchcastlewalldremora') and not types.Actor.isDead(a) then a:remove() end end
+end
 -- When the player has come through a door or was teleported, everybody is placed at once, and arrival.lua keeps the screen black until they stand
 local here,spot,asked,since=nil,nil,nil,0
 local function arrived(p,c)
@@ -67,7 +73,7 @@ end
 local function onUpdate(dt)
   local p=world.players[1];local c=p and p.cell;local new=c and arrived(p,c);since=since+1
   timer=timer+dt;if new or timer>=.5 then timer=0;look=look+1;around(p,c,look%6==0) end
-  if new then since=0 end
+  if new then since=0 end;if new or since==2 or timer==0 and look%6==0 then leave() end
   for _=1,new and #queue or math.min(PER_FRAME,#queue) do place(table.remove(queue)) end
   if asked and #queue==0 and since>=3 then asked:sendEvent('CypReady');asked=nil end -- what is placed now stands there from the next frame on
 end

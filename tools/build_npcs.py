@@ -222,6 +222,11 @@ for l in SPAWN:
         c,n=place.split('/');r=cells[int(c,16)];x,y,q=paths[r.id][int(n)];q+=10 if kind=='n' else 20;rz=float(yaw[0]);home=r.id
     else:r=ref[int(place,16)];x,y,q,_,_,rz=struct.unpack('<6f',r.d()[b'DATA']);home=r.cell
     sp['%06x'%home if r.world is None else '%06x:%d:%d'%(r.world,x//4096,y//4096)].append((i,round(x),round(y),round(q),round(rz,2),kind if kind=='n' else kind+str(ladder(i,regof((x,y)) if r.world is not None else None)),place))
+# Kvatch fell to a forest fire, not to an attack: the Daedra and Dremora of Oblivion's story, the only ones listed in its streets, stay away (user, 26 December).
+# Their lines in cast.txt and spawns.txt are permanent and remain; spawner.lua takes them out of older saves.
+for k in [k for k in sp if ':' in k and 'Kvatch' in wn[int(k[:6],16)]]:
+    if any(e[0] not in DAE and 'Dremora' not in e[0] for e in sp[k]):raise SystemExit('somebody else lives in the streets of Kvatch: '+k)
+    print('kept out of Kvatch',k,[e[0] for e in sp.pop(k)])
 # --- where everybody lives: the nearest city by the doors, else the country east or west
 node=lambda r:r.world or r.cell;near=collections.defaultdict(list);home={}
 CITYOF={w:('ImperialCity' if n.startswith('IC') else 'Kvatch' if 'Kvatch' in n else n.replace('CastleCourtyard','').replace('World','')) for w,n in wn.items() if w in worlds and w!=TAM}

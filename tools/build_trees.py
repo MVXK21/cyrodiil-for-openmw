@@ -547,6 +547,13 @@ for r in R:
             swap[r.id]=rec(b'REFR',r.id,b''.join(sr(a,struct.pack('<I',plain[q[1]+q[2]]) if a==b'NAME' else c) for a,c in tes4.subs(r.data())),r.flags&~0x40000);glow+=1
 print('glowing rune stones made plain',glow)
 GONE|=gate;print('dropped, model not in Oblivion itself',len(gate))
+# Kvatch burned down months ago, so nothing burns there any more. OpenMW would also show Oblivion's flames as standing pictures, and the large ones here stand out.
+flames=set()
+for r in R:
+    if r.type=='REFR' and r.id not in GONE and ('Kvatch' in WN[r.world] and r.world in WORLDS if r.world else r.cell in INTS and z(B[r.cell].d().get(b'EDID',b'')).startswith('KvatchCastle')):
+        t=B.get(struct.unpack('<I',r.d()[b'NAME'])[0])
+        if t and t.type in('ACTI','LIGH','STAT') and z(t.d().get(b'MODL',b'')).lower().startswith('fire\\fireopen'):flames.add(r.id)
+GONE|=flames;print('flames put out in Kvatch',len(flames))
 # Doors that a wall hides from whoever wants to open them come forward a little, and cobwebs across doors go: see doors.py. Done after the planting, which keeps clear of
 # the places where the doors were.
 DOORS=json.load(open(config.DATA+'/doors.json'));moved={int(i,16):v for i,v in DOORS['shift'].items()};GONE|={int(i,16) for i in DOORS['webs']}

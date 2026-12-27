@@ -51,13 +51,14 @@ files|=sounds|set(ITEMS['icons'])
 # Repairs to models, because OpenMW ignores Oblivion's separate collision shapes: it makes the visible parts of a model solid, if the model carries a flag for it.
 #  SOLID   the sterns of three ships have no flag, since in Oblivion an invisible shape of the hull carries whoever stands there. Everybody fell through.
 #          "python tests/solid.py" lists the candidates
+#  FLAMES  see moving(); chosen by what is in them
 #  PASS    parts of a model one can walk through from now on: the canopies above the doors of the Bloated Float hang so low that nobody got up the stairs behind them
 SHIPS='meshes\\architecture\\ships\\'
 SOLID=(SHIPS+'bloatedfloatcabin01.nif',SHIPS+'shipcabin01.nif');PASS={SHIPS+'bloatedfloathouse01.nif':((4,345),(18,204))} # number of the part, and its triangles to make sure
 def extend(p,b,kind,make):
     "Adds blocks of a new kind at the end of a model. make(number of the first new block, parts of the root node) returns the blocks and may change the parts."
     bad=SystemExit(p+' looks different from the model that is known');ver,T,q=obnif.types(b);h=b.index(b'\n')+1;n,v=struct.unpack_from('<II',b,h+9);t=h+13
-    if ver!=0x14000004 or n!=len(T) or T[0]!='NiNode' or kind in T or b[-8:]!=struct.pack('<Ii',1,0):raise bad
+    if ver!=0x14000004 or n!=len(T) or T[0] not in('NiNode','NiBillboardNode') or kind in T or b[-8:]!=struct.pack('<Ii',1,0):raise bad
     if 0<v<=11: # who exported the file, in three short texts
         t+=4
         for _ in range(3):t+=1+b[t]
@@ -85,14 +86,21 @@ def passable(p,b):
             new.append(struct.pack('<IIiH13fIiIiI',0,0,-1,0,0,0,0,1,0,0,0,1,0,0,0,1,1,0,-1,1,shapes[part],0))
         return new
     return extend(p,b,'NiCollisionSwitch',make)
+def moving(p,b):
+    "Flames are pictures that change several times a second. OpenMW only starts that by itself below a node of this kind, as Morrowind's models have it; without it they stand still."
+    def make(n,root):
+        kids=root['kids'];root['kids']=[n] # everything below the root moves below the new node, whose flags, 32, mean: starts by itself
+        return[struct.pack('<IIiH13fIiI%diI'%len(kids),0,0,-1,32,0,0,0,1,0,0,0,1,0,0,0,1,1,0,-1,len(kids),*kids,0)]
+    return extend(p,b,'NiBSAnimationNode',make)
+def flame(p,b):return re.match(r'meshes\\(fire|dungeons\\misc\\fx)\\',p) and b'NiFlipController' in b
 if not own.issuperset(SOLID+tuple(PASS)):raise SystemExit('the ships whose models are repaired are gone')
 def one(p):
-    b=get(ITEMS['icons'].get(p,p));b=solid(p,b) if p in SOLID else passable(p,b) if p in PASS else b;fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
+    b=get(ITEMS['icons'].get(p,p));b=solid(p,b) if p in SOLID else passable(p,b) if p in PASS else moving(p,b) if flame(p,b) else b;fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)
     return p,len(b),h
-done=sorted(pool.map(one,sorted(files)));keep={p for p,_,_ in done}
+done=sorted(pool.map(one,sorted(files)));print('flames that move',sum(1 for f in files if f.endswith('.nif') and f in own and flame(f,get(f))));keep={p for p,_,_ in done}
 for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
     for d,_,fs in os.walk(config.BUILD+'/'+top):
         for f in fs:

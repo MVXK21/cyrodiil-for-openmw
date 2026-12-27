@@ -1,5 +1,5 @@
 # Runs a test that asks for pictures (prints 'TRY PICTURE name') or clicks (prints 'TRY CLICK x y word'). From the project folder: powershell -File tests/pictures.ps1 -name objlook
-param($name,$secs=150,[switch]$made,$load='') # -made: tests/_run/NAME is there already, for example from tests/modlist.py; -load: a save to start from
+param($name,$secs=150,[switch]$made,$load='',[switch]$sound) # -sound: sound goes into tests/_run/NAME/sound.wav, not to the speakers; -made: tests/_run/NAME is there already, for example from tests/modlist.py; -load: a save to start from
 $root=(Resolve-Path "$PSScriptRoot/..").Path.Replace('\','/');$d="$root/tests/_run/$name";
 if(-not $made){Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue;New-Item -ItemType Directory -Force "$d/user"|Out-Null
 (Get-Content "$root/profile/settings.cfg") -replace '^resolution x.*','resolution x = 1280' -replace '^resolution y.*','resolution y = 720'|Set-Content "$d/settings.cfg"
@@ -12,7 +12,8 @@ Add-Type 'using System;using System.Runtime.InteropServices;public class Q{[DllI
 function Save-Picture($h,$n){$r=New-Object Q+R;[void][Q]::GetClientRect($h,[ref]$r);if($r.Rt -lt 100){return};$b=New-Object Drawing.Bitmap $r.Rt,$r.B;$g=[Drawing.Graphics]::FromImage($b);$k=$g.GetHdc();[void][Q]::PrintWindow($h,$k,3);$g.ReleaseHdc($k);$b.Save("$d/$n.png");$b.Dispose()}
 Remove-Item "$d/openmw.log" -ErrorAction SilentlyContinue # an old one says "over" already
 $more=if($load){" --load-savegame `"$load`""}else{""}
-$p=Start-Process $exe -ArgumentList "--config `"$d`" --skip-menu --no-grab --no-sound$more" -PassThru;$seen=0;$clicks=0;$t=Get-Date
+$quiet=' --no-sound';if($sound){$quiet='';"[general]`ndrivers=wave`n[wave]`nfile=$d/sound.wav`n"|Set-Content -Encoding ascii "$d/alsoft.ini";$env:ALSOFT_CONF="$d/alsoft.ini"}
+$p=Start-Process $exe -ArgumentList "--config `"$d`" --skip-menu --no-grab$quiet$more" -PassThru;$seen=0;$clicks=0;$t=Get-Date
 while(((Get-Date)-$t).TotalSeconds -lt $secs -and -not $p.HasExited){Start-Sleep -Milliseconds 150;$p.Refresh()
  $l=@(Select-String -Path "$d/openmw.log" -Pattern 'TRY PICTURE (\w+)' -ErrorAction SilentlyContinue)
  while($l.Count -gt $seen){Start-Sleep -Milliseconds 350;Save-Picture $p.MainWindowHandle $l[$seen].Matches[0].Groups[1].Value;$seen++}
