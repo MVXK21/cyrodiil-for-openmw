@@ -34,3 +34,4 @@ __pycache__/
 *.dmp
 /tests/walldoor*/
 /tests/doorsee*/
+/tests/eased*/
