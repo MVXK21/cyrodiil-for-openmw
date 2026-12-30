@@ -1,4 +1,4 @@
-CYRODIIL FOR OPENMW - HOW TO CONVERT AND INSTALL
+CYRODIIL: STARRY HEART OF NIRN (for OpenMW) - HOW TO CONVERT AND INSTALL
 
 This download is a converter, not the finished mod. It reads your own copy of Oblivion and makes the mod folder on your PC.
 Your games and mods are only read, never changed. This is a test version: please expect bugs, and keep a copy of your saves.

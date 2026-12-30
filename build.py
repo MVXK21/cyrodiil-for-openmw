@@ -1,4 +1,4 @@
-"""Cyrodiil for OpenMW: converts your own copy of Oblivion into a mod folder called "Cyrodiil", for OpenMW with Tamriel Data and Project Cyrodiil.
+"""Cyrodiil: Starry Heart of Nirn. Converts your own copy of Oblivion into a mod folder called "Cyrodiil", for OpenMW with Tamriel Data and Project Cyrodiil.
 
   python build.py setup     look for the games and mods, write settings.ini. If your mods are listed in another openmw.cfg than the one in
                             Documents\\My Games\\OpenMW, add its path:  python build.py setup "D:\\My mods\\openmw.cfg"

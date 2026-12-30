@@ -1,4 +1,4 @@
-CYRODIIL FOR OPENMW @VERSION@
+CYRODIIL: STARRY HEART OF NIRN @VERSION@ (for OpenMW)
 @STATE@
 
 This folder was made on your PC from your own copy of Oblivion. It contains Bethesda's data: please do not share or upload it.

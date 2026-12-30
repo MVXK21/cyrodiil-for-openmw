@@ -1,4 +1,6 @@
-# Cyrodiil for OpenMW (working title)
+# Cyrodiil: Starry Heart of Nirn
+
+*Cyrodiil for OpenMW. The name comes from the first Pocket Guide to the Empire.*
 
 A converter. It turns your own copy of Oblivion into a normal mod folder for OpenMW: Cyrodiil as a playable land, planted and peopled with
 Tamriel Data and Project Cyrodiil, with ships from Ebonheart, shops, trainers, simple dialogue, usable things and Oblivion's map. There are no Oblivion quests. Nothing from any game or mod is included here.

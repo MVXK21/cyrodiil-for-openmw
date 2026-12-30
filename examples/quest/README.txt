@@ -1,4 +1,4 @@
-EXAMPLE QUEST FOR CYRODIIL FOR OPENMW
+EXAMPLE QUEST FOR CYRODIIL: STARRY HEART OF NIRN
 
 A small errand in Leyawiin. Talk to Steady-Hand, near the arrival point of  coc "Leyawiin".
 It is meant to be copied: use it as you like.
