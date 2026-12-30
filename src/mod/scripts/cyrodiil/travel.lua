@@ -10,6 +10,7 @@ local BESIDE={V(40,-80,0),V(-40,-80,0),V(80,-40,0),V(0,-120,0),V(40,-160,0),V(-4
 local CAPTAIN={id='cyp_captain_waterfront',pos=V(18760,48100,319),yaw=2.21} -- on the rim, by the way down to the jetty
 local last
 local move -- a save from before 0.6.2 has the captain on the slope outside the wall
+local settled -- a save from before 0.7.3 may have the captain at Ebonheart standing in somebody
 local DOCK=V(20426,-101409,163) -- Ebonheart
 local function water(p) return world.getExteriorCell(math.floor(p.x/4096),math.floor(p.y/4096),world.getCellById(core.getFormId('CyrodiilWorld.esm',0x023777))) end
 local function put(id,cell,pos,yaw) world.createObject(id,1):teleport(cell,pos,{rotation=util.transform.rotateZ(yaw),onGround=true}) end
@@ -38,12 +39,15 @@ local function onUpdate(dt)
   elseif move and far then
     for _,a in ipairs(world.activeActors) do if a.recordId==CAPTAIN.id then move=nil
       if not types.Actor.isDead(a) then a:teleport(water(CAPTAIN.pos),CAPTAIN.pos,{rotation=util.transform.rotateZ(CAPTAIN.yaw)}) end;break end end
+  elseif not far and done.ebonheart and not settled then
+    for _,a in ipairs(world.activeActors) do if a.recordId=='cyp_captain_ebonheart' then settled=true
+      if a.count>0 and not types.Actor.isDead(a) then for _,b in ipairs(world.activeActors) do if b~=a and b~=p and (b.position-a.position):length()<50 then a:remove();done.ebonheart=nil;break end end end;break end end
   elseif not far and not done.ebonheart and near(p.position,DOCK,8000) then
     waited=waited+1;p:sendEvent('CypFindSpot',{near=dock(),last=waited>10}) -- the player's script knows where one can stand
   end
 end
 local function spot(d)
-  if done.ebonheart then return end;done.ebonheart=true
+  if done.ebonheart then return end;done.ebonheart=true;settled=true
   put('cyp_captain_ebonheart',world.getExteriorCell(math.floor(d.pos.x/8192),math.floor(d.pos.y/8192)),d.pos,d.yaw)
 end
 -- Mages Guild: guild.lua has asked where to, and faded the screen
@@ -65,4 +69,4 @@ local function temple(d)
   local t=P.temples[i or 1];local any=world.getCellById(core.getFormId('CyrodiilWorld.esm',t.cell))
   d.player:teleport(world.getExteriorCell(math.floor(t.x/4096),math.floor(t.y/4096),any),V(t.x,t.y,t.z+5),{rotation=util.transform.rotateZ(t.yaw)})
 end
-return{engineHandlers={onUpdate=onUpdate,onSave=function() return{version=2,done=done,move=move} end,onLoad=function(d) done=d and d.done or {};move=d and (d.move or d.version<2 and done.waterfront) or nil end},eventHandlers={CypSpot=spot,CypGuildAsk=ask,CypFollower=follower,CypGuildGo=go,CypTemple=temple,CypBack=function(d) d.player:teleport(d.cell,d.pos) end}}
+return{engineHandlers={onUpdate=onUpdate,onSave=function() return{version=2,done=done,move=move,settled=settled} end,onLoad=function(d) settled=d and d.settled;done=d and d.done or {};move=d and (d.move or d.version<2 and done.waterfront) or nil end},eventHandlers={CypSpot=spot,CypGuildAsk=ask,CypFollower=follower,CypGuildGo=go,CypTemple=temple,CypBack=function(d) d.player:teleport(d.cell,d.pos) end}}

@@ -56,6 +56,13 @@ local function leave()
     if not next(l) then made[key]=nil;died[key]=nil end end end
   for _,a in ipairs(world.activeActors) do if a.recordId:find('^cyp_kvatchcastlewalldremora') and a.count>0 and not types.Actor.isDead(a) then a:remove() end end
 end
+-- Since 0.7.3 the mages wear robes. Whom an older save has placed already gets theirs when the player comes near.
+local ROBES=require('scripts.cyrodiil.places').robes;local bare,robed=false,{}
+local function dress()
+  for _,a in ipairs(world.activeActors) do local r=ROBES[a.recordId]
+    if r and not robed[a.id] and a.count>0 then robed[a.id]=true
+      if not types.Actor.isDead(a) and types.Actor.inventory(a):countOf(r)==0 then world.createObject(r,1):moveInto(types.Actor.inventory(a));a:addScript('scripts/cyrodiil/robe.lua',{robe=r}) end end end
+end
 -- When the player has come through a door or was teleported, everybody is placed at once, and arrival.lua keeps the screen black until they stand
 local here,spot,asked,since=nil,nil,nil,0
 local function arrived(p,c)
@@ -63,7 +70,7 @@ local function arrived(p,c)
   here,spot=k,v;return new
 end
 local function around(p,c,slow)
-  local now={};if old and c then relieve() end
+  local now={};if old and c then relieve() end;if bare and c then dress() end
   if not c or not tostring(c.id):find('FormId') then near=now return end
   if not c.isExterior then visit(suffix(c.id),function() return c end,now,slow);near=now return end
   local ws=('000000'..suffix(c.worldSpaceId)):sub(-6);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
@@ -79,5 +86,5 @@ local function onUpdate(dt)
   if asked and #queue==0 and since>=3 then asked:sendEvent('CypReady');asked=nil end -- what is placed now stands there from the next frame on
 end
 return{eventHandlers={CypArrived=function(p) asked=p end},engineHandlers={onUpdate=onUpdate,
-  onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died,guards=not old} end,
-  onLoad=function(d) d=d or {};here=nil;done,made,died=d.done or {},d.made or {},d.died or {};near={};old=next(done)~=nil and not d.guards end}}
+  onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died,guards=not old,robes=not bare or nil,robed=robed} end,
+  onLoad=function(d) d=d or {};here=nil;done,made,died=d.done or {},d.made or {},d.died or {};near={};bare=next(done)~=nil and not d.robes;robed=d.robed or {};old=next(done)~=nil and not d.guards end}}

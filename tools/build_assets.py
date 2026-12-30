@@ -2,7 +2,7 @@
 The finished mod then needs neither Oblivion's Data folder nor its archives, and any mod loaded after it can replace a file."""
 import struct,os,re,math,collections,time,hashlib,json
 from concurrent.futures import ThreadPoolExecutor
-import tes4,config,obnif,niches
+import tes4,config,obnif,gates,cases
 from tes4 import z
 t0=time.time();arc=[obnif.Bsa(config.need(config.OBLIVION,'Oblivion - %s.bsa'%n)) for n in('Meshes','Textures - Compressed','Sounds')]
 where={k:b for b in arc for k in b.ix}
@@ -191,10 +191,31 @@ def opened(p,b):
         if moved==l:hit.append(bytes(c))
     if len(l)!=1 or not hit:raise SystemExit(p+' looks different from the model that is known')
     return cut(p,hit[-1]) if 'anvil' in p else hit[-1]
-WALLS={'meshes\\'+m for m in niches.NICHE}
+UPPER='meshes\\architecture\\cheydinhal\\cheydinhalhouseupper02interior.nif'
+def shift(p,b,way):
+    "Moves corners of the visible shapes: way(x,y,z) says where to"
+    at=[];was=obnif.tris(b,at)[0];left=set(range(len(was)));out=bytearray(b);want={};moved=0
+    for _,_,raw in at:
+        n=len(raw)//3;hit=next((i for i in sorted(left) if len(was[i][0])==n and all(abs(was[i][0][j][k]-raw[3*j+k]-was[i][0][0][k]+raw[k])<.05 for j in range(n) for k in range(3))),None)
+        if hit is None:continue
+        left.discard(hit);V=was[hit][0];new=[way(*v) for v in V];want[hit]=new
+        if all(math.dist(a,c)<.01 for a,c in zip(V,new)):continue
+        moved+=sum(math.dist(a,c)>.01 for a,c in zip(V,new));old=struct.pack('<%df'%len(raw),*raw);q=b.find(old)
+        if q<0 or b.find(old,q+1)>=0:raise SystemExit(p+' looks different from the model that is known')
+        R=[[x-V[0][k]+raw[k] for k,x in enumerate(v)] for v in new];out[q:q+12*n]=b''.join(struct.pack('<3f',*v) for v in R);c=[(min(v[k] for v in R)+max(v[k] for v in R))/2 for k in range(3)]
+        e=q+12*n;nuv,hn=struct.unpack_from('<HB',b,e);e+=3+(12*n if hn else 0)+(24*n if hn and nuv&0xf000 else 0);struct.pack_into('<4f',out,e,*c,max(math.dist(c,v) for v in R)) # middle and size
+    now=obnif.tris(bytes(out))[0]
+    if left or not moved or not now or any(math.dist(x,y)>.05 for i,w in want.items() for x,y in zip(now[i][0],w)):raise SystemExit(p+' looks different from the model that is known')
+    print('corners moved',p.split('\\')[-1],moved);return bytes(out)
+def headroom(x,y,z):
+    "The upper floor of this house reaches so far over the stairs that nobody gets down without crouching. Its edge, with the banister, moves back by 50."
+    if not(-270<x<-30 and 31<y<47 and -65<z<65 or -270<x<-30 and -64<y<=31 and -65<z<-10):return x,y,z
+    return x,31-50+(y-31) if y>31 else -64+(y+64)*45/95,z
+WALLS={'meshes\\'+m for m in gates.HOLE};MADE={'meshes\\cyrodiil\\'+f:config.WORK+'/gates/'+f for f in os.listdir(config.WORK+'/gates')} # passages and walkways, from open_cities.py
 def repaired(p,b):
     if p in GATE:return opened(p,b)
-    if p in WALLS:return niches.press(p,b)
+    if p in WALLS:return gates.cut(p,b)
+    if p==UPPER:return shift(p,b,headroom)
     if p in SOLID:return solid(p,b)
     if p in PASS:return passable(p,b)
     if flame(p,b):return moving(p,b)
@@ -202,12 +223,12 @@ def repaired(p,b):
     return flowing(p,b) if water(p,b) else b
 if not own.issuperset(SOLID+tuple(PASS)+tuple(GATE)+tuple(WALLS)):raise SystemExit('ships, gates or walls whose models are repaired are gone')
 def one(p):
-    b=even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
+    b=open(MADE[p],'rb').read() if p in MADE else cases.opened(get(ITEMS['cases'][p])) if p in ITEMS['cases'] else even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)
     return p,len(b),h
-OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS})));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
+OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS}|set(MADE)|set(ITEMS['cases']))));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
 for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
     for d,_,fs in os.walk(config.BUILD+'/'+top):
         for f in fs:

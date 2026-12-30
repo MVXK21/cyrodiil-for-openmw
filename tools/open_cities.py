@@ -5,7 +5,7 @@ in the open country: its lands use the same ground and the same coordinates. Run
 Rules: inside the walls and at them the city's own pieces win, farther out those of the countryside. Every record keeps its number. The old lands stay, empty, so that a
 save from before finds its place: scripts/cyrodiil/open.lua brings the player and all he left there over."""
 import sys,os,struct,collections,math,re,zlib
-import config,tes4,numbering,obnif,collide,niches
+import config,tes4,numbering,obnif,collide,niches,gates
 from tes4 import z
 T=0x3c;FILE=config.BUILD+'/CyrodiilWorld.esm';S=64
 # lands: what belongs together; the first gives the cells their name. shut: lines that close the outline where no wall stands (river, broken wall).
@@ -149,30 +149,38 @@ def picture(w,p,fn):
     paint(A,(170,170,170));paint(C,(60,90,220));paint(B_-C,(225,40,40));paint(B_&C,(160,0,200));paint([(int(q[1][0]//s)+i,int(q[1][1]//s)+j) for q in p['gates'] for i in range(-3,4) for j in range(-3,4)],(250,200,0))
     raw=b''.join(b'\0'+bytes(im[k*W_*3:(k+1)*W_*3]) for k in range(H));ch=lambda t,b:struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b))
     open(fn,'wb').write(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',W_,H,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b''));print('picture',W_,'x',H,'left top corner',x0*s,(y1+1)*s,'32 units a dot')
-def forward(w,plans):
+def forward(w,plans,shut):
     "The doors of the Imperial City whose niches are less deep now (niches.py): number -> the record with its new place, and the new spot where it leads"
     gone=set().union(*(p['gone'] for p in plans));Q={q[0]:q for l in w.refs.values() for q in l if q[0] not in gone};D={i:(q[1],*(lambda i,*p:(i,p))(*struct.unpack_from('<I3f',q[3][b'XTEL']))) for i,q in Q.items() if b'XTEL' in q[3] and 'icwalldoor01' in q[2][1]}
     go,arrive=niches.doors([(q[2][1],q[1]) for q in Q.values()],D);out={}
-    for i in sorted(set(go)|set(arrive)):
+    for i in sorted((set(go)|set(arrive))-shut):
         r=Q[i][4];l=[]
         for a,b in tes4.subs(r.data()):
             for tag,at,way in((b'DATA',0,go),(b'XTEL',4,arrive)):
                 if a==tag and i in way:x,y=struct.unpack_from('<2f',b,at);b=b[:at]+struct.pack('<2f',round(x+way[i][0],2),round(y+way[i][1],2))+b[at+8:]
             l.append((a,b))
         b=b''.join(a+struct.pack('<H',len(b))+b for a,b in l);out[i]=b'REFR'+struct.pack('<III',len(b),r.flags&~0x40000,i)+b'\0\0\0\0'+b
-    print('doors that come forward',len(go),'arrivals',len(arrive));assert len(go)==19;return out
+    assert len(go)==19;print('doors that come forward',len(out));return out
 def write(w,plans):
     "The new world file"
     import release
-    front=forward(w,plans);pairs=set().union(*(p['pairs'] for p in plans));lower={i:h for p in plans for i,h in p['c'].get('lower',{}).items()};gone=set();add=collections.defaultdict(list);name={};old=set();src=w.src;done=collections.Counter()
+    shut=gates.doors(w);front=forward(w,plans,shut);pairs=set().union(*(p['pairs'] for p in plans));lower={i:h for p in plans for i,h in p['c'].get('lower',{}).items()};gone=set();add=collections.defaultdict(list);name={};old=set();src=w.src;done=collections.Counter()
     rec=lambda t,i,b,f=0:t+struct.pack('<III',len(b),f,i)+b'\0\0\0\0'+b;grp=lambda lab,gt,b,x=b'\0\0\0\0':b'GRUP'+struct.pack('<I',len(b)+20)+lab+struct.pack('<i',gt)+x+b;num=lambda c:struct.pack('<I',c)
     for p in plans:
-        gone|=set(p['gone']);old|=set(p['lands']);per=collections.defaultdict(collections.Counter);room=collections.Counter((a*S//4096,b*S//4096) for a,b in p['inside'])
+        p['keep']=[q for q in p['keep'] if q[0] not in shut];gone|=set(p['gone']);old|=set(p['lands']);per=collections.defaultdict(collections.Counter);room=collections.Counter((a*S//4096,b*S//4096) for a,b in p['inside'])
         for q in p['keep']:
             g=(int(q[1][0]//4096),int(q[1][1]//4096));add[w.all if q[4].grp==8 else w.cell[g]].append((q[0],front.pop(q[0],q[4].raw)))
             if 'architecture' in q[2][1]:per[g][w.full[q[4].world]]+=1
         for g,c in per.items():
             if room[g]>=250:name[w.cell[g]]=max(c,key=lambda n:(c[n],n))
+    # the walls of the Imperial City: passages instead of doors, and walkways on top (gates.py)
+    stay={q[0]:q for p in plans for q in p['keep']}|{q[0]:q for q in w.refs[T] if q[0] not in gone};new,ways=gates.pieces([(i,q[2][1],q[1]) for i,q in stay.items() if q[2][1].startswith(gates.P)],tris);sub=lambda t,b:t+struct.pack('<H',len(b))+b
+    L=numbering.lines('statics',numbering.NEW);more=[k for k in sorted('CYA_IC'+n+e for n,_ in new for e in('','_ref')) if k not in set(L)];L+=more;numbering.write('statics',L);no={k:numbering.STATIC+i for i,k in enumerate(L)};stats=[];os.makedirs(config.WORK+'/gates',exist_ok=True)
+    for f in os.listdir(config.WORK+'/gates'):os.remove(config.WORK+'/gates/'+f)
+    for n,m in new:
+        k='CYA_IC'+n;fn=k.lower()+'.nif';open(config.WORK+'/gates/'+fn,'wb').write(m.nif());stats.append((no[k],rec(b'STAT',no[k],sub(b'EDID',k.encode()+b'\0')+sub(b'MODL',b'cyrodiil\\'+fn.encode()+b'\0')+sub(b'MODB',struct.pack('<f',3000)))))
+        i=no[k+'_ref'];add[w.cell[int(m.at[0]//4096),int(m.at[1]//4096)]].append((i,rec(b'REFR',i,sub(b'NAME',struct.pack('<I',no[k]))+sub(b'DATA',struct.pack('<6f',*m.at,0,0,0)))));w.land[i]=0
+    gone|=shut
     last={} # the cell that is found by the name of the city: the one that had the name in the city's own land
     for i,r in w.C.items():
         if r.world in old and z(r.d().get(b'EDID',b'')):last[r.world]=w.cell.get(struct.unpack_from('<ii',r.d()[b'XCLC'])) if b'XCLC' in r.d() else None
@@ -187,6 +195,7 @@ def write(w,plans):
                 lab=src[p+8:p+12];gt=struct.unpack_from('<i',src,p+12)[0];who=struct.unpack('<I',lab)[0]
                 if gt==6 and world in old:p+=n;cell=None;continue # the old land keeps its empty cells
                 b=build(p+20,p+n,who if gt==1 else world)
+                if gt==0 and lab==b'STAT':b+=b''.join(x for _,x in sorted(stats))
                 if world==T:
                     if gt==(8 if who==w.all else 9) and who in add:b+=put(who)
                     if gt==6 and who in add:b+=grp(lab,8 if who==w.all else 9,put(who))
@@ -219,12 +228,12 @@ def write(w,plans):
             else:p+=20+l
         return k
     head=bytearray(src[:hl]);assert head[20:24]==b'HEDR';struct.pack_into('<I',head,30,tally(0,len(body)))
-    open(FILE+'.tmp','wb').write(bytes(head)+body);os.replace(FILE+'.tmp',FILE);print('gatehouses back to back',done['pairs']);print('moved into the open country',n,'gone',len(gone),'cells with a name',done['named'],'cells that were empty',done['cells that were empty'],'found by name',len(last));return old
+    open(FILE+'.tmp','wb').write(bytes(head)+body);os.replace(FILE+'.tmp',FILE);print('gatehouses back to back',done['pairs']);print('doors between districts taken away',len(shut),'new pieces',len(new),'statics',len(L));print('moved into the open country',n,'gone',len(gone),'cells with a name',done['named'],'cells that were empty',done['cells that were empty'],'found by name',len(last));return old,ways
 def build():
     w=World(FILE);plans=[]
     if all(not w.refs[w.W[n]] for c in CITY for n in c['lands']):raise SystemExit('The cities are open already: build the world again first.')
     for c in CITY:p=plan(w,c);plans.append(p);print(c['lands'][0],dict(p['why']),'moves',len(p['keep']))
-    old=write(w,plans);D=config.BUILD+'/scripts/cyrodiil/';square=collections.defaultdict(list);box={}
+    old,ways=write(w,plans);D=config.BUILD+'/scripts/cyrodiil/';square=collections.defaultdict(list);box={}
     for i,r in w.C.items():
         if r.world in old and b'XCLC' in (d:=r.d()):x,y=struct.unpack_from('<ii',d[b'XCLC']);b=box.setdefault(r.world,[x,y,x,y]);box[r.world]=[min(b[0],x),min(b[1],y),max(b[2],x),max(b[3],y)]
     for f in('spawns.lua','objects_data.lua'):
@@ -235,8 +244,8 @@ def build():
     for l in old: # only where something of the city stood; the old land reaches far into the country
         a=[(int(q[1][0]//4096),int(q[1][1]//4096)) for q in core[l]['keep'] if q[4].world==l];box[l]=[min(x for x,_ in a)-2,min(y for _,y in a)-2,max(x for x,_ in a)+2,max(y for _,y in a)+2]
     with open(D+'cities.lua','w',encoding='utf8',newline='\n') as f:
-        f.write("-- generated by tools/open_cities.py. lands: the lands of their own that the cities had up to 0.6, now empty, and the squares they covered. at: the lists of a\n-- square of the open country that are still kept under the city's old land (spawns.lua, objects_data.lua)\nreturn{country=0x%06x,lands={\n"%w.all)
-        f.write(''.join("['%06x']={%d,%d,%d,%d,cell=0x%06x},\n"%(l,*box[l],min(i for i,r in w.C.items() if r.world==l)) for l in sorted(old))+'},\nat={\n'+''.join("['%s']={%s},\n"%(k,','.join("'%s'"%x for x in sorted(v))) for k,v in sorted(square.items()) if v)+'}}\n')
+        f.write("-- generated by tools/open_cities.py. lands: the lands of their own that the cities had up to 0.6, now empty, and the squares they covered. at: the lists of a\n-- square of the open country that are still kept under the city's old land (spawns.lua, objects_data.lua). gates: the passages of the Imperial City, both ends\nreturn{country=0x%06x,lands={\n"%w.all)
+        f.write(''.join("['%06x']={%d,%d,%d,%d,cell=0x%06x},\n"%(l,*box[l],min(i for i,r in w.C.items() if r.world==l)) for l in sorted(old))+'},\nat={\n'+''.join("['%s']={%s},\n"%(k,','.join("'%s'"%x for x in sorted(v))) for k,v in sorted(square.items()) if v)+'},\ngates={\n'+''.join('{%d,%d,%d,%d},\n'%(*a,*b) for a,b in ways)+'}}\n')
     s=open(D+'places.lua',encoding='utf8').read();mine={'%06x'%i for i,r in w.C.items() if r.world in old} # the temples: their cell only names the land
     open(D+'places.lua','w',encoding='utf8',newline='\n').write(re.sub(r'(cell=0x)([0-9a-f]{6})',lambda m:m[1]+('%06x'%w.all if m[2] in mine else m[2]),s))
 if __name__=='__main__':

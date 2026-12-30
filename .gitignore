@@ -35,3 +35,7 @@ __pycache__/
 /tests/walldoor*/
 /tests/doorsee*/
 /tests/eased*/
+/tests/arch[0-9]*/
+/tests/walltop/
+/tests/stairs[0-9]*/
+/tests/crowd[0-9]*/

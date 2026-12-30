@@ -9,7 +9,7 @@ def full(i):x=B[i].d();return z(x.get(b'FULL',b'')) or z(x.get(b'EDID',b''))
 lua=lambda n:open(config.BUILD+'/scripts/cyrodiil/'+n,encoding='utf8').read()
 s=lua('objects_data.lua');part=lambda a,b:s.split('D.%s={}'%a)[1].split('D.%s={}'%b)[0]
 L={int(a,16):(int(l),k) for a,l,k in re.findall(r"\['(\w{6})'\]=\{(\d+),'([^']*)','\w{6}'\}",part('locks','still'))}
-STILL={int(a,16) for a in re.findall(r"\['(\w{6})'\]=",part('still','owners'))}
+STILL={int(a,16) for a in re.findall(r"\['(\w{6})'\]=",part('still','cases'))}
 lists={k:re.findall(r",'([^']*)',",b) for k,b in re.findall(r"\['([^']+)'\]=\{\d+,\d+,\{(.*?)\}\},\n",part('lists','beds'))}
 boxes={int(a,16):re.findall(r"\{'([^']*)',",b) for a,b in re.findall(r"\['(\w{6})'\]=\{'[^']*',\{(.*?)\}(?:,1)?\},\n",part('boxes','lists'))}
 def inside(x,seen=()):return {x.lower()}.union(*(inside(e,seen+(x,)) for e in lists.get(x,()) if e not in seen))

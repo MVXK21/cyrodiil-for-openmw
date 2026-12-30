@@ -75,7 +75,7 @@
 [Bravil] You again, %PCName? You must like it here. Nobody likes it here.
 [Bravil] Hello. Watch your purse around here. I say that to everybody.
 
-[Cheydinhal first] Welcome to Cheydinhal, outlander. That is what my neighbors would call you, and they mean it kindly. Mostly.
+[Cheydinhal first] Welcome to Cheydinhal, stranger. Half of us came over the mountains ourselves, so nobody here will hold it against you. Mostly.
 [Cheydinhal first] Greetings. You look like someone who came over the mountains. Many of us did.
 [Cheydinhal first] Good day. Is there something you would like to know about Cheydinhal?
 [Cheydinhal] Good day, %PCName. I hope Cheydinhal is treating you well.

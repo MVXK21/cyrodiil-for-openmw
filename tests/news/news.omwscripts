@@ -1,0 +1,2 @@
+GLOBAL: scripts/news_g.lua
+PLAYER: scripts/news_p.lua

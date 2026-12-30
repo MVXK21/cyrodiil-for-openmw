@@ -34,8 +34,9 @@ GETTING THERE
   Or open the console and type for example:  coc "Leyawiin"
 
 OPEN CITIES
-  Every city stands in the open country: walk in through its gates, or levitate over its walls. Only the gates of the Imperial City are doors, because
-  its walls have no passages. Saves from before 0.7 go on working: whoever and whatever is in a city comes along when you load one.
+  Every city stands in the open country: walk in through its gates, or levitate over its walls. In the Imperial City open arches lead from
+  district to district and out to the bridges, and one can walk on top of its walls. Only the tunnel to the Waterfront still has a door.
+  Saves from before 0.7 go on working: whoever and whatever is in a city comes along when you load one.
   In the Imperial City the people of districts you cannot see into are switched off until you come near.
 
   Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"
@@ -81,7 +82,8 @@ FOR MODDERS
   Oblivion's.
   These numbers and names stay the same in later releases, and a number that is no longer used is never given to something else:
     0x000000-0x7FFFFF  Oblivion's own records, with their Oblivion form IDs
-    0x800000-0x80FFFF  objects you can place: plants of Tamriel Data (editor ID "PCT_" and its ID there) and a few doors that cannot be opened
+    0x800000-0x80FFFF  objects you can place: plants of Tamriel Data (editor ID "PCT_" and its ID there) and a few doors that cannot be opened;
+                       "CYA_IC...": passages and walkways of the walls of the Imperial City
     0x810000-0x81FFFF  door types that carry the name of the place behind them (editor ID "CYR_Door_...")
     0x900000-0x9FFFFF  cells of the old city worlds
     0xA00000-0xCFFFFF  added plants, one by one

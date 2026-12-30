@@ -48,6 +48,27 @@ def directory(shops):
         b=sorted({n for n,f in here if f&LETS})[:4]
         o[h]=(' '.join(t) or 'There is no proper shop here.','For a meal and something to drink, try '+names(d)+'.'+(' If you want to rent a room, ask at '+names(b)+'.' if b else '') if d else 'There is no tavern here worth the name. You will have to eat what you carry.')
     return o
+def quiet():
+    """Nobody in Cyrodiil calls anybody an outlander: that is a word of Morrowind (user, 29 December). Morrowind and Tamriel Data have a few hundred lines with it that anybody of the right race may say,
+    wherever they are. They get one more condition: not while the player is in Cyrodiil. In Morrowind everything stays."""
+    L=collections.OrderedDict();kind={}
+    for f in tes3.FILES:
+        for t,s in tes3.load(f,('DIAL','INFO')):
+            d=dict(reversed(s))
+            if t=='DIAL':name=tes3.z(d['NAME']);k=d['DATA'][0] if d.get('DATA') else kind.get(name.lower(),(0,0))[1];kind.setdefault(name.lower(),(name,k))
+            elif k!=4:L[name.lower(),d['INAM']]=s # a later file may change a line
+    R=[];n=0;full=0;last=None;own={t.rstrip(' *').lower() for t,l in read().items() if any(h==HOMES and not f and not c and not w for h,f,c,w,_ in l)}
+    for (name,_),s in L.items():
+        d=dict(reversed(s))
+        if b'outlander' not in d.get('NAME',b'').lower() or 'DELE' in d or any(d.get(x,b'\0').strip(b'\0') for x in('ONAM','ANAM')) or d.get('FNAM',b'\0').strip(b'\0') not in(b'',b'FFFF'):continue
+        c=sum(a=='SCVR' for a,_ in s)
+        if c>5: # no room for one more
+            full+=name not in own;continue # where our people have lines of their own, theirs come first
+        at=max(i for i,(a,_) in enumerate(s) if a in('NAME','SNAM','SCVR','INTV','FLTV','QSTN','QSTF','QSTR'))+1
+        if name!=last:R.append(tes3.rec('DIAL',[('NAME',Z(kind[name][0])),('DATA',bytes([kind[name][1]]))]));last=name
+        R.append(tes3.rec('INFO',s[:at]+[('SCVR',b'%d2sX0'%c+HERE.encode()),('INTV',struct.pack('<i',0))]+s[at:]));n+=1
+    if n<200 or full:raise SystemExit('the lines with the word outlander are not those that are known: %d, no room in %d'%(n,full))
+    return R,n
 def build(shops,guards,guides,innkeepers):
     "The records: homes and lines."
     WHO={'guards':sorted(guards),'guide':sorted(guides),'innkeeper':sorted(innkeepers)}

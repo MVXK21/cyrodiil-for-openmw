@@ -104,6 +104,14 @@ local function usePlant(o,p)
   else say(p,'You found nothing useful.') end
   return false
 end
+-- Display cases are doors in Oblivion, and OpenMW cannot swing them. A case that is opened changes places with one of its kind that has the lid up, and back
+local lids={} -- number of the case -> {the case, the open one}
+local function openCase(o,p,id)
+  local c=world.createObject(id,1);c:setScale(o.scale);c:teleport(o.cell,o.position,{rotation=o.rotation});lids[num(o.id)]={o,c};o.enabled=false;core.sound.playSound3d('chest open',p)
+end
+local function closeCase(c,p)
+  for k,l in pairs(lids) do if l[2]==c then lids[k]=nil;l[1].enabled=true;c:remove();core.sound.playSound3d('chest close',p);return false end end
+end
 local passOn=async:registerTimerCallback('CypPassOn',function(a) a[1]:activateBy(a[2]) end) -- later, because what is activated while another activation is handled gets lost
 local function useDoor(o,p)
   if p.type~=types.Player then return end
@@ -114,10 +122,12 @@ local function useDoor(o,p)
     if best then async:newSimulationTimer(.05,passOn,{best,p}) else core.sound.playSound3d('LockedDoor',p);say(p,s[2] and 'It leads nowhere.' or 'This door does not open.') end
     return false end
   if locked(o,p) then return false end
+  local case=D.cases[num(o.recordId)];if case then openCase(o,p,case) return false end
 end
 if ready then
   local on=I.Activation.addHandlerForType
   on(types.ESM4Container,useBox);on(types.ESM4Furniture,useBed);on(types.ESM4Flora,usePlant);on(types.ESM4Book,useBook);on(types.ESM4Door,useDoor)
+  on(types.Activator,function(o,p) if p.type==types.Player and o.recordId:find('^cya_open_') then return closeCase(o,p) end end)
   for _,t in ipairs({'Miscellaneous','Ingredient','Potion','Armor','Weapon','Ammunition'}) do on(types['ESM4'..t],useItem) end
 else print('CYP CyrodiilNPCs.omwaddon is missing or older than the scripts: objects stay as OpenMW has them') end
 -- what OpenMW does not show or forgets
@@ -155,7 +165,7 @@ local function onUpdate(dt)
 end
 local function onSave()
   local now=world.getGameTime();for k,t in pairs(picked) do if now-t>=REGROW then picked[k]=nil end end
-  return{version=1,boxes=boxes,taken=taken,picked=picked,unlocked=unlocked,dropped=dropped,filled=filled,rent=rent}
+  return{version=1,boxes=boxes,taken=taken,picked=picked,unlocked=unlocked,dropped=dropped,filled=filled,rent=rent,lids=lids}
 end
-local function onLoad(d) d=d or {};boxes,taken,picked,unlocked,dropped=d.boxes or {},d.taken or {},d.picked or {},d.unlocked or {},d.dropped or {};filled,rent=d.filled or {},d.rent or {};hiddenIn={};timer=1 end
+local function onLoad(d) d=d or {};boxes,taken,picked,unlocked,dropped=d.boxes or {},d.taken or {},d.picked or {},d.unlocked or {},d.dropped or {};filled,rent=d.filled or {},d.rent or {};lids=d.lids or {};hiddenIn={};timer=1 end
 return{engineHandlers={onUpdate=onUpdate,onSave=onSave,onLoad=onLoad},eventHandlers={CypClosedBook=closedBook}}

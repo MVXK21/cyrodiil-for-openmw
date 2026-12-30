@@ -12,3 +12,4 @@ PLAYER: scripts/cyrodiil/arrival.lua
 PLAYER: scripts/cyrodiil/hush.lua
 PLAYER: scripts/cyrodiil/temple.lua
 NPC, CREATURE: scripts/cyrodiil/follow.lua
+CUSTOM: scripts/cyrodiil/robe.lua

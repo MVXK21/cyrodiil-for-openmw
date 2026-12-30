@@ -46,6 +46,31 @@ def job_rank(job):return 0 if not job else 2 if job['flags']&0x3dff&~0x800 or jo
 # flat price; the journey named here only makes the word "Travel" appear in the conversation.
 GUIDES={'CYP_Carahil':'Anvil','CYP_KudEi':'Bravil','CYP_JeanneFrasoric':'Bruma','CYP_Falcar':'Cheydinhal','CYP_Teekeeus':'Chorrol','CYP_RaminusPolus':'Imperial City, Arcane University','CYP_Dagail':'Leyawiin','CYP_AdrienneBerene':'Skingrad'}
 SHIP.update({i:((18500,47800,0,0,0,0),STOP) for i in GUIDES})
+# Everybody in the Mages Guild halls and at the Arcane University wears a robe (user, 29 December): the heads and the council the finest, the apprentices plainer ones. In the west in the Colovian
+# cut, in the east in the Nibenese. Soldiers on guard there stay soldiers. Two people in one place wear different ones as long as there are enough.
+ROBES={'head':['T_Imp_Ex_RobeNib_01','T_Imp_Ex_RobeNib_02','exquisite_robe_01'],
+ 'mage':['T_Imp_Et_RobeNib_01','T_Imp_Et_RobeNib_02','T_Imp_Et_RobeNib_03','T_Imp_Et_RobeNib_04','T_Bre_Et_Robe_01','extravagant_robe_01','extravagant_robe_01_a','extravagant_robe_01_b','extravagant_robe_01_c','extravagant_robe_01_r','extravagant_robe_01_h','extravagant_robe_01_t','extravagant_robe_02'],
+ 'west':['T_Imp_Ep_RobeCol_01','T_Imp_Ep_RobeCol_02','T_Imp_Ep_RobeCol_03','T_Imp_Ep_RobeCol_04','T_Bre_Ep_RobeWizard_01','expensive_robe_01','expensive_robe_02','expensive_robe_02_a','expensive_robe_03'],
+ 'east':['T_Imp_Ep_RobeNib_01','T_Imp_Ep_RobeNib_02','T_Imp_Ep_RobeNib_03','T_Imp_Ep_RobeNib_04','T_Com_Ep_Robe_01','expensive_robe_01','expensive_robe_02','expensive_robe_02_a','expensive_robe_03']}
+GOWN,NOTMAGE=set(),set() # robes; armor
+for f in tes3.FILES:
+    for t,s in tes3.load(f,('CLOT','ARMO')):
+        g=dict(reversed(s))
+        if t=='ARMO':NOTMAGE.add(tes3.z(g['NAME']).lower())
+        elif struct.unpack_from('<I',g['CTDT'])[0]==4:GOWN.add(tes3.z(g['NAME']).lower())
+if bad:=[x for l in ROBES.values() for x in l if x.lower() not in GOWN]:raise SystemExit('there are no such robes: '+', '.join(bad))
+ROBE={} # person -> robe, filled in below
+def dress():
+    seen=collections.defaultdict(collections.Counter)
+    for l in SPAWN:
+        place,i,kind=l.split('|')[:3]
+        if kind!='n' or i in ROBE or i not in peaceful:continue
+        r=cells[int(place.split('/')[0],16)] if '/' in place else ref[int(place,16)];world=r.world;cell=r.id if '/' in place else r.cell
+        n=wn[world] if world is not None else z(cells[cell].d().get(b'FULL',b''))+' '+z(cells[cell].d().get(b'EDID',b''))
+        if not re.search("Mages'? ?Guild|MagesGuild|ArcaneUniversity|Arch-?Mage|Chironasium|Lustratorium|Mage Quarters|Mystic Archives|Praxographical",n):continue
+        k='head' if i in GUIDES or i in('CYP_HannibalTraven','CYP_Caranya','CYP_IrlavJarol') else ('west' if where[i] in talk.WEST or where[i]=='Bruma' else 'east') if 'Apprentice' in i or '_ped_' in i else 'mage'
+        s=seen[where[i]];q=random.Random('robe '+i);l=ROBES[k]
+        ROBE[i]=min(l,key=lambda x:(s[x],q.random()));s[ROBE[i]]+=1
 def build(line):
     "One line of the cast as a record: face of one Project Cyrodiil person, everything else from another."
     i,nm,a,b,how=line.split('|')
@@ -59,6 +84,7 @@ def build(line):
     s=[('NAME',i.encode()+b'\0')]+([('MODL',g['MODL'])] if 'MODL' in g else [])
     s+=[('FNAM',nm.encode('cp1252')+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',HOME.get(i,'').encode()+b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',stats),('FLAG',struct.pack('<I',flag))]
     s+=[('NPCO',c) for t,c in b['s'] if t=='NPCO' and not re.match(rb'(?i).{4}(pc_|.*key|.*note)',c)]
+    if i in ROBE:s=[(t,c) for t,c in s if t!='NPCO' or tes3.z(c[4:]).lower() not in GOWN|NOTMAGE]+[('NPCO',struct.pack('<i32s',1,ROBE[i].encode()))]
     if fights:s+=[(t,c) for t,c in b['s'] if t=='NPCS']
     s+=[('NPCO',struct.pack('<i32s',1,k.encode())) for k in ITEMS['keys'].get(i,())]
     if job:s+=[('NPCS',struct.pack('32s',k.encode())) for k in job['spells']]
@@ -263,6 +289,7 @@ for l in SPAWN:
         n='the '+re.search("(Mages|Fighters)",n)[1]+' Guild' if re.search("(Mages|Fighters)'? Guild",n) else 'the chapel' if 'Chapel' in n else n
         if n and not re.search('Castle|Palace|House$|Cabin|Sanctuary|Tower|Smithy|Cellar|Interior',n) or 'Boarding' in n:SHOPS.append((where[i],n,job['flags']))
 where.update({i:'ImperialCity' for i in SHIP if i not in GUIDES});HOME.update({i:talk.faction(h) for i,h in where.items()});print('homes',collections.Counter(where.values()),'nowhere',sorted(peaceful-set(where)))
+dress();print('robes',len(ROBE),collections.Counter(ROBE.values()));print('  who',{h:sum(where[i]==h for i in ROBE) for h in talk.HOMES})
 # --- guards. Project Cyrodiil has only those of Anvil, who stand on every post in spawns.txt. In Anvil they stay; everywhere else a soldier of the Imperial Legion
 # takes the post (user, 25 December): the same sex and the same patrol, but armor, skills and faces of Morrowind's "Imperial Guard". They belong to their city like
 # everybody else. ID: CYP_guard_<home>_<the end of the replaced one's ID>
@@ -351,8 +378,8 @@ with open(config.BUILD+'/scripts/cyrodiil/places.lua','w',encoding='utf8',newlin
     w=f.write;w('-- generated by tools/build_npcs.py\nlocal P={guides={\n');[w("['%s']={name='%s',cell=0x%06x,x=%.1f,y=%.1f,z=%.1f,yaw=%.2f},\n"%(i.lower(),n,c,*q[:3],q[5])) for i,(n,c,q) in sorted(ARRIVE.items(),key=lambda a:a[1][0])]
     w('},\ninns={\n');[w("['%s']={room='%s',beds={%s},doors={%s}},\n"%(i.lower(),talk.room(i).lower(),','.join("'%06x'"%b for b in bs),','.join("'%06x'"%b for b in ds))) for i,(bs,ds,_) in sorted(INNS.items())];w('},\ntemples={\n')
     [w("{name='%s',cell=0x%06x,x=%.1f,y=%.1f,z=%.1f,yaw=%.2f},\n"%(n,c,*q[:3],q[5])) for n,c,q in SPOTS]
-    w('},\nnear={ -- for each temple, the interiors closest to it\n');[w("'%s',\n"%''.join('%06x'%c for c in sorted(TEMPLE) if TEMPLE[c]==k)) for k in range(len(SPOTS))];w('}}\nreturn P\n')
-TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);print('dialogue lines',lines);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
+    w('},\nnear={ -- for each temple, the interiors closest to it\n');[w("'%s',\n"%''.join('%06x'%c for c in sorted(TEMPLE) if TEMPLE[c]==k)) for k in range(len(SPOTS))];w('},\nrobes={ -- who wears a robe, for saves from before 0.7.3\n');[w("['%s']='%s',\n"%(i.lower(),r.lower())) for i,r in sorted(ROBE.items())];w('}}\nreturn P\n')
+TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);QUIET,quiet=talk.quiet();TALK+=QUIET;print('dialogue lines',lines,'that nobody says in Cyrodiil',quiet);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
 recs=[build(l) for l in CAST]+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]

@@ -593,7 +593,7 @@ for i,n in shut.items():
     assert doormodel[n] and i not in swap;r=B[i];print('shut door',hex(i),n)
     swap[i]=rec(b'REFR',i,b''.join(sr(a,struct.pack('<I',STATS[n]) if a==b'NAME' else c) for a,c in tes4.subs(r.data()) if a not in(b'XTEL',b'XLOC')),r.flags&~0x40000)
 # Every object in the list is written, used or not, because other mods may place it. A plant that is gone from Tamriel Data stops the build here.
-stats=b''.join(rec(b'STAT',STATS[e],sr(b'EDID',e.encode()+b'\0')+sr(b'MODL',(model[e[4:]] if e.startswith('PCT_') else doormodel[e]).encode('cp1252')+b'\0')+sr(b'MODB',struct.pack('<f',600))) for e in STATS.l)
+stats=b''.join(rec(b'STAT',STATS[e],sr(b'EDID',e.encode()+b'\0')+sr(b'MODL',(model[e[4:]] if e.startswith('PCT_') else doormodel[e]).encode('cp1252')+b'\0')+sr(b'MODB',struct.pack('<f',600))) for e in STATS.l if not e.startswith('CYA_')) # those are made by gates.py
 # Building pieces and furniture are kept even if nothing uses them, for other modders; not those of Oblivion's realms or without a model here
 KIT=('STAT','DOOR','ACTI','CONT','FURN','LIGH','FLOR','MISC','BOOK','KEYM')
 def kit(r):
