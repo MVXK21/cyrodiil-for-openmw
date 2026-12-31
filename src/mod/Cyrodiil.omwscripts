@@ -1,6 +1,7 @@
 GLOBAL: scripts/cyrodiil/handover.lua
 GLOBAL: scripts/cyrodiil/spawner.lua
 GLOBAL: scripts/cyrodiil/crowd.lua
+PLAYER: scripts/cyrodiil/sight.lua
 GLOBAL: scripts/cyrodiil/objects.lua
 PLAYER: scripts/cyrodiil/objects_player.lua
 GLOBAL: scripts/cyrodiil/merchants.lua
@@ -10,6 +11,12 @@ PLAYER: scripts/cyrodiil/talk.lua
 PLAYER: scripts/cyrodiil/guild.lua
 PLAYER: scripts/cyrodiil/arrival.lua
 PLAYER: scripts/cyrodiil/hush.lua
+PLAYER: scripts/cyrodiil/footing.lua
 PLAYER: scripts/cyrodiil/temple.lua
 NPC, CREATURE: scripts/cyrodiil/follow.lua
 CUSTOM: scripts/cyrodiil/robe.lua
+GLOBAL: scripts/cyrodiil/travelers.lua
+PLAYER: scripts/cyrodiil/travelers_player.lua
+CUSTOM: scripts/cyrodiil/traveler.lua
+GLOBAL: scripts/cyrodiil/council.lua
+CUSTOM: scripts/cyrodiil/seat.lua

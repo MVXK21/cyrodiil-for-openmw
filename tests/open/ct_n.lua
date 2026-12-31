@@ -1,0 +1,3 @@
+local self=require('openmw.self');local core=require('openmw.core');local anim=require('openmw.animation');local I=require('openmw.interfaces');local n=0
+return{engineHandlers={onUpdate=function() n=n+1;if n==5 then local yes=false;for _,g in ipairs({'cypthrone','cypseat0','cypseat1','cypseat2','cypseat3'}) do if anim.isPlaying(self,g) then yes=true end end
+ if not yes then local p=I.AI.getActivePackage();print('GT why',self.recordId,'has the pose',anim.hasGroup(self,'cypseat0'),'package',p and p.type,'float',require('openmw.types').Actor.activeEffects(self):getEffect('levitate').magnitude) end;core.sendGlobalEvent('CtIs',{self.recordId,yes}) end end}}

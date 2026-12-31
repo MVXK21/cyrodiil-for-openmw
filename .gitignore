@@ -39,3 +39,11 @@ __pycache__/
 /tests/walltop/
 /tests/stairs[0-9]*/
 /tests/crowd[0-9]*/
+/tests/sink[0-9]*/
+/tests/trav[0-9]*/
+/tests/guests/
+/tests/court[0-9]*/
+/tests/pace0/
+/tests/pacenone/
+/tests/sinksave/
+/tests/waking/

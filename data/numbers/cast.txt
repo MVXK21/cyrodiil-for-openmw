@@ -727,7 +727,7 @@ CYP_MillonaUmbranox|Annia Pinder|PC_m1_HonoraIdesia|PC_m1_NevynasaVaralen|256
 CYP_Langley|Nayad Jorel|PC_m1_EngalDicatonius|PC_m1_EmbrilvusNyrondus|256
 CYP_UrbulgroOrkulg|Larob gro-Exusian|PC_m1_SurashGroOrikh|PC_m1_Eyjar|256
 CYP_CastaScribonia|Osiria Firton|PC_m1_TuliaLanus|PC_m1_JadaPetralius|256
-CYP_Ocato|Quanendil Hands|PC_m1_Estarrion|PC_m1_Eyjar|256
+CYP_Ocato|High Chancellor Ocato|PC_m1_Estarrion|PC_m1_Eyjar|256
 CYP_BittneldtheCurseBringer|Gorri Somber-Cleaver|PC_m1_Gorri|PC_m1_MilesCatraso|256
 CYP_EdgarVautrine|Phylaux Imber|PC_m1_StelaneMaruthine|PC_m1_NegdalDimrin|256
 CYP_CorrickNorthwode|Gebriel Ballard|PC_m1_AudericRomaud|PC_m2_Syron|256

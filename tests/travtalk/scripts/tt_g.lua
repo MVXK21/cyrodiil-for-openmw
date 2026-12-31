@@ -1,0 +1,3 @@
+-- One traveler of each kind and home: what do they say first, what is their trade, and does a trader trade? tests/pictures.ps1 -name travtalk -secs 80
+local world=require('openmw.world');local util=require('openmw.util');local D=require('scripts.cyrodiil.travelers_data');local last
+return{eventHandlers={TtNext=function(k) local p=world.players[1];if last and last:isValid() then last:remove() end;local h=k[2];local l=D[h][k[1]];last=world.createObject(l[math.random(#l)],1);local f=p.rotation*util.vector3(0,140,0);last:teleport(p.cell,p.position+f+util.vector3(0,0,10),{onGround=true});p:sendEvent('TtAt',{last,k[1],h}) end}}

@@ -1,0 +1,1 @@
+local menu=require('openmw.menu');return{eventHandlers={CtSave=function() menu.saveGame('court','court') end,CtLoad=function() for d,l in pairs(menu.getAllSaves()) do for f,_ in pairs(l) do if f:find('court') then menu.loadGame(d,f) return end end end;print('GT no save') end}}

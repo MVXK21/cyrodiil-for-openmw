@@ -2,7 +2,7 @@
 The finished mod then needs neither Oblivion's Data folder nor its archives, and any mod loaded after it can replace a file."""
 import struct,os,re,math,collections,time,hashlib,json
 from concurrent.futures import ThreadPoolExecutor
-import tes4,config,obnif,gates,cases
+import tes4,config,obnif,gates,council,cases
 from tes4 import z
 t0=time.time();arc=[obnif.Bsa(config.need(config.OBLIVION,'Oblivion - %s.bsa'%n)) for n in('Meshes','Textures - Compressed','Sounds')]
 where={k:b for b in arc for k in b.ix}
@@ -212,6 +212,7 @@ def headroom(x,y,z):
     if not(-270<x<-30 and 31<y<47 and -65<z<65 or -270<x<-30 and -64<y<=31 and -65<z<-10):return x,y,z
     return x,31-50+(y-31) if y>31 else -64+(y+64)*45/95,z
 WALLS={'meshes\\'+m for m in gates.HOLE};MADE={'meshes\\cyrodiil\\'+f:config.WORK+'/gates/'+f for f in os.listdir(config.WORK+'/gates')} # passages and walkways, from open_cities.py
+SEATED=council.files() # the Emperor's face, and people who can sit
 def repaired(p,b):
     if p in GATE:return opened(p,b)
     if p in WALLS:return gates.cut(p,b)
@@ -223,12 +224,12 @@ def repaired(p,b):
     return flowing(p,b) if water(p,b) else b
 if not own.issuperset(SOLID+tuple(PASS)+tuple(GATE)+tuple(WALLS)):raise SystemExit('ships, gates or walls whose models are repaired are gone')
 def one(p):
-    b=open(MADE[p],'rb').read() if p in MADE else cases.opened(get(ITEMS['cases'][p])) if p in ITEMS['cases'] else even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
+    b=SEATED[p] if p in SEATED else open(MADE[p],'rb').read() if p in MADE else cases.opened(get(ITEMS['cases'][p])) if p in ITEMS['cases'] else even(config.mesh(DEER)) if p==OURS else repaired(p,get(ITEMS['icons'].get(p,p)));fn=config.BUILD+'/'+p.replace('\\','/');h=hashlib.sha1(b).hexdigest()
     if not(os.path.exists(fn) and os.path.getsize(fn)==len(b) and open(fn,'rb').read()==b):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)
     return p,len(b),h
-OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS}|set(MADE)|set(ITEMS['cases']))));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
+OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS}|set(MADE)|set(SEATED)|set(ITEMS['cases']))));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
 for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
     for d,_,fs in os.walk(config.BUILD+'/'+top):
         for f in fs:

@@ -5,7 +5,7 @@ import config
 VERSION=json.load(open(config.DATA+'/versions.json',encoding='utf8'))['release']
 UNOFFICIAL=('UNOFFICIAL, not the same as release %s'%VERSION).encode()
 OFFICIAL=('Official result of release %s'%VERSION).encode().ljust(len(UNOFFICIAL))
-TITLE=b'Cyrodiil for OpenMW. ';FILES=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon');assert len(OFFICIAL)==len(UNOFFICIAL)
+TITLE=b'Cyrodiil: Starry Heart of Nirn. ';FILES=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon');assert len(OFFICIAL)==len(UNOFFICIAL)
 def _head(f):
     b=f.read(4096);n=b.count(OFFICIAL)+b.count(UNOFFICIAL)
     if n!=1:raise SystemExit('no release mark in '+f.name)

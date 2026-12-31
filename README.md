@@ -48,6 +48,8 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 - `data/numbers/` the lists behind those numbers, and the people and what stands where: append only, never sort or shorten them. `data/meshes.json` the Tamriel Data models the result depends on
 - After a change that is meant to alter the result: raise `release` in `data/versions.json`, `python build.py`, `python build.py accept`, and build again.
   `python tests/compare_worlds.py OLD_FOLDER NEW_FOLDER` shows what changed and stops if a permanent number did
+- `tools/travelers.py` the people on the roads; `data/roads.txt` the map they walk by, traced from the painted roads with `tools/roads.py` (developers only: needs numpy, Pillow and two other projects of the author)
+- `tools/council.py` the Emperor and the Elder Council: rebuilds two faces from Oblivion's own numbers, turns its sitting pose into one for Morrowind's people; `data/council.txt` who sits there
 - `data/talk.txt` what people say, easy to read and to add to; `tools/talk.py` turns it into dialogue
 - `data/versions.json` tested game versions and the expected result; `treelift.json`, `treesize.json` measured plant heights (`tools/treebase.py`)
 - `src/mod/` handwritten scripts that go into the mod; `src/testprofile/` is only for the test profile

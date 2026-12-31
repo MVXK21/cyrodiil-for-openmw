@@ -6,7 +6,7 @@ Who lives where is written down and does not change: data/numbers/cast.txt has t
 Only Oblivion actors, city worlds and pools missing from the lists are made up here, each with its own random numbers, so nobody depends on anybody
 else. "python build.py accept" then adds them to the lists."""
 import struct,random,re,collections,math,sys
-import tes3,tes4,config,reach,release,numbering,talk
+import tes3,tes4,config,reach,release,numbering,talk,travelers,council
 config.ready()
 from tes4 import z
 import json,hidden
@@ -88,6 +88,7 @@ def build(line):
     if fights:s+=[(t,c) for t,c in b['s'] if t=='NPCS']
     s+=[('NPCO',struct.pack('<i32s',1,k.encode())) for k in ITEMS['keys'].get(i,())]
     if job:s+=[('NPCS',struct.pack('32s',k.encode())) for k in job['spells']]
+    if i=='CYP_Ocato':s=council.ocato(s)
     return tes3.rec('NPC_',s+[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',256 if fights else int(how),5,0,bytes([60,20,10,0,0,0,0,0]),1))]+([('DODT',struct.pack('<6f',*SHIP[i][0]))]+([('DNAM',SHIP[i][1].encode()+b'\0')] if SHIP[i][1] else []) if i in SHIP else []))
 def make(i,race,sex,wander):
     "A new person. The ID tells which Oblivion actor or spot they stand for."
@@ -322,6 +323,13 @@ for k,l in sp.items():
         me=soldier_for(place,i);l[n]=(me,*e)
         if i in guards:posts[me.split('_')[2] if me!=i else 'Anvil, unchanged']+=1
 print('guard posts',dict(posts),'soldiers',len(SOLDIERS))
+# --- people on the roads: never placed here, travelers.lua lets them set out
+travelers.check();ROAD=travelers.make(by,good,set(used),MIX,grpof);TRAV=[travelers.build(l,donor,GOWN,NOTMAGE,ROBES) for l in ROAD]
+patrol=collections.defaultdict(list)
+for me in SOLDIERS:patrol[me.split('_')[2]].append(me)
+patrol['Anvil']=patrol['Colovia'] # on the roads it is always the Legion; Anvil's own guards stay in Anvil (user, 30 December)
+travelers.lua(ROAD,patrol,config.BUILD+'/scripts/cyrodiil')
+council.lua(ref.values(),B,config.BUILD+'/scripts/cyrodiil')
 # --- rooms to let. Oblivion marks some beds for rent, by a "rent" variable or by an owner who is never there; other inns simply have guest beds
 FULL=lambda c:z(cells[c].d().get(b'FULL',b''));BEDS=collections.defaultdict(list);LOCKS=collections.defaultdict(list);tel=collections.defaultdict(list)
 isbed={r.id for r in R if r.type=='FURN' and (re.search(r'(?i)\bbed(roll)?\b',z(r.d().get(b'FULL',b''))) or re.search('(?i)bed(0|roll|crawl)',z(r.d()[b'EDID'])))};oid=lambda d,k:struct.unpack('<I',d[k])[0] if k in d else None
@@ -380,7 +388,7 @@ with open(config.BUILD+'/scripts/cyrodiil/places.lua','w',encoding='utf8',newlin
     [w("{name='%s',cell=0x%06x,x=%.1f,y=%.1f,z=%.1f,yaw=%.2f},\n"%(n,c,*q[:3],q[5])) for n,c,q in SPOTS]
     w('},\nnear={ -- for each temple, the interiors closest to it\n');[w("'%s',\n"%''.join('%06x'%c for c in sorted(TEMPLE) if TEMPLE[c]==k)) for k in range(len(SPOTS))];w('},\nrobes={ -- who wears a robe, for saves from before 0.7.3\n');[w("['%s']='%s',\n"%(i.lower(),r.lower())) for i,r in sorted(ROBE.items())];w('}}\nreturn P\n')
 TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);QUIET,quiet=talk.quiet();TALK+=QUIET;print('dialogue lines',lines,'that nobody says in Cyrodiil',quiet);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
-recs=[build(l) for l in CAST]+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
+recs=[build(l) for l in CAST]+TRAV+travelers.classes()+council.records(donor)+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
 h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+1+len(TALK)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]

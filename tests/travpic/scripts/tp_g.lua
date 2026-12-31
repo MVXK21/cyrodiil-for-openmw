@@ -1,0 +1,5 @@
+-- Travelers up close, and what they say: tests/pictures.ps1 -name travpic -secs 110
+local world=require('openmw.world');local util=require('openmw.util');local I=require('openmw.interfaces');local storage=require('openmw.storage');local types=require('openmw.types');local V=util.vector3
+local s=storage.globalSection('SettingsCyrodiilTravelers');s:set('maxTravelers',12);s:set('maxGroups',6);local had={}
+return{eventHandlers={TpNext=function(k) local p=world.players[1];local best;for _,a in ipairs(world.activeActors) do if I.CyrodiilTravelers.isTraveler(a) and I.CyrodiilTravelers.info(a).archetype~=k and not had[a.id] and (not best or (a.position-p.position):length()<(best.position-p.position):length()) then best=a end end
+ if not best then print('TRY nobody') return end;had[best.id]=true;local f=best.rotation*V(0,230,0);local at=best.position+f+V(0,0,20);p:teleport(p.cell,at,{rotation=util.transform.rotateZ(math.atan2(-f.x,-f.y)),onGround=true});local w=I.CyrodiilTravelers.info(best);print('TRY meets',w.name,w.title,w.region);p:sendEvent('TpAt',best) end}}

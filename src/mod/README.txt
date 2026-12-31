@@ -37,7 +37,12 @@ OPEN CITIES
   Every city stands in the open country: walk in through its gates, or levitate over its walls. In the Imperial City open arches lead from
   district to district and out to the bridges, and one can walk on top of its walls. Only the tunnel to the Waterfront still has a door.
   Saves from before 0.7 go on working: whoever and whatever is in a city comes along when you load one.
-  In the Imperial City the people of districts you cannot see into are switched off until you come near.
+  People travel on the roads: patrols of the Legion, traders you can buy from, pilgrims, farmers, mages and sellswords, 180 of them with names of
+  their own. They set out where you cannot see them, pass through towns or stop at one, and are fewer at night. How many there are can be changed
+  under Options, Scripts, "Cyrodiil Travelers".
+  In the White-Gold Tower the Emperor, Uriel Septim VII, sits on his throne from 8 to 20 o'clock, and from 10 to 14 the Elder Council meets at the
+  round table below him. The great door to the hall stands open from 8 to 20 and is locked at night. Whoever is killed there stays dead.
+  In the Imperial City the people you cannot see from where you are rest (switched off) until you could.
 
   Other names: Bruma, Bravil, Cheydinhal, Chorrol, Skingrad, Kvatch, City of Anvil, and "Imperial City, Market District"
   (also Talos Plaza District, Temple District, Elven Gardens District, Arboretum, Green Emperor Way, Arcane University, Arena District, Prison District).
@@ -89,6 +94,8 @@ FOR MODDERS
     0xA00000-0xCFFFFF  added plants, one by one
     CYP_<Oblivion name>        the person who stands for that Oblivion character (some with the number of the placed character at the end)
     CYP_ped_<cell>_<point>     people in the streets, named after a point of Oblivion's path grid
+    CYP_EmperorUriel, CYP_Ocato, CYP_council_<n>   the Emperor, the High Chancellor, the councilors (interface CyrodiilCouncil tells who is sitting)
+    CYP_trav_<home>_<kind>_<n> people on the roads (interface CyrodiilTravelers tells who is traveling)
     CYP_bandit_00 and so on    enemies, shared by many places
     CYP_guard_<home>_<kind>    soldiers of the Imperial Legion, who guard every city but Anvil
     CYP_captain_ebonheart, CYP_captain_waterfront   the captain, Marcus Vantinel, at either end of the journey

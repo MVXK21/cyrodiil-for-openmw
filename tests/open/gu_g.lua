@@ -1,0 +1,4 @@
+local world=require('openmw.world');local I=require('openmw.interfaces');local storage=require('openmw.storage');local seen,ours,old={},{},{};local function n(t) local c=0;for _ in pairs(t) do c=c+1 end;return c end
+for _,k in ipairs({'SettingsTravelersOfMorrowind','SettingsTravelersOfCyrodiil','SettingsCyrodiilTravelers'}) do local s=storage.globalSection(k);s:set('maxGroups',8);s:set('maxTravelers',16) end
+return{eventHandlers={GuLook=function() local here=0;for _,a in ipairs(world.activeActors) do if I.Travelers.isTraveler(a) or I.TravelersCyrodiil.isTraveler(a) then here=here+1;seen[a.id]=true;old[a.id]=(old[a.id] or 0)+1 elseif I.CyrodiilTravelers and I.CyrodiilTravelers.isTraveler(a) then ours[a.id]=true end end
+ local stay=0;for _,k in pairs(old) do if k>3 then stay=stay+1 end end;print(('GT guests here now %d, ever seen %d, longer than 1.5 s %d; ours ever %d'):format(here,n(seen),stay,n(ours))) end}}

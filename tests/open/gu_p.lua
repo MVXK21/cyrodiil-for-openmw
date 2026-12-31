@@ -1,0 +1,3 @@
+local core=require('openmw.core');local I=require('openmw.interfaces');local P={{40500,-45000,4500},{-12000,60000,2600}};local t,s,k,l=-7,0,0,0
+return{engineHandlers={onFrame=function() if I.UI.getMode() then I.UI.setMode() end;local d=math.min(core.getRealFrameDuration(),.1);t=t+d;if t<0 then return end;if s==0 then s=1;t=-5;core.sendGlobalEvent('OpAt',{P[1][1],P[1][2],P[1][3],0}) return end
+ k=k-d;l=l-d;if k<0 then k=1.5;core.sendGlobalEvent('Travelers_ForceRoll');core.sendGlobalEvent('TravelersCyrodiil_ForceRoll');core.sendGlobalEvent('CypTravel_ForceRoll') end;if l<0 then l=.5;core.sendGlobalEvent('GuLook') end end}}

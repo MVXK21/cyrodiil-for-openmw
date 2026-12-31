@@ -190,5 +190,5 @@ def pieces(refs,tris):
     "[(name, model)] of everything, and the passages: where they are"
     pairs,shut=openings(refs);out=[('GateBack',back(shut))];gates=[]
     for k,(a,b) in enumerate(pairs,1):
-        M,steep=passage(a,b);out.append(('Gate%02d'%k,M));gates.append((a['at'],b['at']));print('passage',k,a['m'].split('\\')[-1],b['m'].split('\\')[-1],'long',round(math.dist(a['at'],b['at'])),'higher',round(a['floor']-b['floor']),'stairs' if steep else '',steep or '')
+        M,steep=passage(a,b);out.append(('Gate%02d'%k,M));gates.append((*a['at'],*b['at'],a['floor'],b['floor']));print('passage',k,a['m'].split('\\')[-1],b['m'].split('\\')[-1],'long',round(math.dist(a['at'],b['at'])),'higher',round(a['floor']-b['floor']),'stairs' if steep else '',steep or '')
     return out+walkways(refs,tris),gates

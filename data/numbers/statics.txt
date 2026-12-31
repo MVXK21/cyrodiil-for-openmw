@@ -313,3 +313,8 @@ CYA_ICUniversity05
 CYA_ICUniversity05_ref
 CYA_ICUniversity06
 CYA_ICUniversity06_ref
+CYA_Throne_ref
+CYA_ThroneStep1_ref
+CYA_ThroneStep2_ref
+CYA_ThroneCandle1_ref
+CYA_ThroneCandle2_ref

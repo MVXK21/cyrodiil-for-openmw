@@ -20,6 +20,6 @@ onFrame=function() if I.UI.getMode() then I.UI.setMode() end;t=t+math.min(core.g
  if state=='there' then known=now;if t>3.5 then go=true;leg=1;state='run';t=0 end return end
  most=math.max(most,n);local eye=p+V(0,0,115);local yaw=self.rotation:getYaw()
  for id,a in pairs(now) do if not known[id] then local d=a.position-p;local w=(math.atan2(d.x,d.y)-yaw+math.pi)%(2*math.pi)-math.pi
-   if math.abs(w)<.9 then for _,h in ipairs({60,115}) do local r=nearby.castRay(eye,a.position+V(0,0,h),{ignore=self,collisionType=nearby.COLLISION_TYPE.World+nearby.COLLISION_TYPE.HeightMap});if not r.hit then late=late+1;print(('GT LATE %s %s at %d, player %d %d'):format(e[1],a.recordId,d:length(),p.x,p.y)) break end end end end end
+   if math.abs(w)<.9 then for _,h in ipairs({60,115}) do local r=nearby.castRay(eye,a.position+V(0,0,h),{ignore=self,collisionType=nearby.COLLISION_TYPE.World+nearby.COLLISION_TYPE.HeightMap});if not r.hit then late=late+1;print(('GT LATE %s %s at %d, player %d %d, after %.1f, turned %.1f'):format(e[1],a.recordId,d:length(),p.x,p.y,t,w)) break end end end end end
  known=now;local g=e[leg+2];local far=math.sqrt((g[1]-p.x)^2+(g[2]-p.y)^2);if far<80 and leg==1 then leg=2 elseif far<80 or t>9 then go=false;print(('GT run %s leg %d, left %d'):format(e[1],leg,far));state='next';t=0 end end}}
 """)

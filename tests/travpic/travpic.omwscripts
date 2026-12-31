@@ -1,0 +1,4 @@
+GLOBAL: scripts/og_g.lua
+GLOBAL: scripts/tp_g.lua
+PLAYER: scripts/tp_p.lua
+PLAYER: scripts/unpause.lua

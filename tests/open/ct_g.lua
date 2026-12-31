@@ -1,0 +1,13 @@
+-- The Emperor and his council: tests/open/mkcourt.sh writes tests/court0-2. court0: pictures and talk, court1: a day in the hall, court2: attack, save and load
+local world=require('openmw.world');local util=require('openmw.util');local core=require('openmw.core');local types=require('openmw.types');local V=util.vector3;local D=require('scripts.cyrodiil.council_data')
+local function me() return world.players[1] end;local function cell() return world.getCellById(core.getFormId('CyrodiilWorld.esm',D.cell)) end
+local P={[D.emperor[1]]=D.emperor};for _,s in ipairs(D.seats) do P[s[1]]=s end
+local function find(id) for _,a in ipairs(world.activeActors) do if a.recordId==id then return a end end end
+local E={};E.CtGo=function(d) me():teleport(cell(),V(d[1],d[2],d[3]),{rotation=util.transform.rotateZ(d[4] or 0)}) end;E.CtOut=function() me():teleport(world.getCellById(core.getFormId('CyrodiilWorld.esm',0x030534)),V(-560,-240,20)) end
+E.CtHour=function(h) world.mwscript.getGlobalVariables(me()).gamehour=h end
+E.CtLook=function(w) local seated,up,off,n=0,0,0,0;local emp='absent';for _,a in ipairs(world.activeActors) do local s=P[a.recordId];if s then n=n+1;local d=(a.position-V(s[2],s[3],a.position.z)):length();local on=d<25 and math.abs(a.position.z-s[4])<25;if types.Actor.isDead(a) then print('GT   dead: '..a.recordId..(' at %d %d %d'):format(a.position.x,a.position.y,a.position.z)) end;if a.recordId==D.emperor[1] then emp=on and 'on the throne' or ('at %d %d %d'):format(a.position.x,a.position.y,a.position.z) elseif on then seated=seated+1 else up=up+1;if up<4 then print(('GT   up: %s at %d %d %d, %d from the seat'):format(a.recordId,a.position.x,a.position.y,a.position.z,d)) end end end end
+ local o=world.getObjectByFormId(core.getFormId('CyrodiilWorld.esm',D.door));print(('GT %s hour %.1f: Emperor %s, seated %d, on their feet %d, great door %s'):format(w,world.getGameTime()/3600%24,emp,seated,up,o.enabled and 'shut' or 'open')) end
+E.CtFind=function(id) me():sendEvent('CtFound',find(id)) end;E.CtHurt=function(id) local a=find(id);if a then a:sendEvent('Hit',{attacker=me(),damage={health=8},strength=1,successful=true,sourceType='melee'}) end end
+E.CtKill=function(id) local a=find(id);if a then a:addScript('scripts/ct_k.lua') end end
+E.CtPose=function() for _,a in ipairs(world.activeActors) do if P[a.recordId] then a:addScript('scripts/ct_n.lua') end end end;local ok,no=0,0;E.CtIs=function(d) if d[2] then ok=ok+1 else no=no+1;print('GT NOT SITTING '..d[1]) end end;E.CtSum=function() print(('GT really sitting %d, not %d'):format(ok,no)) end
+return{eventHandlers=E}

@@ -20,6 +20,17 @@
 ; Kvatch: burned down a few months ago, at the end of the dry season, in a forest fire that climbed the plateau. The survivors live in the chapel and in tents.
 
 == greeting
+[id:CYP_EmperorUriel first] Come closer. My eyes are not what they were. Few people find their way up these steps, and fewer still without a petition in their hand. I am Uriel Septim. You may speak.
+[id:CYP_EmperorUriel] You again. Good. Most of those who stand where you stand want something from me. Sit on the steps, if you like. The Council pretends not to see it.
+[id:CYP_EmperorUriel] Speak freely, %PCName. An Emperor hears very little that has not been polished first.
+[id:CYP_Ocato first] Ocato of Firsthold, High Chancellor of the Elder Council and Imperial Battlemage. You stand in the council chamber of the Empire, so I assume that somebody let you in. Be brief, and be civil to His Majesty.
+[id:CYP_Ocato] Yes, %PCName? I have nine provinces on my desk. Yours may be the tenth matter today.
+[id:CYP_Ocato] Back again. The guards are beginning to know your step. I have not decided whether I like that.
+[all class:CYP_councilor first] A visitor, in this chamber! Lower your voice, please. Everything said under this dome is heard twice.
+[all class:CYP_councilor first] If you bring a petition, it goes to the clerks. If you only came to look, look at the ceiling. Everybody does.
+[all class:CYP_councilor first] You will forgive me if I do not rise. We have been at the grain tariffs since midmorning, and my legs have gone to sleep.
+[all class:CYP_councilor] We are still sitting, as you see. The Empire is mostly sitting.
+[all class:CYP_councilor] Good day again, %PCName. No, nothing has been decided. That is how one knows that the Council is working.
 [id:CYP_captain_ebonheart first] Marcus Vantinel, master of a good ship and a tired crew. We sail for the Imperial City Waterfront. Ask me about Cyrodiil, or tell me when you want to travel.
 [id:CYP_captain_ebonheart] Back again, %PCName? The tide is fair for Cyrodiil. Say the word and we travel.
 [id:CYP_captain_waterfront first] The Imperial City Waterfront, and solid stone under your feet. Whenever you want to sail to Ebonheart, in Morrowind, you will find me here by the jetty. My ship sails as soon as there are passengers to pay for it.
@@ -36,6 +47,28 @@
 [all class:guard first] Keep your weapons sheathed and your hands out of other people's pockets, and we will get along. Do you need to know about the shops in town?
 [all class:guard] Move along, %PCName. Nothing to see here.
 [all class:guard] All quiet so far. Let us keep it that way.
+
+[all class:CYP_trav_trader first] Well met! You catch me between two markets. If you want to see what I carry, I would rather sell it here than haul it up another hill.
+[all class:CYP_trav_trader first] Good day, friend. My feet hurt and my pack is heavy. Help me with one of the two and buy something.
+[all class:CYP_trav_trader] You again, %PCName! These roads are smaller than they look. Shall we trade?
+[all class:CYP_trav_trader] Good to see a face I know out here, %PCName. Have a look at what is left.
+[all class:CYP_trav_pilgrim first] The Nine keep you, stranger. I am on my way to a shrine, and after that to another one.
+[all class:CYP_trav_pilgrim first] Blessings on you and on your road. Walk with me a little, if you are going my way. If not, the blessing holds all the same.
+[all class:CYP_trav_pilgrim] The Nine have crossed our paths again, %PCName. I am sure they had their reasons.
+[all class:CYP_trav_farmer first] Good day. I am off to see about some seed, or I am coming back from it. With my cousin you never know until you get there.
+[all class:CYP_trav_farmer first] Hello there. Have you seen a goat on the road? Brown, and in a bad temper. No? Then she is still ahead of me.
+[all class:CYP_trav_farmer] Hello again, %PCName. Still walking? So am I.
+[all class:CYP_trav_mage first] Greetings. Yes, there are faster ways to travel for somebody in a robe. They cost 100 gold, and I like the birds.
+[all class:CYP_trav_mage first] A good day to you. I am on business of the guild, which is to say that I carry a letter from one old wizard to another.
+[all class:CYP_trav_mage] Ah, %PCName. Still in one piece, I see. The roads could be worse.
+[all class:CYP_trav_sellsword first] Easy. I am paid to look dangerous, and nobody is paying me today.
+[all class:CYP_trav_sellsword first] Well met. Keep to the road after dark. Those who do not are the reason why people like me find work.
+[all class:CYP_trav_sellsword] %PCName. Good. I would rather meet you out here than most others.
+[all class:CYP_trav_traveler first] Hello, stranger. It does one good to meet an honest face out here. Are you honest? You look it.
+[all class:CYP_trav_traveler first] Good day to you. It is a long road, but a fine one. Which way are you headed?
+[all class:CYP_trav_traveler first] Oh! I did not hear you. The insects drown out everything at this time of the year. Good day.
+[all class:CYP_trav_traveler] Hello again, %PCName. We must be walking in circles, one of us at least.
+[all class:CYP_trav_traveler] %PCName! How is the road behind you? Mine was quiet.
 
 [ImperialCity merchant first] Welcome to the finest city in the world, and to a fair price in it. Look around. If I do not have it, ask about the other shops in town.
 [Leyawiin merchant first] Come in out of the wet. Everything that travels the Niben passes through Leyawiin sooner or later, and some of it stops with me.
@@ -128,6 +161,9 @@
 [all cross] Do I know you? I think I do. Leave me alone.
 
 == Background
+[id:CYP_EmperorUriel] I am the son of Pelagius, the fourth of that name, and I was crowned as a young man who thought that everything could be mended. I have three sons of my own now, all grown, all better swordsmen than I was. The rest of it is in the books, and some of the books are even true.
+[id:CYP_Ocato] I was born on Summerset, in Firsthold. After the end of Jagar Tharn the Emperor needed a battlemage whom he could trust, and the Council needed a chancellor who could count. That was twenty-eight years ago. I have not had a quiet morning since.
+[all class:CYP_councilor] My family has had a seat here for longer than it has had good sense. I inherited both, the seat entirely and the good sense in part.
 [guards] I am with the city watch. I walk, I stand, and I walk again. Move along now.
 [all merchant] I am %Name. I keep a shop, which means I listen all day and talk when I am paid. You can still ask me about the latest rumors.
 [all trainer] My name is %Name. I have spent most of my life learning one thing well. Now I teach it.
@@ -141,6 +177,11 @@
 [west] %Name. I live here and I work here. We do not talk much about ourselves in the west.
 
 == latest rumors *
+[id:CYP_EmperorUriel] I am the last to hear rumors, and usually I am in them. Tell me, am I dead again this month? They bury me every winter.
+[id:CYP_EmperorUriel] They tell me that the roads are safe and the harvest is good. When I ask twice, they tell me about two bridges and a flood. I have learned to ask twice.
+[id:CYP_Ocato] I do not deal in rumors. I deal in reports, which are rumors with a seal on them.
+[all class:CYP_councilor] His Majesty walked in the gardens yesterday, on his own feet and in good spirits. You may repeat that. Please do repeat that.
+[all class:CYP_councilor] There was shouting over the relief for Kvatch. Not whether to pay, but whose cousin sells the timber.
 [guards] Nothing to report. That is the best kind of news, in my line of work.
 [guards] They sent some of ours to help with the clearing at Kvatch. They came back quiet.
 [guards] The recruiters are asking for men again, for the border posts. I have put my time in, thank you.
@@ -194,6 +235,10 @@
 [all] The Emperor is old, the roads are long and the taxes are due. You will hear the same everywhere.
 
 == little advice *
+[id:CYP_EmperorUriel] When three advisers agree, send for a fourth. When four agree, find out who paid for dinner.
+[id:CYP_EmperorUriel] Forgive early. I waited too long with some of them, and then there was nobody left to forgive.
+[id:CYP_Ocato] Read what you sign. You would be surprised how few people in this room do.
+[all class:CYP_councilor] Never speak third in a debate. The first is remembered, the last is quoted, and the third is the reason why people go out for air.
 [guards] Pay your fines, keep your blade in its sheath, and be polite to the watch. That is all the advice anybody needs.
 [guards] If you see trouble, call for us and step back. Heroes make a great deal of paperwork.
 [ImperialCity] Learn the bridges. In this city the shortest way between two places is seldom a straight line.
@@ -212,6 +257,9 @@
 [all] If a door is locked, there is usually a reason, and usually somebody nearby with the key.
 
 == little secret *
+[id:CYP_EmperorUriel] A secret? This crown is heavy, this chair is cold, and there is a cushion under the robe. Ocato arranged it. We have never spoken of it.
+[id:CYP_Ocato] If I told you one, it would be my duty to have you watched. Let us spare the guards the trouble.
+[all class:CYP_councilor] Some of us sleep with our eyes open. It takes about six years to learn.
 [all merchant] Merchants change their stock every few days. If you do not see what you want, come back.
 [all merchant] I pay better when I like somebody. So does every other merchant in Cyrodiil.
 [east] The city was not always ours. Dig deep enough under the Imperial City and you find elven stone. People do not like to speak of it.
@@ -222,6 +270,7 @@
 [all] The plants you see by the road are worth picking. An alchemist will thank you, and they grow back in a few days.
 
 == Cyrodiil
+[id:CYP_EmperorUriel] They call it the Starry Heart of Nirn. I have seen it from horseback, from the river, and from this tower at dawn, when the mist lies on the jungle and only the hills look out of it. I would trade a good deal of what I own to see it from horseback once more.
 [id:CYP_captain_ebonheart] Jungle, for the most part. It goes on without end, and the rivers are the only good roads through it. In the middle lies a great lake, and in the lake stands the Imperial City. You will see it long before you reach it.
 [id:CYP_captain_waterfront] You are standing in it. Follow the river south and you come to Bravil and Leyawiin. Go west and it becomes Colovia: hills, forts and people who do not talk much.
 [east] The largest land in Tamriel, and the heart of the Empire. Most of it is jungle, with the rivers for roads. We in Nibenay like to think we are its soul. In Colovia they like to think they are its backbone.
@@ -229,16 +278,19 @@
 [all] South of us it is jungle, all the way to the marshes. Up here we have snow, and we are glad of it. But it is one land, from Bruma to Leyawiin, and the Imperial City sits in the middle.
 
 == Nibenay
+[id:CYP_EmperorUriel] The east has a hundred cults and a festival for each. When I was young I tried to attend them all. My physicians put an end to it. I still miss the music.
 [east] The valley of the Niben, and the old heart of Cyrodiil. Rice in the wet fields, silk in the workshops, and a cult on every corner. We like color, good company and long ceremonies. Our battlemages ruled here when the west was still at war with its own shadow.
 [west] The east. Rich, crowded and very fond of tapestries. They tattoo themselves and pray to moths. They are clever people, I grant them that, and the Empire would be poorer without them.
 [all] The warm country down by the river. Rice, silk and strange prayers. I went once. I sweated for a month.
 
 == Colovia
+[id:CYP_EmperorUriel] The Colovians bow less deeply than others and mean it more. In a bad year I look west first.
 [west] The west. Our forebears took this land by hard fighting, and we kept the old Divines when the priests in the east forgot them. We are not rich, but we stand by one another. Half the Legion was born here.
 [east] The west. Brave people, loyal people. They live in gray forts and own one good cloak each. When they visit the Palace, they do not know where to look first.
 [all] The hill country to the west and south of here. Soldiers and farmers. A Nord can understand them.
 
 == Imperial City
+[id:CYP_EmperorUriel] A city that was old when men first took it. I have lived in it nearly all my life, and there are streets in it that I have never walked. One does not simply walk, in my position. It takes forty people.
 [ImperialCity] It stands on the islands of Lake Rumare, joined by bridges, with the tower of the Palace above it all. They say there is but one city in the world, and that this is it. Go to the Market District to spend money, to Green Emperor Way for the Palace, and to the Waterfront for the ships.
 [Bravil,Leyawiin] Up the river, in the middle of the lake. It is all bridges and towers and gold. Everything we grow goes there, and the bills come back.
 [Cheydinhal] West of here, on the lake. You can see the tower from a day away, if the jungle lets you see anything.
@@ -247,104 +299,130 @@
 [west] East of here, on the lake. It is worth seeing once. Too many colors and too many bridges, but the tower takes your breath away.
 
 == Leyawiin
+[id:CYP_EmperorUriel] My tax collectors tell me that Leyawiin is sinking. My engineers tell me that it is not. I notice that the collectors go there and the engineers do not.
 [Leyawiin] We sit on both banks of the Niben, just before it reaches Topal Bay. Blackwood is on one side and Elsweyr is not far on the other, so you will meet Argonians and Khajiit in every street. It is damp, but it is never dull.
 [east] Far to the south, where the Niben meets the bay. Hot, wet and full of traders. The marshes begin right behind the last house.
 [all] A city in the far south, where the river runs into the sea. I am told that nothing there ever dries.
 
 == Bravil
+[id:CYP_EmperorUriel] Bravil sends me a petition every month and a boat every year. Both leak. I am fond of the place.
 [Bravil] It is not pretty. The houses lean, the canals smell, and the river takes a piece of us every year. But the rice boats stop here, the rooms are cheap, and nobody asks where you came from.
 [east] On the west bank of the Niben, halfway to Leyawiin. Poor people, honest people and some who are only poor. Keep your purse in front of you.
 [all] A river town in the south. I have not heard much good about it, but I have heard it cheaply.
 
 == Cheydinhal
+[id:CYP_EmperorUriel] They have an elegant way of asking for things in Cheydinhal. One has given them half of it before the first sentence is over.
 [Cheydinhal] We lie at the foot of the Velothi Mountains, which some maps call the Valus, with Morrowind just beyond. Many Dunmer live here and have made themselves at home. The river runs clear, the gardens are kept, and the old road goes up under the canopy to the border.
 [east] East of the lake, below the mountains. Half the town came over from Morrowind. A pretty place, and very proud of it.
 [all] A city in the east, near the border to Morrowind. A lot of Dark Elves live there.
 
 == Bruma
+[id:CYP_EmperorUriel] The north guards the pass and asks for firewood. I wish that all my subjects were so modest.
 [Bruma] The highest city in Cyrodiil, and the coldest. Most of us are Nords, or have a Nord somewhere in the family. Skyrim begins behind the next ridge. The old kings beat the Akaviri up there, in Pale Pass, and we have been telling the story ever since.
 [west] North, up in the Jerall Mountains. Nords, snow and mead. Good people to have at your back.
 [east] In the north, where the jungle gives up and the snow begins. I do not know why anybody lives there. They say the same about us.
 
 == Chorrol
+[id:CYP_EmperorUriel] Good stone, good oaks, and people who answer the question that was asked. I should have liked to grow old there.
 [Chorrol] We are between the Great Forest and the Colovian Highlands. Good timber, good stone and a strong wall. The highlands have sent soldiers to every emperor there ever was, and most of them bought their boots in Chorrol.
 [west] North of here, at the edge of the forest. A solid town with solid people. You could do worse.
 [east] In the west, behind the Great Forest. Quiet, respectable and gray, I am told.
 [all] Follow the mountains west and then go down into the forest. Good people. They buy our furs.
 
 == Skingrad
+[id:CYP_EmperorUriel] The wine from Skingrad is excellent. My physicians have opinions about that as well.
 [Skingrad] We are the pride of the West Weald. The vineyards you saw on the way in are the best in the Empire, and we will tell you so until you agree. The town is clean, the bridges are high, and the count keeps to himself.
 [west] On the Gold Road, in the West Weald. Wine, cheese and people who know a great deal about both.
 [east] Down the Gold Road to the west. The wine comes from there. For that I forgive them everything else.
 [all] A wine town in the southwest. We drink mead here, but nobody has ever poured the wine away.
 
 == Kvatch
+[id:CYP_EmperorUriel] I read the lists every evening, the living first. The Council has voted timber and grain. I asked for more, and I will go on asking. A city is not its walls. As long as they gather in that chapel, there is a Kvatch.
+[id:CYP_Ocato] The first wagons have left. The Council has voted grain, timber and healers. His Majesty wanted to go there himself. It took two physicians and me to keep him here.
 [Kvatch] It stood on this rock for longer than anybody can remember, above the Gold Road, and no army ever took it. We were proud of that. Then the fire at Kvatch came up the slope one night, and it did not need a ladder.
 [Anvil,Skingrad,Chorrol,Colovia] A proud fortress town on the great plateau, on the Gold Road between Skingrad and Anvil. It was, I mean. It burned down at the end of the dry season. You can still smell it when the wind is right.
 [east] It was a fortress town on a rock in the west. Have you not heard about the fire at Kvatch? They say there is hardly a roof left.
 [all] A town in the southwest. It burned down this year. We know about snow here, not about fire, but we drank to them.
 
 == fire at Kvatch
+[id:CYP_EmperorUriel] No army did it, and no enemy. A dry season and a spark. I have ruled for a long time, and I have never found a decree that rain would obey.
 [Kvatch] The hills burn every dry season, so nobody worried. Then the wind turned. It came up through the trees on the west slope, and the roofs caught one after another, faster than you could run. We carry our water uphill here. There was never going to be enough. The stone walls held for a while and then cracked from the heat. Those who reached the chapel lived.
 [Anvil,Skingrad,Chorrol,Colovia] It was one of the summer fires, only bigger. It had been a very dry year, and the wind came from the sea. It climbed the plateau in the night and jumped the walls. The survivors have put up tents by the gate, and some sleep in what is left of the chapel.
 [all] There are forest fires in the west every summer, I am told. This one had the wind behind it, and Kvatch was in the way. It was over in two nights. They say the survivors live in tents beside the walls.
 
 == Anvil
+[id:CYP_EmperorUriel] I have not seen the sea at Anvil for many years. They tell me that it is still there.
 [Anvil] The best harbor on the Gold Coast. Our king Bendu Olo sailed from here with the All Flags Navy and broke the slug folk of Thras. That was long ago, but you would not think so to hear us talk. Today it is fish, trade and the navy.
 [west] The port on the Gold Coast, where the road ends. Sailors, sun and forest fires in the summer.
 [east] The harbor in the far west. The sea air is said to be healthy. The sailors are said to be less so.
 [all] A port in the west, by the sea. Too warm for me.
 
 == Blackwood
+[id:CYP_EmperorUriel] On the maps it is mine. In the marsh itself I doubt that anybody has been told.
 [Leyawiin] The forest and the swamp to the east of us. It looks like land until you step on it. The Argonians know the paths. Pay one of them, and pay well.
 [all] The swamp east of Leyawiin, on the border to Black Marsh. People go in to hunt newts for their scales. Most of them come out again.
 
 == Lake Rumare
+[id:CYP_EmperorUriel] I can see it from my window. When the light is right, the whole tower stands in it upside down. I have wondered now and then which of the two is the real one.
 [ImperialCity] Our lake. All the islands of the city stand in it, and the rivers of Nibenay run together here. In the evening, when the ferries light their lamps, there is no better place in the world.
 [all] The great lake in the middle of Cyrodiil. The Imperial City stands on its islands.
 
 == Green Emperor Way
+[id:CYP_EmperorUriel] My forefathers lie there, and the hedges speak with their voices. I go down when I need counsel. They mostly tell me to sit up straight.
 [ImperialCity] The gardens around the Palace. The mages have grown the hedges into the heads of the old emperors, and when the living one needs advice, they speak. Or so we are told. I have only ever heard birds.
 [all] The Palace gardens in the Imperial City. The hedges there are cut into heads, and the heads are said to talk. I will believe it when one of them talks to me.
 
 == Emperor
+[id:CYP_EmperorUriel] So they call me. I have carried the title since I was twenty-two, apart from ten years that were stolen from me. On some days it is a duty, on most it is a chair.
+[id:CYP_Ocato] His Majesty is in good health for his years, his mind is clear, and he reads everything that I send him. If you hear otherwise in the taverns, you have been listening to people who have never met him.
+[all class:CYP_councilor] He says little these days. Then he says one sentence, and we all have to begin again. He is usually right. It is very tiresome.
+[ImperialCity] Uriel Septim, the seventh of that name. By day he sits in the tower, above the Elder Council, and whoever dares may go and look.
 [ImperialCity] Uriel Septim, the seventh of that name. He has worn the Red Diamond for close to sixty years. We see him less and less. May the ancestors give him a few more years, because I do not like to think about what comes after.
 [west] Uriel Septim is an old man, but he is our Emperor. When the throne is strong, Colovia follows. When it is not, we look after our own until it is. That is how it has always been.
 [all] Uriel Septim, the seventh of that name. He is old now, older than anybody I know. He is far away, too, but the coins with his face on them come everywhere.
 
 == Ancestor Moth
+[id:CYP_EmperorUriel] The monks read the Elder Scrolls beneath this very tower, and pay for it with their eyes. I have never asked them what is written about me. That is the one piece of wisdom I am proud of.
 [east] The little gray moths in the trees. They catch the voices of those who came before us, and the monks spin the silk into cloth. When you walk in it, you can hear your grandmother singing. It is dear, but so was she.
 [west] The easterners say that moths carry the voices of the dead. They make shawls out of them. The moths, I mean. I keep my grandfather's sword instead.
 [all] That is something they pray to in the south, I think. It is too cold for moths here.
 
 == cults
+[id:CYP_EmperorUriel] Let them pray as they like, as long as they pay for the candles themselves. My forefather Tiber has more shrines than I have palaces, and I do not grudge him one of them.
 [east] There is one for every taste. The Ancestor Moth, the heroes, Tiber Septim, and even Emperor Zero, who had the good sense to choose Tiber Septim as his general. Pick one. Pick three. Nobody minds.
 [west] We keep to the old Divines. In the east they have a new prayer for every day of the week. It does no harm, I suppose.
 [all] We honor the Divines, and we keep a warm place in our hearts for Ysmir. The rest is for the lowlands.
 
 == rivers
+[id:CYP_EmperorUriel] An empire is a matter of roads. This province is a matter of rivers. Whoever holds the Niben holds all the rest, and my forefathers understood that before they understood anything else.
 [east] The rivers are our roads. Rice goes up, silk goes down, and in the end we go too, on a paper skiff with a candle. If you want to get anywhere in Nibenay, find a boat, or at least follow the bank.
 [all] Most of Cyrodiil lives by the rivers. The rest of us have to walk.
 
 == jungle
+[id:CYP_EmperorUriel] It was here before the Septims, and it will be here after us. I find that restful.
 [Bruma] We do not have any, thank the Divines. Go down the mountain until you start to sweat. That is where it begins.
 [east] It is all around you. We cut it back every year, and every year it comes to the door again. It feeds us and shades us, and now and then it takes somebody. Keep to the river and the roads.
 [west] It thins out here, where the hills begin. Further east it never ends. I like to see where I am going, so I stay here.
 
 == Akaviri
+[id:CYP_EmperorUriel] They came to conquer us, and stayed to serve us, and for a while they ruled us. My guards still carry the shape of their swords. That is a better ending than most invasions have.
 [Bruma] Snake folk from over the sea, long ago. They came down through Skyrim, and Reman stopped them in Pale Pass, not far from here. Then he hired them. That was a clever man.
 [all] They came from over the sea to conquer us, a very long time ago. We beat them, and then they served us. The dragon banners, the long curved swords and the scale armor all come from them.
 
 == Sancre Tor
+[id:CYP_EmperorUriel] A holy place, and a sad one. The kings of old were buried there. I am told that nobody goes up now. Leave them their peace.
 [west] An old fortress in the hills. Tiber Septim won the north there, when he was still a general. It is a ruin now, and people who go looking for relics do not always come back.
 [all] A ruined fortress in Colovia. A great battle was fought there when the Empire was young.
 
 == Morrowind lore
+[id:CYP_EmperorUriel] A proud land, with gods who live down the street. My forefather made peace with them instead of war, and it has held, more or less, for as long as my house has. I follow what happens there closely. More closely than they think.
+[id:CYP_Ocato] It is a province with its own gods, its own laws and its own idea of what a treaty says. I read the reports from Vvardenfell first in the morning, while I am still patient.
 [guards] Morrowind? I have enough to do here.
 [Cheydinhal] You should ask my neighbors. They speak of gods who walk the streets, and houses that are more than houses. They also say it rains ash. I am glad to have the mountains in between.
 [all] I have never been to Morrowind. They say the Dark Elves there keep living gods and ride on giant insects. You would know better than I do.
 
 == Thieves Guild
+[id:CYP_EmperorUriel] I am told that there is no such thing. I was told so on the very day when somebody took the silver from the lower dining hall.
 [Bravil] There is no such thing. That is the official answer. Now lower your voice.
 [all] There is no Thieves Guild in Cyrodiil. The watch says so every year, right after counting what is missing.
 
@@ -353,6 +431,9 @@
 [all] If you break the law in Cyrodiil, you pay for it. Pay the fine and return what you took, or sit it out in a cell. Those who run are not asked twice.
 
 == shops in town
+[id:CYP_EmperorUriel] I have not bought anything with my own hands since I was a boy. It was an apple. I was cheated, and I enjoyed it very much.
+[all class:CYP_councilor] I send somebody. Ask in the Market District. I am told that one walks from shop to shop there. How charming.
+[id:CYP_Ocato] The Market District, on the other side of this wall. The guards will show you the way. Quickly, if you ask me such things again.
 [id:CYP_captain_ebonheart] Here? I only know the docks. At home I would send you to the Market District in the Imperial City.
 [ImperialCity] Most of them are in the Market District. %SHOPS%
 [Leyawiin,Bravil,Cheydinhal,Bruma,Chorrol,Skingrad,Anvil] %SHOPS%
@@ -360,11 +441,20 @@
 [all] In town? You have to get there first. Follow the road, and ask again when you see walls.
 
 == food and drink
+[id:CYP_EmperorUriel] Broth, on the advice of my physicians, and wine against their advice.
+[all class:CYP_councilor] The kitchens send up something cold at noon. Between the soup and the cheese more is decided than at the table.
 [Kvatch] We share what the wagons bring. Eat before you come up here, and if you have something left, leave it with us.
 [ImperialCity,Leyawiin,Bravil,Cheydinhal,Bruma,Chorrol,Skingrad,Anvil] %TAVERNS%
 [all] There is an inn here and there along the roads. Otherwise you eat what you carry, or what you catch.
 
 == my trade
+[all class:CYP_councilor] I sit on the Elder Council. We advise the Emperor, we make the laws and we keep each other from making worse ones.
+[all class:CYP_trav_trader] I buy where a thing is common and sell where it is rare. In between I walk. A shop would be easier on the knees, but then I would have to sit in it.
+[all class:CYP_trav_pilgrim] I travel from shrine to shrine. Some do it for a sin, some for a promise. I did it once for a promise, and found that I like the walking.
+[all class:CYP_trav_farmer] I work a piece of land that floods when it likes. Between two floods there is time to visit people, and that is where I am going.
+[all class:CYP_trav_mage] I studied with the Mages Guild, and I still run errands for it. It pays badly, but they let me use the library.
+[all class:CYP_trav_sellsword] I go along with people who would rather not go alone. When nobody hires me, I walk the same roads for nothing, to be found by the next one who does.
+[all class:CYP_trav_traveler] Nothing that calls for much talk. I have family in one town and work in another, so I wear out a good many boots.
 [all class:warrior] I fight, when there is no other way, and I look as if I might, which is better. Caravans pay for that. So do river traders with rice to protect.
 [all class:herder] I keep animals. That is harder than it sounds. In the east there is always a cult that forbids one kind of meat or another, and there is always something in the trees that forbids nothing.
 [all class:pilgrim] I travel from shrine to shrine. There are eight Divines, nine since Tiber Septim, and more saints and heroes than I have years left. The walking is the prayer. The blisters are extra.
@@ -379,3 +469,16 @@
 [innkeeper poor] You do not have 10 gold. Come back when you do. The floor is not for rent.
 [innkeeper no] As you like. The offer stands.
 [innkeeper] A room is 10 gold, for a day and a night. Shall I open one for you?
+
+== Elder Council
+[id:CYP_EmperorUriel] They are proud, they are slow, and most of them are honest until dinner. When I was away, for ten years, a traitor sat on this throne and wore my face, and the Council did not notice. I have never let them forget it. I have never quite forgiven myself for smiling when I say it.
+[id:CYP_Ocato] The Council makes the laws, and I make the Council arrive on time. We sit from the late morning until the early afternoon. The Emperor listens. He remembers more of it than we should like.
+[all class:CYP_councilor] We meet every day around this table, from ten until two. The seats are all alike, so that nobody can say that one is higher than another. His Majesty's is higher.
+[ImperialCity] They meet in the White-Gold Tower, around a table so large that they have to shout. Old families, mostly, and very good robes. The High Chancellor does the work.
+[all] The great families, up in the tower in the Imperial City. They make the laws. I have never met one of them, and I do not think that one of them has ever met me.
+
+== Imperial
+[id:CYP_EmperorUriel] Law, roads and patience. We are not the oldest people in Tamriel, nor the wisest. But we keep the roads in repair, and in the end everybody uses them.
+
+== Solstheim
+[id:CYP_EmperorUriel] An island of snow with a fort on it, and a garrison that writes to me about its beer. I answer every one of those letters.

@@ -48,6 +48,6 @@ out+=[dial(TOPIC,TOPICS),
  info(TOPICS,'Then my heart sails lighter. Here, for your trouble.',GIVER,[('>=',20),('<',30)],[J+'30','Player->AddItem "gold_001" 50']),
  info(TOPICS,'The boat is mended! I will go before the rains. Tell Steady-Hand that the letter has arrived.',FRIEND,[('>=',10),('<',20)],['Player->RemoveItem '+L+' 1',J+'20'])]
 # --- header: the files this one builds on. CyrodiilNPCs.omwaddon is needed because GIVER lives there
-head=rec('TES3',('HEDR',struct.pack('<fI32s256sI',1.3,0,b'Cyrodiil for OpenMW',b'Example quest for modders',len(out))),
+head=rec('TES3',('HEDR',struct.pack('<fI32s256sI',1.3,0,b'Starry Heart of Nirn',b'Example quest for modders',len(out))),
  *(x for m in(b'Morrowind.esm',b'CyrodiilNPCs.omwaddon') for x in(('MAST',m+b'\0'),('DATA',bytes(8)))))
 f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'CyrodiilExampleQuest.omwaddon');open(f,'wb').write(head+b''.join(out));print(f,len(out),'records')

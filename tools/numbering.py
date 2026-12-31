@@ -11,7 +11,7 @@ something else. The lists in data/numbers/ are append only: the line number is t
 
 A line in plants.txt names what the plant is, not how it looks: "world x y" for a plant of our own (world = line in worlds.txt, position rounded to
 whole units), "world @number" for the copy, in a city world, of the Tamriel tree with that number.
-cast.txt and spawns.txt in the same folder list the people and what stands where, see build_npcs.py.
+cast.txt and spawns.txt in the same folder list the people and what stands where, see build_npcs.py; travelers.txt lists the people on the roads, see travelers.py.
 A build whose planting needs new lines puts the longer lists into work/numbers/. "python build.py accept" makes them part of the release."""
 import os
 import config
@@ -42,7 +42,7 @@ def save():
     return {s.name:(len(s.l),len(s.l)-s.old) for s in(statics,worlds,plants,doors)}
 def accept():
     "Make the lists of the last build the permanent ones."
-    L={n:(lines(n),lines(n,NEW)) for n in('statics','worlds','plants','doors','cast','spawns')}
+    L={n:(lines(n),lines(n,NEW)) for n in('statics','worlds','plants','doors','cast','spawns','travelers')}
     for n,(a,b) in L.items():
         if b[:len(a)]!=a:raise SystemExit('%s.txt of the last build does not continue the list in data/numbers. Build again first.'%n)
     for n,(a,b) in L.items():

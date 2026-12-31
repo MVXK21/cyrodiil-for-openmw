@@ -719,7 +719,7 @@ def tally(p,e): # records and groups, as Oblivion.esm counts them
         if body[p:p+4]==b'GRUP':n+=tally(p+20,p+l);p+=l
         else:p+=20+l
     return n
-hd=sr(b'HEDR',struct.pack('<fII',1.0,tally(0,len(body)),0x01000000))+sr(b'CNAM',b'Cyrodiil for OpenMW\0')+sr(b'SNAM',release.TITLE+release.UNOFFICIAL+b'\0')
+hd=sr(b'HEDR',struct.pack('<fII',1.0,tally(0,len(body)),0x01000000))+sr(b'CNAM',b'Cyrodiil: Starry Heart of Nirn\0')+sr(b'SNAM',release.TITLE+release.UNOFFICIAL+b'\0')
 out=rec(b'TES4',0,hd,1)+body
 os.makedirs(os.path.dirname(OUT),exist_ok=True);open(OUT+'.tmp','wb').write(out);os.replace(OUT+'.tmp',OUT)
 json.dump({'%d,%d'%g:k for g,k in creg.items()},open(config.WORK+'/regions.json','w'))
