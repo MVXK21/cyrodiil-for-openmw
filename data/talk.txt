@@ -9,6 +9,10 @@
 ;   merchant   keeps a shop          trainer   teaches a skill or keeps a shop          class:guard   of this Morrowind class
 ;   cross      also when they dislike the player. Greetings without it need a disposition of 30
 ;   id:NAME    only this person
+;   dead       only after the death of the Emperor, once the news has reached them: the council at once, the Imperial City after 1 day (stage 2), the other cities after 5 (4), the
+;              countryside after 14 (5). dead:3 = not before stage 3 (3 days, the council meets again), dead:1-2 = only in these stages
+;   half       with dead: only now and then, otherwise they say what they always say
+;   alive      speaks of the Emperor as living: only as long as they do not know better. Every such line needs one with dead for the same people
 ;   guards     the city guards: Project Cyrodiil's own people in Anvil, who say this only while the player is in Cyrodiil, and our soldiers of the Legion elsewhere
 ;   guide      the heads of the Mages Guild halls, who teleport for a fee       innkeeper   whoever has a room to let. With it:
 ;              paid = has rented already   yes = accepts and can pay   poor = accepts and cannot pay   no = declines
@@ -20,10 +24,32 @@
 ; Kvatch: burned down a few months ago, at the end of the dry season, in a forest fire that climbed the plateau. The survivors live in the chapel and in tents.
 
 == greeting
+[id:CYP_Ocato dead:1-2] The council chamber is closed. The Emperor lies in state, and I have letters to write to nine provinces and do not know how to begin a single one. Go home.
+[id:CYP_Ocato dead:3] Yes, %PCName? The throne behind me is empty, and so is the cup of my patience. Be brief.
+[id:CYP_Ocato dead:3] The Council talks, the throne is silent, and I sign whatever cannot wait. What do you want?
+[all class:CYP_councilor dead:1-2] He was sitting there. He was sitting right there. Please, let me pass.
+[all class:CYP_councilor dead:1-2] Not now. Whatever it is, not now.
+[all class:CYP_councilor dead:3 half] Lower your voice. We used to whisper out of respect. Now we whisper because it echoes so.
+[all class:CYP_councilor dead:3 half] Good day. Forgive me if I look past you. One still looks up at the throne before one speaks.
+[id:CYP_captain_ebonheart dead half] The flag is at half mast, %PCName, and the tide does not care. If you want to travel to Cyrodiil, say the word. It is a quieter country than it was.
+[id:CYP_captain_waterfront dead half] Fewer ships in the harbor than last month, and nobody on them sings. If you want to travel to Ebonheart, say the word.
+[all class:guard dead:5 half] Halt! Oh, only a traveler. We draw first and ask afterward these days, so call out when you come near.
+[all class:guard dead half] Hands where I can see them. Since the Emperor died, everybody looks the same to me.
+[all class:guard dead half] Move along. No gatherings, no speeches. Those are the orders until there are better ones.
+[all class:CYP_trav_trader dead half] Buy now, friend. Everything costs more since the Emperor died, and next month it will cost more again.
+[all class:CYP_trav_pilgrim dead half] I set out to give thanks. Now I am walking to ask for mercy. The road is the same.
+[all class:CYP_trav_sellsword dead half] Everybody wants an armed companion, now that the Emperor is dead. I have never been paid so well, and I have never liked it less.
+[all class:CYP_trav_traveler dead half] Alone on the road, with the Emperor dead and things as they are? So am I. Let us both be quick about it.
+[all merchant dead half] Come in, come in. Nobody knows what a coin with a dead Emperor on it will buy next year, so you may as well spend it today.
+[ImperialCity dead half] Speak softly, please. The city is in mourning.
+[ImperialCity dead half] The bells rang for him until the ringers dropped. It is worse now that they have stopped.
+[all dead:5 half] I slept badly again. Everybody does. Forgive me, what was it that you wanted?
+[all dead:5 half] Did you hear something? No. Neither did I, I suppose. Good day to you.
+[all dead half] Good day, if it is one. You have heard about the Emperor, surely.
 [id:CYP_EmperorUriel first] Come closer. My eyes are not what they were. Few people find their way up these steps, and fewer still without a petition in their hand. I am Uriel Septim. You may speak.
 [id:CYP_EmperorUriel] You again. Good. Most of those who stand where you stand want something from me. Sit on the steps, if you like. The Council pretends not to see it.
 [id:CYP_EmperorUriel] Speak freely, %PCName. An Emperor hears very little that has not been polished first.
-[id:CYP_Ocato first] Ocato of Firsthold, High Chancellor of the Elder Council and Imperial Battlemage. You stand in the council chamber of the Empire, so I assume that somebody let you in. Be brief, and be civil to His Majesty.
+[id:CYP_Ocato first alive] Ocato of Firsthold, High Chancellor of the Elder Council and Imperial Battlemage. You stand in the council chamber of the Empire, so I assume that somebody let you in. Be brief, and be civil to His Majesty.
 [id:CYP_Ocato] Yes, %PCName? I have nine provinces on my desk. Yours may be the tenth matter today.
 [id:CYP_Ocato] Back again. The guards are beginning to know your step. I have not decided whether I like that.
 [all class:CYP_councilor first] A visitor, in this chamber! Lower your voice, please. Everything said under this dome is heard twice.
@@ -177,17 +203,43 @@
 [west] %Name. I live here and I work here. We do not talk much about ourselves in the west.
 
 == latest rumors *
+[id:CYP_Ocato dead] Every rumor about that day is on my desk, in writing and with a signature. No two of them agree.
+[all class:CYP_councilor dead:3] There is no truth in the rumor that we came to blows over the succession. It was one chair, and it slipped.
+[all class:CYP_councilor dead:3] Somebody asked who commands the Legions until there is an Emperor. Nobody answered. We adjourned.
+[guards dead:5 half] Two men of the night patrol have asked to be moved to the day. They saw nothing, they say. That was what they did not like.
+[guards dead half] Double watches, half the sleep, and no order that lasts until evening. We are to keep the peace. Nobody says for whom.
+[id:CYP_captain_ebonheart dead] I carried the news across the water myself. An officer on the quay asked me twice whether I was drunk. The Emperor is dead. I wish I had been.
+[id:CYP_captain_waterfront dead] People ask me for a passage and do not ask where the ship is going. I have never seen that before.
+[ImperialCity dead:5 half] The hedge heads on Green Emperor Way have not said one word since he died. My neighbor finds that restful. I do not.
+[ImperialCity dead:3 half] The Council sits every day and cannot agree. There are three princes, all of them grown men, and still nobody wears the crown. You tell me what that means.
+[ImperialCity dead:3 half] Ask at the Palace where the Amulet of Kings is, and they show you to the door. Politely, but they show you to the door.
+[ImperialCity dead half] The Emperor is dead. In his own tower, with guards on both sides of him! What are walls for, if not for that?
+[ImperialCity dead half] The Dragonfires in the temple have gone dark. They do, when an Emperor dies, and the next one lights them again. I only wish that somebody would hurry.
+[Leyawiin dead half] They have doubled the watch at the border. An Empire without an Emperor looks smaller from outside, says the captain.
+[Bravil dead half] The petition about the canal went out the day before the Emperor died. Now we have nobody to be angry with.
+[Cheydinhal dead half] Morrowind made its peace with his house, the old Dunmer say, and not with a table full of councilors. They have begun to pack. They have done it before.
+[Bruma dead half] The Nords across the pass drank to the dead Emperor for three days. On the fourth they sent somebody to count our soldiers.
+[Chorrol dead half] We gave nine of our young people to the Legion this year. Now I would like to know whose orders they are following.
+[Skingrad dead half] The count has stopped receiving guests. He read the news about the Emperor, they say, and had the gates shut the same night.
+[Kvatch dead half] He had promised us grain and timber, and the wagons were coming. We heard that he was dead, and since then we count the sacks.
+[Anvil dead half] Half the ships in the harbor left with the tide when the news came, and some of them left without their cargo.
+[Nibenay dead:5 half] The moths have gone from our grove. They did not die. They only went. The monks will not say what it means, and they always say what it means.
+[Colovia dead:5 half] A rider for every castle, and none of them in the Emperor's colors. The counts are writing to one another again. My father taught me what follows from that.
+[all dead:5 half] My neighbor dreams of a red sky every night. I have not told him that I do, too.
+[all dead:5 half] The dogs will not go out after dark any more. They stand at the door and growl, and there is nothing there.
+[all dead half] The Emperor is dead. Killed, they say, in front of the whole Council. I heard it three times today and it was a different story each time, but he was dead in all of them.
+[all dead half] The tax collector did not come this month. You would think that people would be glad.
 [id:CYP_EmperorUriel] I am the last to hear rumors, and usually I am in them. Tell me, am I dead again this month? They bury me every winter.
 [id:CYP_EmperorUriel] They tell me that the roads are safe and the harvest is good. When I ask twice, they tell me about two bridges and a flood. I have learned to ask twice.
 [id:CYP_Ocato] I do not deal in rumors. I deal in reports, which are rumors with a seal on them.
-[all class:CYP_councilor] His Majesty walked in the gardens yesterday, on his own feet and in good spirits. You may repeat that. Please do repeat that.
+[all class:CYP_councilor alive] His Majesty walked in the gardens yesterday, on his own feet and in good spirits. You may repeat that. Please do repeat that.
 [all class:CYP_councilor] There was shouting over the relief for Kvatch. Not whether to pay, but whose cousin sells the timber.
 [guards] Nothing to report. That is the best kind of news, in my line of work.
 [guards] They sent some of ours to help with the clearing at Kvatch. They came back quiet.
 [guards] The recruiters are asking for men again, for the border posts. I have put my time in, thank you.
-[id:CYP_captain_ebonheart] On Vvardenfell they talk of ash and blight, and at home of the old Emperor's health. I carry both kinds of news for free. For passengers I charge.
+[id:CYP_captain_ebonheart alive] On Vvardenfell they talk of ash and blight, and at home of the old Emperor's health. I carry both kinds of news for free. For passengers I charge.
 [id:CYP_captain_waterfront] The harbor master in Ebonheart counts heads twice now, because of the Blight. Nobody sick comes aboard my ship, and that is all the comfort I can give you.
-[ImperialCity] They say the Emperor is seldom seen in public these days. He is an old man, and he has ruled for close to sixty years. People worry, but nobody says so loudly.
+[ImperialCity alive] They say the Emperor is seldom seen in public these days. He is an old man, and he has ruled for close to sixty years. People worry, but nobody says so loudly.
 [ImperialCity] A captain at the Waterfront sails to Morrowind and back. They have ash storms there, and a sickness called the Blight. I would not go if you paid me.
 [ImperialCity] They are collecting coins at the temple for the people of Kvatch. A whole city, gone in two nights. The fire at Kvatch is all anybody talks about.
 [ImperialCity] One of the hedge heads on Green Emperor Way spoke to a gardener last week. It told him he was late.
@@ -232,9 +284,13 @@
 [Colovia] Some say the fire at Kvatch was no accident. I say the hills burn every summer. But people like to have somebody to blame.
 [Colovia] There is talk of bandits in one of the old forts. There are more old forts than soldiers, that is the trouble.
 [Colovia] A rider went by in a hurry, wearing the red diamond. He did not stop for water. That is never a good sign.
-[all] The Emperor is old, the roads are long and the taxes are due. You will hear the same everywhere.
+[all alive] The Emperor is old, the roads are long and the taxes are due. You will hear the same everywhere.
 
 == little advice *
+[id:CYP_Ocato dead] Do not mistake an empty chair for a free one.
+[all class:CYP_councilor dead] When two people tell you who the next Emperor will be, sit down beside the third.
+[all dead:5 half] Bar the door at night. I could not tell you against what. Bar it anyway.
+[all dead half] When an Emperor dies, buy salt. My grandmother said that, and she had buried two of them.
 [id:CYP_EmperorUriel] When three advisers agree, send for a fourth. When four agree, find out who paid for dinner.
 [id:CYP_EmperorUriel] Forgive early. I waited too long with some of them, and then there was nobody left to forgive.
 [id:CYP_Ocato] Read what you sign. You would be surprised how few people in this room do.
@@ -257,6 +313,9 @@
 [all] If a door is locked, there is usually a reason, and usually somebody nearby with the key.
 
 == little secret *
+[id:CYP_Ocato dead] There was a cushion under his robe. I had it put there. He never said a word about it, and neither did I. Now you know the only secret of state that I shall miss.
+[all class:CYP_councilor dead:3] We have voted eleven times. Ten times it was a draw, and once it was lunch.
+[ImperialCity dead:5 half] They have tried to light the fires in the temple again, at night, when nobody was looking. With oil. It burned for an hour, and it was only fire.
 [id:CYP_EmperorUriel] A secret? This crown is heavy, this chair is cold, and there is a cushion under the robe. Ocato arranged it. We have never spoken of it.
 [id:CYP_Ocato] If I told you one, it would be my duty to have you watched. Let us spare the guards the trouble.
 [all class:CYP_councilor] Some of us sleep with our eyes open. It takes about six years to learn.
@@ -337,8 +396,9 @@
 [all] A wine town in the southwest. We drink mead here, but nobody has ever poured the wine away.
 
 == Kvatch
+[id:CYP_Ocato dead] The first wagons have left. The Council has voted grain, timber and healers. His Majesty wanted to go there himself, and I kept him here, where he would be safe. I think about that a good deal.
 [id:CYP_EmperorUriel] I read the lists every evening, the living first. The Council has voted timber and grain. I asked for more, and I will go on asking. A city is not its walls. As long as they gather in that chapel, there is a Kvatch.
-[id:CYP_Ocato] The first wagons have left. The Council has voted grain, timber and healers. His Majesty wanted to go there himself. It took two physicians and me to keep him here.
+[id:CYP_Ocato alive] The first wagons have left. The Council has voted grain, timber and healers. His Majesty wanted to go there himself. It took two physicians and me to keep him here.
 [Kvatch] It stood on this rock for longer than anybody can remember, above the Gold Road, and no army ever took it. We were proud of that. Then the fire at Kvatch came up the slope one night, and it did not need a ladder.
 [Anvil,Skingrad,Chorrol,Colovia] A proud fortress town on the great plateau, on the Gold Road between Skingrad and Anvil. It was, I mean. It burned down at the end of the dry season. You can still smell it when the wind is right.
 [east] It was a fortress town on a rock in the west. Have you not heard about the fire at Kvatch? They say there is hardly a roof left.
@@ -368,18 +428,27 @@
 [all] The great lake in the middle of Cyrodiil. The Imperial City stands on its islands.
 
 == Green Emperor Way
+[all class:CYP_councilor dead] The gardens below this window. The gardeners have asked us for a likeness of him, for the new hedge. We could not agree on one. We cannot agree on anything.
+[ImperialCity dead] The gardens around the Palace. The mages grow the hedges into the heads of the emperors, and the heads are said to give advice. There is a new one, for him. It is still very small.
 [id:CYP_EmperorUriel] My forefathers lie there, and the hedges speak with their voices. I go down when I need counsel. They mostly tell me to sit up straight.
-[ImperialCity] The gardens around the Palace. The mages have grown the hedges into the heads of the old emperors, and when the living one needs advice, they speak. Or so we are told. I have only ever heard birds.
+[ImperialCity alive] The gardens around the Palace. The mages have grown the hedges into the heads of the old emperors, and when the living one needs advice, they speak. Or so we are told. I have only ever heard birds.
 [all] The Palace gardens in the Imperial City. The hedges there are cut into heads, and the heads are said to talk. I will believe it when one of them talks to me.
 
 == Emperor
+[id:CYP_Ocato dead] I served him for twenty-eight years. He asked for very little, and always twice. There are several accounts of that day on my desk, and you are in some of them. When I have the time to be angry, I shall read them again.
+[all class:CYP_councilor dead] He used to say one sentence, and we all had to begin again. I would give this robe to hear him spoil one more morning.
+[ImperialCity dead:5 half] His house kept something shut, my grandfather used to say, as long as one of them wore the crown and the fires burned. He never told us what. I used to laugh at him.
+[ImperialCity dead] Dead. Uriel Septim, the seventh of that name, close to sixty years, and then a single moment. My mother was born under him, and so was I. Nobody here remembers how it is done without him.
+[west dead] So he is dead. When the throne is strong, Colovia follows. An empty chair is not strong. We look after our own now, until somebody shows us a reason to stop.
+[east dead] Dead, and not in his bed. We have sewn his name into silk, so that the moths may learn it. They will not come near the cloth.
+[all dead] He was far away, but the coins with his face on them came everywhere. I keep one of them back now. It does not seem right to spend him.
 [id:CYP_EmperorUriel] So they call me. I have carried the title since I was twenty-two, apart from ten years that were stolen from me. On some days it is a duty, on most it is a chair.
-[id:CYP_Ocato] His Majesty is in good health for his years, his mind is clear, and he reads everything that I send him. If you hear otherwise in the taverns, you have been listening to people who have never met him.
-[all class:CYP_councilor] He says little these days. Then he says one sentence, and we all have to begin again. He is usually right. It is very tiresome.
-[ImperialCity] Uriel Septim, the seventh of that name. By day he sits in the tower, above the Elder Council, and whoever dares may go and look.
-[ImperialCity] Uriel Septim, the seventh of that name. He has worn the Red Diamond for close to sixty years. We see him less and less. May the ancestors give him a few more years, because I do not like to think about what comes after.
-[west] Uriel Septim is an old man, but he is our Emperor. When the throne is strong, Colovia follows. When it is not, we look after our own until it is. That is how it has always been.
-[all] Uriel Septim, the seventh of that name. He is old now, older than anybody I know. He is far away, too, but the coins with his face on them come everywhere.
+[id:CYP_Ocato alive] His Majesty is in good health for his years, his mind is clear, and he reads everything that I send him. If you hear otherwise in the taverns, you have been listening to people who have never met him.
+[all class:CYP_councilor alive] He says little these days. Then he says one sentence, and we all have to begin again. He is usually right. It is very tiresome.
+[ImperialCity alive] Uriel Septim, the seventh of that name. By day he sits in the tower, above the Elder Council, and whoever dares may go and look.
+[ImperialCity alive] Uriel Septim, the seventh of that name. He has worn the Red Diamond for close to sixty years. We see him less and less. May the ancestors give him a few more years, because I do not like to think about what comes after.
+[west alive] Uriel Septim is an old man, but he is our Emperor. When the throne is strong, Colovia follows. When it is not, we look after our own until it is. That is how it has always been.
+[all alive] Uriel Septim, the seventh of that name. He is old now, older than anybody I know. He is far away, too, but the coins with his face on them come everywhere.
 
 == Ancestor Moth
 [id:CYP_EmperorUriel] The monks read the Elder Scrolls beneath this very tower, and pay for it with their eyes. I have never asked them what is written about me. That is the one piece of wisdom I am proud of.
@@ -448,7 +517,8 @@
 [all] There is an inn here and there along the roads. Otherwise you eat what you carry, or what you catch.
 
 == my trade
-[all class:CYP_councilor] I sit on the Elder Council. We advise the Emperor, we make the laws and we keep each other from making worse ones.
+[all class:CYP_councilor dead] I sit on the Elder Council. We make the laws. We used to advise the Emperor. Now we advise one another, and nobody listens.
+[all class:CYP_councilor alive] I sit on the Elder Council. We advise the Emperor, we make the laws and we keep each other from making worse ones.
 [all class:CYP_trav_trader] I buy where a thing is common and sell where it is rare. In between I walk. A shop would be easier on the knees, but then I would have to sit in it.
 [all class:CYP_trav_pilgrim] I travel from shrine to shrine. Some do it for a sin, some for a promise. I did it once for a promise, and found that I like the walking.
 [all class:CYP_trav_farmer] I work a piece of land that floods when it likes. Between two floods there is time to visit people, and that is where I am going.
@@ -471,9 +541,14 @@
 [innkeeper] A room is 10 gold, for a day and a night. Shall I open one for you?
 
 == Elder Council
+[id:CYP_Ocato dead:1-2] It does not meet. Not with that chair behind us. In a day or two we shall sit down again, because somebody has to.
+[id:CYP_Ocato dead:3] The Council makes the laws, and now it is supposed to make an Emperor. There are three princes and four opinions about each of them. Until that is settled I hold the seal, and nobody envies me.
+[all class:CYP_councilor dead:1-2] We shall meet again when the chamber is open. I do not know what we shall say.
+[all class:CYP_councilor dead:3] We meet every day around this table, from ten until two. The seats are all alike. The one above them is empty, and it is the only one that everybody talks to.
+[ImperialCity dead:3] They meet in the White-Gold Tower and argue about who comes after him. Old families, mostly, and every one of them has a cousin in mind. The High Chancellor does the work, as always.
 [id:CYP_EmperorUriel] They are proud, they are slow, and most of them are honest until dinner. When I was away, for ten years, a traitor sat on this throne and wore my face, and the Council did not notice. I have never let them forget it. I have never quite forgiven myself for smiling when I say it.
-[id:CYP_Ocato] The Council makes the laws, and I make the Council arrive on time. We sit from the late morning until the early afternoon. The Emperor listens. He remembers more of it than we should like.
-[all class:CYP_councilor] We meet every day around this table, from ten until two. The seats are all alike, so that nobody can say that one is higher than another. His Majesty's is higher.
+[id:CYP_Ocato alive] The Council makes the laws, and I make the Council arrive on time. We sit from the late morning until the early afternoon. The Emperor listens. He remembers more of it than we should like.
+[all class:CYP_councilor alive] We meet every day around this table, from ten until two. The seats are all alike, so that nobody can say that one is higher than another. His Majesty's is higher.
 [ImperialCity] They meet in the White-Gold Tower, around a table so large that they have to shout. Old families, mostly, and very good robes. The High Chancellor does the work.
 [all] The great families, up in the tower in the Imperial City. They make the laws. I have never met one of them, and I do not think that one of them has ever met me.
 

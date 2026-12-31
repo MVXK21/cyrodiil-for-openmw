@@ -1,5 +1,5 @@
 {
- "release": "0.7.4-dev",
+ "release": "0.7.5-dev",
  "openmw": "0.51.0",
  "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
  "inputs": {
@@ -31,6 +31,10 @@
    "version": "Game of the Year, English",
    "sha1": "d17759b9c138c55cf8378f6d06a8b4838eebf40d"
   },
+  "Morrowind.bsa": {
+   "version": "Game of the Year, English",
+   "sha1": "b4c963cf7d9176736c309fba9ce62f063ea67cdc"
+  },
   "Tamriel_Data.esm": {
    "version": "26.08",
    "sha1": "b7985991f17c621c96eebae55cd77563599dc479"
@@ -41,8 +45,8 @@
   }
  },
  "outputs": {
-  "CyrodiilWorld.esm": "87cbdde0c379ad686f4471e0af365c75ea33a61c",
-  "CyrodiilNPCs.omwaddon": "a0468815eb19f013c490227ed17014a43600be9e",
+  "CyrodiilWorld.esm": "b4b12f1d60db6bed77004293f7c7e53d1002cd67",
+  "CyrodiilNPCs.omwaddon": "78cb196028bc4a1c8af068c07571273dfbd68380",
   "scripts/cyrodiil/spawns.lua": "65b3bbce36b2b89383c9d465110b5d78a70e5e1d",
   "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
   "scripts/cyrodiil/objects_data.lua": "792810aecfb7583f6ed66280b8006467551382d9",
@@ -53,7 +57,7 @@
   "scripts/cyrodiil/roads_data.lua": "7037838e3cd25d6e0f2573fdb8d0b7c4c9ce0d11",
   "scripts/cyrodiil/travelers_data.lua": "8d545641ef2d1e4135cf5299ca737310827df3ed",
   "scripts/cyrodiil/council_data.lua": "dacb9803f93c1fd96cffdce744294a28cac230d2",
-  "models, textures and sounds": "c8d59a54089d915dcfbeeeebfc527908570a836f",
-  "handwritten scripts": "06e4e9c33bd40841152b4ca10fa2ebb2fbe8ec90"
+  "models, textures and sounds": "9fd999c89f9784160231f1f4f57fcb4e7faa9db9",
+  "handwritten scripts": "27326990f79926cd671a74343b2fcfc1ad7fe108"
  }
 }

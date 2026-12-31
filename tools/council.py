@@ -2,6 +2,7 @@
   faces     Oblivion keeps a face as 80 numbers that reshape a standard head. head() does the same and writes the result as a Morrowind head, with its own picture, that talks and blinks
   sitting   Oblivion's sitting pose for Morrowind's skeleton: seat(). Both skeletons are built alike, only the lengths differ. The people get a model of their own (Morrowind's skeleton with this
             animation beside it), so no setting of OpenMW is needed
+  amulet    the Amulet of Kings round the Emperor's neck. OpenMW does not draw amulets on people, so it is a part of his robe, CYP_robe_emperor: amulet()
   people    the Emperor is CYP_EmperorUriel (CYP_UrielSeptim is an older stand-in, somebody else, below the city). data/council.txt:  ID | name | m or f | race | face from (ID in Project Cyrodiil) | what they wear
   the room  ROOM: what open_cities.py adds to the council chamber
 Used by build_npcs.py (people, council_data.lua), open_cities.py (room) and build_assets.py (files). council.lua and seat.lua do the rest in the game."""
@@ -62,9 +63,15 @@ def shape(m):
                 for l in ln:s=struct.unpack_from('<%dH'%l,b,e);e+=2*l;T+=[(s[i],s[i+1],s[i+2]) for i in range(l-2) if len({s[i],s[i+1],s[i+2]})==3]
                 u=struct.unpack_from('<%df'%(2*n),b,o-8*n);return [list(v[3*i:3*i+3]) for i in range(n)],T,[u[2*i:2*i+2] for i in range(n)]
         raise SystemExit(m+' cannot be read')
-    at=[];r,_=obnif.tris(b,at)
-    if not r or len(r)!=1:raise SystemExit(m+' cannot be read')
-    first,_,raw=at[0];n=len(raw)//3;u=struct.unpack_from('<%df'%(2*n),b,first-6-8*n);return [list(raw[3*i:3*i+3]) for i in range(n)],[tuple(t) for t in r[0][1]],[u[2*i:2*i+2] for i in range(n)]
+    L=shapes(m)
+    if len(L)!=1:raise SystemExit(m+' cannot be read')
+    return L[0]
+def shapes(m):
+    "All shapes of a model in the newer format, as they are before the skeleton moves them"
+    b=mesh(m);at=[];r,_=obnif.tris(b,at);L=[]
+    if not r or len(r)!=len(at):raise SystemExit(m+' cannot be read')
+    for (_,T),(first,_,raw) in zip(r,at):n=len(raw)//3;u=struct.unpack_from('<%df'%(2*n),b,first-6-8*n);L.append(([list(raw[3*i:3*i+3]) for i in range(n)],[tuple(t) for t in T],[u[2*i:2*i+2] for i in range(n)]))
+    return L
 def reshape(m,face):
     "How far a face (50+30 numbers) moves the corners of a part"
     g=mesh(m[:-4]+'.egm');n,s,a=struct.unpack_from('<3I',g,8);D=[0.]*(3*n);o=64
@@ -271,18 +278,59 @@ def seat(skel):
     for i,n in enumerate(names):
         r,p=K[n];B.append(T_('NiKeyframeController')+struct.pack('<iH4fi',2+N+2*(i+1) if i<N-1 else -1,8,1,0,0,5*len(GROUPS),-1)+struct.pack('<i',3+N+2*i));B.append(T_('NiKeyframeData')+struct.pack('<II',len(r),1)+fl(r)+struct.pack('<II',len(p),1)+fl(p)+struct.pack('<I',0))
     return HEAD+struct.pack('<II',0x04000002,len(B))+b''.join(B)+struct.pack('<Ii',1,0)
+# --- the amulet
+ROBE='T_Imp_Ex_RobeNib_02';ROBE_MESH='pc/c/pc_c_nib_robe_16.nif'
+SIZE,UP=(1.45,1.1,1.05),10.4 # wider than in Oblivion, because the robe has a high, stiff collar; how much higher Morrowind's people wear it
+def amulet(skel):
+    "Laid over the robe: wherever cloth is in front of it, it comes forward. In the space of the bone that carries it"
+    M=bones(skel);W={}
+    def at(n): # where a bone is while the skeleton stands
+        if n not in W:
+            p,t,r=M[n]
+            if p in M:R,P=at(p);W[n]=(mul(R,r),add(P,app(R,t)))
+            else:W[n]=(r,list(t))
+        return W[n]
+    b=config.mesh(ROBE_MESH);T=[]
+    for m in re.finditer(rb'NiTriShapeData',b): # corners and triangles of the robe
+        o=m.end();n=struct.unpack_from('<H',b,o)[0];v=struct.unpack_from('<%df'%(3*n),b,o+6);e=o+6+12*n;e+=4+(12*n if struct.unpack_from('<I',b,e)[0] else 0)+16;e+=4+(16*n if struct.unpack_from('<I',b,e)[0] else 0);k,uv=struct.unpack_from('<HI',b,e);e+=6+8*n*k*(uv!=0);k=struct.unpack_from('<H',b,e)[0]
+        s=struct.unpack_from('<%dH'%(3*k),b,e+6);V=[v[3*i:3*i+3] for i in range(n)];T+=[(V[s[i]],V[s[i+1]],V[s[i+2]]) for i in range(0,3*k,3)]
+    if len(T)<500:raise SystemExit(ROBE_MESH+' looks different from the model that is known')
+    def front(x,z_): # how far forward the cloth is
+        best=-99
+        for a,b_,c in T:
+            d=(b_[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b_[2]-a[2])
+            if abs(d)<1e-9:continue
+            u=((x-a[0])*(c[2]-a[2])-(c[0]-a[0])*(z_-a[2]))/d;w=((b_[0]-a[0])*(z_-a[2])-(x-a[0])*(b_[2]-a[2]))/d
+            if u>=0 and w>=0 and u+w<=1:best=max(best,a[1]+u*(b_[1]-a[1])+w*(c[1]-a[1]))
+        return best
+    R,P=at('Neck');Q=[];S=shapes('clothes\\amulet\\amuletofkings.nif');put=lambda v:[v[0]*SIZE[0],v[1]*SIZE[1],(v[2]-99)*SIZE[2]+99+UP]
+    L=[put(v) for V,_,_ in S for v in V];push=[max(0,front(v[0],v[2])+.5-v[1]) if v[1]>0 else 0 for v in L];soft=[] # links and stone move as a whole, or they would be pressed flat
+    for v in L:
+        near=[max(0,1-math.dist((v[0],v[2]),(w[0],w[2]))/3) for w in L];big=max(p for p,n,w in zip(push,near,L) if n>0 and w[1]>0) if v[1]>0 else 0;soft.append(big)
+    even=[sum(s*n for s,n in zip(soft,ns))/sum(ns) for ns in ([max(0,1-math.dist(v,w)/3) for w in L] for v in L)];k=0
+    for (V,F,uv),pic in zip(S,('amuletdiamond','amulet')):
+        W_=[]
+        for v in V:x=put(v);x[1]+=even[k];k+=1;W_.append([round(a,4) for a in app(tr(R),sub(x,P))])
+        Q.append((W_,normals(W_,F),F,uv,'clothes\\amulet\\%s.dds'%pic,False,[]))
+    return nif(Q,'CYP_amulet')
 def files():
     "path -> contents, for build_assets.py"
     R=tes4.load();B={r.id:r for r in R};out={}
     for who in OWN:head(who,out,R,B)
     for s,f in(('m','xbase_anim'),('f','xbase_anim_female')):
         b=morrowind('meshes\\%s.nif'%f);out['meshes\\cyrodiil\\cyp_seat_%s.nif'%s]=out['meshes\\cyrodiil\\xcyp_seat_%s.nif'%s]=b;out['meshes\\cyrodiil\\xcyp_seat_%s.kf'%s]=seat(b)
+        if s=='m':out['meshes\\cyrodiil\\cyp_emperor_amulet.nif']=amulet(b)
     return out
 # --- people
 HOURS=(8,20,10,14) # the Emperor from, to; the council from, to
 KIND={'CYP_emperor':('Emperor','Noble'),'CYP_councilor':('Councilor','Noble')} # classes of their own, so that nobody else says their lines
 def people():return [l.split('|') for l in open(config.DATA+'/council.txt',encoding='utf8').read().splitlines() if l]
-def bodies():return [tes3.rec('BODY',[('NAME',(i+'_'+p).encode()+b'\0'),('MODL',('cyrodiil\\%s_%s.nif'%(i.lower(),p)).encode()+b'\0'),('FNAM',r+b'\0'),('BYDT',bytes([k,0,2,0]))]) for i,r in(('CYP_EmperorUriel',b'Imperial'),('CYP_Ocato',b'High Elf')) for k,p in enumerate(('head','hair'))]
+def bodies():return [tes3.rec('BODY',[('NAME',(i+'_'+p).encode()+b'\0'),('MODL',('cyrodiil\\%s_%s.nif'%(i.lower(),p)).encode()+b'\0'),('FNAM',r+b'\0'),('BYDT',bytes([k,0,2,0]))]) for i,r in(('CYP_EmperorUriel',b'Imperial'),('CYP_Ocato',b'High Elf')) for k,p in enumerate(('head','hair'))]+[tes3.rec('BODY',[('NAME',b'CYP_EmperorAmulet\0'),('MODL',b'cyrodiil\\cyp_emperor_amulet.nif\0'),('FNAM',b'Imperial\0'),('BYDT',bytes([2,0,0,1]))])]
+def robe():
+    "The Emperor's robe: Tamriel Data's, with the amulet where the neck is"
+    s=next((s for f in tes3.FILES for _,s in tes3.load(f,('CLOT',)) if tes3.z(s[0][1])==ROBE),None)
+    if not s:raise SystemExit(ROBE+' is gone')
+    return tes3.rec('CLOT',[(t,b'CYP_robe_emperor\0' if t=='NAME' else c) for t,c in s]+[('INDX',b'\2'),('BNAM',b'CYP_EmperorAmulet\0')])
 def npc(i,name,race,sex,cls,home,face,hair,level,gold,wear,rank=0):
     zz=lambda s:s.encode('cp1252')+b'\0'
     return tes3.rec('NPC_',[('NAME',zz(i)),('MODL',zz('cyrodiil\\cyp_seat_%s.nif'%sex)),('FNAM',zz(name)),('RNAM',zz(race)),('CNAM',zz(cls)),('ANAM',zz(home)),('BNAM',zz(face)),('KNAM',zz(hair)),('NPDT',struct.pack('<hBBB3xi',level,50,0,rank,gold)),
@@ -290,8 +338,8 @@ def npc(i,name,race,sex,cls,home,face,hair,level,gold,wear,rank=0):
 def records(donor):
     have={}
     for t,s in tes3.load(tes3.FILES[0],('CLAS',)):g=dict(reversed(s));have[tes3.z(g['NAME'])]=g
-    R=[tes3.rec('CLAS',[('NAME',k.encode()+b'\0'),('FNAM',n.encode()+b'\0'),('CLDT',have[c]['CLDT'][:52]+bytes(4)+have[c]['CLDT'][56:]),('DESC',b'One of those who rule the Empire.\0')]) for k,(n,c) in KIND.items()]+bodies()
-    R.append(npc('CYP_EmperorUriel','Emperor Uriel Septim VII','Imperial','m','CYP_emperor','','CYP_EmperorUriel_head','CYP_EmperorUriel_hair',40,0,('T_Imp_Ex_RobeNib_02','exquisite_shoes_01','exquisite_ring_01','exquisite_amulet_01')))
+    R=[tes3.rec('CLAS',[('NAME',k.encode()+b'\0'),('FNAM',n.encode()+b'\0'),('CLDT',have[c]['CLDT'][:52]+bytes(4)+have[c]['CLDT'][56:]),('DESC',b'One of those who rule the Empire.\0')]) for k,(n,c) in KIND.items()]+bodies()+[robe()]
+    R.append(npc('CYP_EmperorUriel','Emperor Uriel Septim VII','Imperial','m','CYP_emperor','','CYP_EmperorUriel_head','CYP_EmperorUriel_hair',40,0,('CYP_robe_emperor','exquisite_shoes_01','exquisite_ring_01','CYO_AmuletofKings')))
     for i,n,s,race,face,wear in people():
         if face not in donor:raise SystemExit('%s has the face of %s, whom Project Cyrodiil no longer has'%(i,face))
         g=donor[face]['g'];R.append(npc(i,n,race,s,'CYP_councilor',talk.faction('ImperialCity'),tes3.z(g['BNAM']),tes3.z(g['KNAM']),12,0,wear.split(',')))

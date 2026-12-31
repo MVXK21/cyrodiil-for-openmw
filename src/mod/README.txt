@@ -71,6 +71,8 @@ ENEMIES
 TALKING
   People greet you and talk about their city, the land, the Emperor and the latest rumors, and know the shops and taverns of their town. The year is
   3E 427, and a forest fire has burned down Kvatch a few months ago. For their race and trade they use Morrowind's own lines.
+  The Emperor sits on his throne in the White-Gold Tower by day. He can be killed, and it cannot be mended: the game tells you, and the news travels
+  through Cyrodiil in the following two weeks.
 
 MAP
   In Cyrodiil the map window shows Oblivion's paper map. Drag to move it, use the wheel or + and - to zoom. Places appear once you have been near
@@ -99,6 +101,8 @@ FOR MODDERS
     CYP_bandit_00 and so on    enemies, shared by many places
     CYP_guard_<home>_<kind>    soldiers of the Imperial Legion, who guard every city but Anvil
     CYP_captain_ebonheart, CYP_captain_waterfront   the captain, Marcus Vantinel, at either end of the journey
+    CYP_emperor_dead           global variable: 0 while the Emperor lives. After his death 1 at once, 2 after a day (the Imperial City knows), 3 after three (the
+                               council meets again), 4 after five (all cities), 5 after fourteen (everybody)
     CYP_here                   global variable, 1 while the player is in Cyrodiil. CYP_room_...: 1 while a room is rented
     CYO_<Oblivion name>        items and spells: Oblivion's editor ID (gloves end in _L and _R; a few are called CYO_key_<number> or CYO_s_<number>)
   The people also keep their names, faces and places, and so do the creatures. Their records are in CyrodiilNPCs.omwaddon: make it a master of

@@ -91,7 +91,7 @@ def sha(fn):
     return h.hexdigest()
 def inputs(C):
     n=C.need;return {'Oblivion.esm':n(C.OBLIVION,'Oblivion.esm'),'Oblivion - Meshes.bsa':n(C.OBLIVION,'Oblivion - Meshes.bsa'),'Oblivion - Textures - Compressed.bsa':n(C.OBLIVION,'Oblivion - Textures - Compressed.bsa'),
-     'Oblivion - Sounds.bsa':n(C.OBLIVION,'Oblivion - Sounds.bsa'),**{f:n(C.MORROWIND,f) for f in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm')},'Tamriel_Data.esm':n(C.TAMRIEL,'Tamriel_Data.esm'),'Cyr_Main.esm':n(C.CYRMAIN,'Cyr_Main.esm')}
+     'Oblivion - Sounds.bsa':n(C.OBLIVION,'Oblivion - Sounds.bsa'),**{f:n(C.MORROWIND,f) for f in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm','Morrowind.bsa')},'Tamriel_Data.esm':n(C.TAMRIEL,'Tamriel_Data.esm'),'Cyr_Main.esm':n(C.CYRMAIN,'Cyr_Main.esm')}
 def omw(C):
     try:return open(C.OPENMW+'/resources/version').readline().strip()
     except OSError:return 'unknown'

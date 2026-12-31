@@ -237,7 +237,7 @@ for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
             if p not in keep:os.remove(os.path.join(d,f))
     for d,_,_ in os.walk(config.BUILD+'/'+top,topdown=False):
         if not os.listdir(d):os.rmdir(d) # and the folders they leave empty
-read=json.load(open(config.WORK+'/meshes.json'));read[DEER.lower()]=config.READ[DEER.lower()];json.dump(read,open(config.WORK+'/meshes.json','w'),indent=0,sort_keys=True) # build.py checks this model too from now on
+read=json.load(open(config.WORK+'/meshes.json'));read.update({k.lower():config.READ[k.lower()] for k in(DEER,council.ROBE_MESH)});json.dump(read,open(config.WORK+'/meshes.json','w'),indent=0,sort_keys=True) # build.py checks these models too from now on
 json.dump(hashlib.sha1('\n'.join('%s %s'%(p,h) for p,_,h in done).encode()).hexdigest(),open(config.WORK+'/assets.json','w'))
 size=collections.Counter()
 for p,n,_ in done:size[p.split('\\')[0]]+=n

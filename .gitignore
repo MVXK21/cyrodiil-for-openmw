@@ -47,3 +47,4 @@ __pycache__/
 /tests/pacenone/
 /tests/sinksave/
 /tests/waking/
+/tests/busy/
