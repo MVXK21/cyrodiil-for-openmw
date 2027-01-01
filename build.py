@@ -119,7 +119,7 @@ def step(C,title,log,*cmd):
     s=p.stdout.decode('utf8','replace');log.write('##### %s\n%s\n'%(title,s));log.flush()
     if p.returncode:raise C.Problem('FAILED\n\n%s\nThe full log is in %s/build.log'%('\n'.join(s.strip().splitlines()[-12:]),C.WORK))
     print('%.0f s'%(time.time()-t))
-PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua','scripts/cyrodiil/map_data.lua','scripts/cyrodiil/places.lua','scripts/cyrodiil/levels.lua','scripts/cyrodiil/foes.lua','scripts/cyrodiil/stock.lua','scripts/cyrodiil/cities.lua','scripts/cyrodiil/roads_data.lua','scripts/cyrodiil/travelers_data.lua','scripts/cyrodiil/council_data.lua')
+PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua','scripts/cyrodiil/map_places.lua','scripts/NGLA/lands/cyrodiil/data.lua','scripts/NGLA/lands/cyrodiil/interiors.lua','scripts/cyrodiil/places.lua','scripts/cyrodiil/levels.lua','scripts/cyrodiil/foes.lua','scripts/cyrodiil/stock.lua','scripts/cyrodiil/cities.lua','scripts/cyrodiil/roads_data.lua','scripts/cyrodiil/travelers_data.lua','scripts/cyrodiil/council_data.lua')
 GEN='# Written by build.py profile. Changes made here are lost the next time it runs.\n'
 def profile(C):
     "For trying the mod out: a separate OpenMW profile with stock settings. New games start in Leyawiin. None of this is part of the mod."
@@ -166,7 +166,7 @@ def package():
     git('archive','--format=zip','--prefix='+n+'/','-o',fn,'HEAD')
     import zipfile
     names=[i.filename for i in zipfile.ZipFile(fn).infolist() if not i.is_dir()]
-    bad=[x for x in names if not re.search(r'(?i)\.(py|json|txt|md|ini|cfg|lua|omwscripts|yaml)$|/LICENSE$|/\.git\w+$|/examples/quest/\w+\.omwaddon$',x)]
+    bad=[x for x in names if not re.search(r'(?i)\.(py|json|txt|md|ini|cfg|lua|omwscripts|yaml)$|/LICENSE$|/\.git\w+$|/examples/quest/\w+\.omwaddon$|/src/mod/textures/cyrodiil/ngla/\w+/\w+\.png$',x)]
     if bad:os.remove(fn);raise SystemExit('These files do not belong in the download: '+', '.join(bad))
     print('%s\n%d files, %.1f MB, sha1 %s\nOffer this same file on every site.'%(fn,len(names),os.path.getsize(fn)/1e6,sha(fn)))
 def build(C,loose):
@@ -176,15 +176,16 @@ def build(C,loose):
     for f in(man,C.BUILD+'/README.txt'):
         if os.path.exists(f):os.remove(f) # only a finished build has them
     with open(C.WORK+'/build.log','w',encoding='utf8') as log:
-        step(C,'1/6 Reading the shapes of the buildings',log,'collide.py')
-        step(C,'2/6 Building the world (one to five minutes)',log,'build_trees.py')
-        step(C,'3/6 Making objects usable',log,'build_items.py')
-        step(C,'4/6 Placing people and creatures',log,'build_npcs.py')
-        step(C,'5/6 Opening the cities',log,'open_cities.py')
-        step(C,'6/6 Copying models, textures and sounds',log,'build_assets.py')
+        step(C,'1/7 Reading the shapes of the buildings',log,'collide.py')
+        step(C,'2/7 Building the world (one to five minutes)',log,'build_trees.py')
+        step(C,'3/7 Making objects usable',log,'build_items.py')
+        step(C,'4/7 Placing people and creatures',log,'build_npcs.py')
+        step(C,'5/7 Opening the cities',log,'open_cities.py')
+        step(C,'6/7 Copying models, textures and sounds',log,'build_assets.py')
+        step(C,'7/7 Painting the map',log,'build_map.py')
     import release
     shutil.copytree(ROOT+'/src/mod',C.BUILD,dirs_exist_ok=True)
-    out={f:(release.sha if f in release.FILES else sha)(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'))
+    out={f:(release.sha if f in release.FILES else sha)(C.BUILD+'/'+f) for f in PLUGINS};out['models, textures and sounds']=json.load(open(C.WORK+'/assets.json'));out['pictures of the map']=json.load(open(C.WORK+'/map.json'))
     out['handwritten scripts'],odd=handwritten(C)
     diff=[f for f in out if out[f]!=ref['outputs'].get(f)]+['files that are not part of the mod: '+', '.join(odd[:5])]*bool(odd);mark(C,not diff) # what counts is the result, not what it was made from
     json.dump({'release':ref['release'],'tested':tested,'inputs':got,'outputs':out,'python':sys.version.split()[0]},open(man,'w'),indent=1)

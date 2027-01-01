@@ -80,8 +80,13 @@ TALKING
   through Cyrodiil in the following two weeks.
 
 MAP
-  In Cyrodiil the map window shows Oblivion's paper map. Drag to move it, use the wheel or + and - to zoom. Places appear once you have been near
-  them; Options, Scripts, "Cyrodiil Map" shows all of them or switches this map off for another mod's. In Morrowind the usual map stays.
+  In Cyrodiil you have a map of the whole land, with search, tracking and a compass: the NGLA Map and Tracking Overhaul, built in.
+  M opens it, and a smaller one is in the inventory. Drag to move it, use the wheel to zoom. Click a place, or type its name into the search, to
+  track it: up to five at once, and the compass points the way, out of buildings too. A right click sets a pin of your own.
+  Options, Scripts, "Cyrodiil Map" has the settings, among them fast travel. It is off by default and then leads to places you have visited.
+  In Morrowind nothing changes. If you have the full NGLA and it knows Cyrodiil, it takes over and shows this map itself. NGLA 1.2.1 and older keep
+  to Morrowind; their compass is switched off while you are in Cyrodiil.
+  The compass is based on Horizontal Compass by Valcule, whose pictures are used with credit.
 
 FOR MODDERS
   CyrodiilWorld.esm is a TES4-format master. It holds Cyrodiil, its cities and every interior you can walk into. Oblivion's realms, the Shivering
@@ -116,7 +121,21 @@ FOR MODDERS
   Everybody belongs to a hidden faction named after their home, for use in dialogue: CYP_home_ and ImperialCity, Leyawiin, Bravil, Cheydinhal, Bruma,
   Chorrol, Skingrad, Kvatch, Anvil, Nibenay or Colovia (countryside east and west). Rank 1 teaches a skill, rank 2 keeps a shop. Our greetings are in
   "Greeting 7", so a quest greeting in 0 to 6 comes first.
-  A map mod can switch ours off with require('openmw.interfaces').CyrodiilMap.enable(false). Most countryside cells have no name, so move objects with
-  the cell itself, not its name: an empty name means Morrowind.
+  Members of a guild carry a mark besides, a local variable that dialogue can ask for. In the filters of a line choose "Local", the variable and "= 1":
+    CYP_mages      Mages Guild: the halls and the Arcane University, 90 people
+    CYP_fighters   Fighters Guild, 29
+    CYP_legion     Imperial Legion: 39 people with names, among them the captains of the guards, and the soldiers who guard every city but Anvil
+    CYP_temple     priests and healers of the Nine Divines, 31
+    CYP_moth       priests of the Ancestor Moth, 17
+  "Not Local" finds everybody else. Lua reads it with world.mwscript.getLocalScript(person). In OpenMW-CS the members are those with the script
+  CYP_mark_mages and so on. The marks are not Morrowind's factions: name the guild in commands like PCRaiseRank "Mages Guild", because without a name
+  they mean the faction of the speaker, which is their home.
+  To show the player where to go, a player script puts a mark on the map and the compass, and takes it away again:
+    require('openmw.interfaces').CyrodiilMap.mark{id='my_quest',name='Fort Nikel',x=-13572,y=66525}
+    require('openmw.interfaces').CyrodiilMap.unmark('my_quest')
+  color=util.color.rgb(...) is possible too. Only a script removes a mark; the same id again moves it. Global scripts send the player the events
+  CypMap_Mark, with the same table, and CypMap_Unmark, with the id. Names and coordinates of all places: scripts/NGLA/lands/cyrodiil/data.lua.
+  A map mod can switch ours off with CyrodiilMap.enable(false); marks then go on to the full NGLA if it is there.
+  Most countryside cells have no name, so move objects with the cell itself, not its name: an empty name means Morrowind.
   NOT permanent: grass (0xD00000-0xFFFFFF), and where plants stand. A plant that moves to another spot is a new plant.
   Only an official result has these numbers: see the top of this file, or the description of the two plugins.

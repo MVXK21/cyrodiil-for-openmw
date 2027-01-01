@@ -1,5 +1,5 @@
 {
- "release": "0.7.6-dev",
+ "release": "0.7.7-dev",
  "openmw": "0.51.0",
  "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
  "inputs": {
@@ -49,12 +49,14 @@
   }
  },
  "outputs": {
-  "CyrodiilWorld.esm": "e42f97dc76307be0e09722be7c7b22d07c0078fa",
-  "CyrodiilNPCs.omwaddon": "931bcef82cec00c1aa5b6fa617d9111e59a6fba2",
+  "CyrodiilWorld.esm": "c36b8cb8816c5d9a877af50bbb17cece5358ff96",
+  "CyrodiilNPCs.omwaddon": "2ad4e987828215007352a8d73dbefbd29e7b1091",
   "scripts/cyrodiil/spawns.lua": "e6725a4d4c913a34fa4c4bebef90c76e620db401",
   "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
   "scripts/cyrodiil/objects_data.lua": "2fcee4ba05e3988f4d2d22f29dccba4d6e8accb7",
-  "scripts/cyrodiil/map_data.lua": "b2dc22300a7a80f8c400b4b00df7151d99961aad",
+  "scripts/cyrodiil/map_places.lua": "a98ab7d4b13588b53034e084d65ffc97e6598d21",
+  "scripts/NGLA/lands/cyrodiil/data.lua": "d804554171663b9d73f10317aacbbad2226e70c2",
+  "scripts/NGLA/lands/cyrodiil/interiors.lua": "a2f1569349978120910c775a915c0a55bc5cfc14",
   "scripts/cyrodiil/places.lua": "6dc3038122d75ea6d80a6684f57c2659146c617c",
   "scripts/cyrodiil/levels.lua": "25bad5866821c8b5c96b61dc831a42581d3c667b",
   "scripts/cyrodiil/foes.lua": "9375ad9e6bc7be9f8530dccfe03cfd8feea4b375",
@@ -63,7 +65,8 @@
   "scripts/cyrodiil/roads_data.lua": "7037838e3cd25d6e0f2573fdb8d0b7c4c9ce0d11",
   "scripts/cyrodiil/travelers_data.lua": "8d545641ef2d1e4135cf5299ca737310827df3ed",
   "scripts/cyrodiil/council_data.lua": "dacb9803f93c1fd96cffdce744294a28cac230d2",
-  "models, textures and sounds": "c97b65efee70fd63235b47661a83a0e6542ff86b",
-  "handwritten scripts": "986c340a4b65887c727511e6a776c3e48596d5c2"
+  "models, textures and sounds": "13bd7a666c6bdd6e6f1cfa8e86648b1044e84724",
+  "pictures of the map": "f5787977c870de193f952f68c174e097b4420368",
+  "handwritten scripts": "423c95ce31365f9a4c52959a8fdf97c39471f68a"
  }
 }

@@ -17,4 +17,5 @@ GOOD TO KNOW
   - The people of the mod are created when the player first comes near, about two cells away. Before that, a script cannot find them.
   - Their IDs, names, faces and places are fixed. All are listed in the converter, data/numbers/cast.txt and spawns.txt.
   - Guards and enemies (CYP_bandit_07 ...) share one record in many places: lines for them are said by all of them.
+  - One line for a whole guild: ask for "Local CYP_mages = 1" (also CYP_fighters, CYP_legion, CYP_temple, CYP_moth). See README.txt of the mod.
   - Use a prefix of your own for new records. CYP_ belongs to the mod, CYX_ to this example.

@@ -6,7 +6,10 @@ GLOBAL: scripts/cyrodiil/objects.lua
 PLAYER: scripts/cyrodiil/objects_player.lua
 GLOBAL: scripts/cyrodiil/merchants.lua
 GLOBAL: scripts/cyrodiil/travel.lua
+MENU: scripts/cyrodiil/ngla/menu.lua
 PLAYER: scripts/cyrodiil/map.lua
+PLAYER: scripts/cyrodiil/ngla/compass.lua
+GLOBAL: scripts/cyrodiil/ngla/global.lua
 PLAYER: scripts/cyrodiil/talk.lua
 PLAYER: scripts/cyrodiil/guild.lua
 PLAYER: scripts/cyrodiil/arrival.lua

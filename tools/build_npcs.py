@@ -6,7 +6,7 @@ Who lives where is written down and does not change: data/numbers/cast.txt has t
 Only Oblivion actors, city worlds and pools missing from the lists are made up here, each with its own random numbers, so nobody depends on anybody
 else. "python build.py accept" then adds them to the lists."""
 import struct,random,re,collections,math,sys
-import tes3,tes4,config,reach,release,numbering,talk,travelers,council,foes
+import tes3,tes4,config,reach,release,numbering,talk,travelers,council,foes,guilds
 config.ready()
 from tes4 import z
 import json,hidden
@@ -90,6 +90,7 @@ def build(line):
     s+=[('NPCO',struct.pack('<i32s',1,k.encode())) for k in ITEMS['keys'].get(i,())]
     if job:s+=[('NPCS',struct.pack('32s',k.encode())) for k in job['spells']]
     if i=='CYP_Ocato':s=council.ocato(s)
+    if i in GUILD:s+=[('SCRI',guilds.script(GUILD[i]))]
     return tes3.rec('NPC_',s+[('AIDT',bytes(ai)),('AI_W',struct.pack('<hhB8sB',256 if fights else int(how),5,0,bytes([60,20,10,0,0,0,0,0]),1))]+([('DODT',struct.pack('<6f',*SHIP[i][0]))]+([('DNAM',SHIP[i][1].encode()+b'\0')] if SHIP[i][1] else []) if i in SHIP else []))
 def make(i,race,sex,wander):
     "A new person. The ID tells which Oblivion actor or spot they stand for."
@@ -294,7 +295,7 @@ for l in SPAWN:
         n='the '+re.search("(Mages|Fighters)",n)[1]+' Guild' if re.search("(Mages|Fighters)'? Guild",n) else 'the chapel' if 'Chapel' in n else n
         if n and not re.search('Castle|Palace|House$|Cabin|Sanctuary|Tower|Smithy|Cellar|Interior',n) or 'Boarding' in n:SHOPS.append((where[i],n,job['flags']))
 where.update({i:'ImperialCity' for i in SHIP if i not in GUIDES});HOME.update({i:talk.faction(h) for i,h in where.items()});print('homes',collections.Counter(where.values()),'nowhere',sorted(peaceful-set(where)))
-dress();print('robes',len(ROBE),collections.Counter(ROBE.values()));print('  who',{h:sum(where[i]==h for i in ROBE) for h in talk.HOMES})
+dress();GUILD=guilds.members(SPAWN,ref,B,peaceful,ROBE);print('guild marks',dict(collections.Counter(GUILD.values())));print('robes',len(ROBE),collections.Counter(ROBE.values()));print('  who',{h:sum(where[i]==h for i in ROBE) for h in talk.HOMES})
 # --- guards. Project Cyrodiil has only those of Anvil, who stand on every post in spawns.txt. In Anvil they stay; everywhere else a soldier of the Imperial Legion
 # takes the post (user, 25 December): the same sex and the same patrol, but armor, skills and faces of Morrowind's "Imperial Guard". They belong to their city like
 # everybody else. ID: CYP_guard_<home>_<the end of the replaced one's ID>
@@ -319,7 +320,7 @@ def soldier_for(place,i):
         stats=bytearray(dict(soldier)['NPDT']);stats[46]=0 # no rank at home: neither shopkeeper nor teacher
         new_={'NAME':me.encode()+b'\0','RNAM':race.encode()+b'\0','ANAM':talk.faction(h).encode()+b'\0','BNAM':head.encode()+b'\0','KNAM':hair.encode()+b'\0','NPDT':bytes(stats),'FLAG':struct.pack('<I',struct.unpack('<I',dict(soldier)['FLAG'])[0]&~1|sex),
          'AIDT':dict(soldier)['AIDT'][:5]+bytes(7),'AI_W':old['AI_W']} # like the man he stands in for: how far he walks
-        SOLDIERS[me]=tes3.rec('NPC_',[(a,new_.get(a,b)) for a,b in soldier])
+        SOLDIERS[me]=tes3.rec('NPC_',[(a,new_.get(a,b)) for a,b in soldier]+[('SCRI',guilds.script('legion'))])
     return me
 posts=collections.Counter()
 for k,l in sp.items():
@@ -393,7 +394,7 @@ with open(config.BUILD+'/scripts/cyrodiil/places.lua','w',encoding='utf8',newlin
     w('},\nnear={ -- for each temple, the interiors closest to it\n');[w("'%s',\n"%''.join('%06x'%c for c in sorted(TEMPLE) if TEMPLE[c]==k)) for k in range(len(SPOTS))];w('},\nrobes={ -- who wears a robe, for saves from before 0.7.3\n');[w("['%s']='%s',\n"%(i.lower(),r.lower())) for i,r in sorted(ROBE.items())];w('}}\nreturn P\n')
 TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);QUIET,quiet=talk.quiet();TALK+=QUIET;print('dialogue lines',lines,'that nobody says in Cyrodiil',quiet);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
 ENEMIES=foes.records(CAST,donor,foes_+good,grpof);foes.lua(config.BUILD+'/scripts/cyrodiil');print('human enemies',len(ENEMIES))
-recs=[build(l) for l in CAST]+ENEMIES+TRAV+travelers.classes()+council.records(donor)+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
+recs=guilds.records()+[build(l) for l in CAST]+ENEMIES+TRAV+travelers.classes()+council.records(donor)+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
 h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+1+len(TALK)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]

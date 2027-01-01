@@ -3,7 +3,7 @@
 **An open-world conversion of Cyrodiil for OpenMW, inspired by the First Pocket Guide to the Empire.**
 
 This is a converter. It turns your own copy of Oblivion into a normal mod folder for OpenMW: Cyrodiil as a playable land, planted and peopled with
-Tamriel Data and Project Cyrodiil, with ships from Ebonheart, shops, trainers, simple dialogue, usable things and Oblivion's map. There are no Oblivion quests. Nothing from any game or mod is included here.
+Tamriel Data and Project Cyrodiil, with ships from Ebonheart, shops, trainers, simple dialogue, usable things, and a map with search, tracking and compass. There are no Oblivion quests. Nothing from any game is included here, and from other mods only the pictures of the compass (see [License](#license)).
 
 The result is meant as a foundation. It is the same for everybody, fits into any load order, and leaves lighting, weather looks, fonts, textures
 and settings to the player's own mods.
@@ -42,7 +42,7 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 
 ## For developers
 - `python build.py package` packs the committed converter into the zip that is offered on every site
-- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, services of people and the map, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `palette.py` with `data/palette.json` which plant grows where
+- `tools/collide.py` building shapes, `build_trees.py` the world, `build_items.py` what the player can use, services of people, `build_npcs.py` people and creatures, `build_assets.py` Oblivion's models and textures, `build_map.py` paints the map of Cyrodiil and lists its places, `palette.py` with `data/palette.json` which plant grows where
 - `tools/reach.py` which worlds, interiors and records belong to Cyrodiil, `numbering.py` the permanent record numbers, `release.py` the official or unofficial mark
 - `examples/quest/` a small working quest for modders to copy
 - `data/numbers/` the lists behind those numbers, and the people and what stands where: append only, never sort or shorten them. `data/meshes.json` the Tamriel Data models the result depends on
@@ -53,9 +53,13 @@ release and says so; anything else is marked as unofficial. The test tools (`tes
 - `data/talk.txt` what people say, easy to read and to add to; `tools/talk.py` turns it into dialogue
 - `data/versions.json` tested game versions and the expected result; `treelift.json`, `treesize.json` measured plant heights (`tools/treebase.py`)
 - `src/mod/` handwritten scripts that go into the mod; `src/testprofile/` is only for the test profile
+- `src/mod/scripts/cyrodiil/ngla/` and its pictures are copies of the author's [NGLA Map and Tracking Overhaul](https://github.com/MVXK21/NGLA-Map-and-Tracking-Overhaul), made by `tools/sync_ngla.py`: change them there. Only `edition.lua` and `host.lua` belong here
 - `tools/unclip.py` finds every plant that runs through something built, and with `-fix` a cure for it (`data/unclip.json`); `tools/doors.py` does the same for doors hidden by a wall (`data/doors.json`)
 - `tests/audit.py` checks a finished mod folder without using any code of the converter; `tests/run.sh` runs the in-game tests, `tests/modlist.py` runs one inside a copy of a big mod list
 
 ## License
 [MIT](LICENSE), for everything in this repository: the converter, its scripts and the example quest. It does not cover the mod the converter makes,
 which contains data from Bethesda's Oblivion, nor Tamriel Data and Project Cyrodiil, which belong to their authors.
+
+The compass is based on *Horizontal Compass* by Valcule. Its pictures in `src/mod/textures/cyrodiil/ngla/compass/` are used with credit under Valcule's
+permissions, not under MIT. The map of Cyrodiil itself is never part of a download: the converter paints it from your own Oblivion, and it should not be shared either.

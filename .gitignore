@@ -49,3 +49,4 @@ __pycache__/
 /tests/waking/
 /tests/busy/
 /tests/jail*/
+/tests/marks/
