@@ -21,8 +21,8 @@ def content(path):
     if b is None and (e:=archives().get('meshes\\'+path.lower().replace('/','\\'))):
         with open(e[0],'rb') as f:f.seek(e[1]);b=f.read(e[2])
     return b
-def triangles(path):
-    "[(points, triangles)] of everything drawn, or None if there is no such model."
+def triangles(path,wood=False):
+    "[(points, triangles)] of everything drawn, or None if there is no such model. wood: only what has no see-through picture, so no leaves"
     b=content(path)
     if b is None:return None
     K=[] # every block starts with the name of its kind; a match inside data or text is caught by the count in the header
@@ -33,8 +33,8 @@ def triangles(path):
     if len(K)!=want:raise ValueError('%s: %d blocks found, %d expected'%(path,len(K),want))
     def head(o):
         l=struct.unpack_from('<I',b,o)[0];name=b[o+4:o+4+l];o+=12+l;f=struct.unpack_from('<H',b,o)[0];v=struct.unpack_from('<13f',b,o+2);o+=2+52+12
-        n=struct.unpack_from('<I',b,o)[0];o+=4+4*n;box=struct.unpack_from('<I',b,o)[0];o+=4+(64 if box else 0)
-        return f,(v[:3],v[3:12],v[12]),o,name
+        n=struct.unpack_from('<I',b,o)[0];leaf=any(0<=k<len(K) and K[k][0]=='NiAlphaProperty' for k in struct.unpack_from('<%di'%n,b,o+4));o+=4+4*n;box=struct.unpack_from('<I',b,o)[0];o+=4+(64 if box else 0)
+        return f,(v[:3],v[3:12],v[12]),o,leaf
     def join(P,T):
         (p,q,s),(t,r,u)=P,T
         return tuple(p[a]+s*sum(q[3*a+k]*t[k] for k in range(3)) for a in range(3)),tuple(sum(q[3*a+k]*r[3*k+c] for k in range(3)) for a in range(3) for c in range(3)),s*u
@@ -50,19 +50,19 @@ def triangles(path):
             for l in ln:q=struct.unpack_from('<%dH'%l,b,o);o+=2*l;tr+=[q[i:i+3] for i in range(l-2)]
         assert all(i<k for t in tr for i in t),path
         return v,tr
-    def go(i,P):
+    def go(i,P,leaf=False):
         t,o=K[i];seen.add(i)
         if t in('RootCollisionNode','AvoidNode'):return
-        f,T,o,_=head(o)
+        f,T,o,l=head(o);leaf=leaf or l
         if f&1:return
         T=join(P,T)
         if t in('NiTriShape','NiTriStrips'):
             d=struct.unpack_from('<i',b,o)[0]
-            if d>=0 and (g:=data(*K[d])):
+            if d>=0 and not(wood and leaf) and (g:=data(*K[d])):
                 p,q,s=T;v=g[0];out.append(([tuple(p[a]+s*(q[3*a]*v[j]+q[3*a+1]*v[j+1]+q[3*a+2]*v[j+2]) for a in range(3)) for j in range(0,len(v),3)],g[1]))
         elif t.endswith('Node') or t in('NiBSAnimationNode','NiBSParticleNode'):
             n=struct.unpack_from('<I',b,o)[0];kids=struct.unpack_from('<%di'%n,b,o+4)
             for c in kids:
-                if c>=0 and (K[c][0].endswith('Node') or K[c][0] in('NiTriShape','NiTriStrips')):go(c,P=T)
+                if c>=0 and (K[c][0].endswith('Node') or K[c][0] in('NiTriShape','NiTriStrips')):go(c,T,leaf)
     go(0,((0,0,0),IDENT[1],1.) )
     return out or None

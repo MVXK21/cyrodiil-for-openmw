@@ -1,5 +1,5 @@
 {
- "release": "0.7.5-dev",
+ "release": "0.7.6-dev",
  "openmw": "0.51.0",
  "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
  "inputs": {
@@ -35,6 +35,10 @@
    "version": "Game of the Year, English",
    "sha1": "b4c963cf7d9176736c309fba9ce62f063ea67cdc"
   },
+  "Bloodmoon.bsa": {
+   "version": "Game of the Year, English",
+   "sha1": "22c555c176d2797549cf49fd9220283acd23011d"
+  },
   "Tamriel_Data.esm": {
    "version": "26.08",
    "sha1": "b7985991f17c621c96eebae55cd77563599dc479"
@@ -45,19 +49,21 @@
   }
  },
  "outputs": {
-  "CyrodiilWorld.esm": "b4b12f1d60db6bed77004293f7c7e53d1002cd67",
-  "CyrodiilNPCs.omwaddon": "78cb196028bc4a1c8af068c07571273dfbd68380",
-  "scripts/cyrodiil/spawns.lua": "65b3bbce36b2b89383c9d465110b5d78a70e5e1d",
+  "CyrodiilWorld.esm": "e42f97dc76307be0e09722be7c7b22d07c0078fa",
+  "CyrodiilNPCs.omwaddon": "931bcef82cec00c1aa5b6fa617d9111e59a6fba2",
+  "scripts/cyrodiil/spawns.lua": "e6725a4d4c913a34fa4c4bebef90c76e620db401",
   "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
-  "scripts/cyrodiil/objects_data.lua": "792810aecfb7583f6ed66280b8006467551382d9",
+  "scripts/cyrodiil/objects_data.lua": "2fcee4ba05e3988f4d2d22f29dccba4d6e8accb7",
   "scripts/cyrodiil/map_data.lua": "b2dc22300a7a80f8c400b4b00df7151d99961aad",
   "scripts/cyrodiil/places.lua": "6dc3038122d75ea6d80a6684f57c2659146c617c",
   "scripts/cyrodiil/levels.lua": "25bad5866821c8b5c96b61dc831a42581d3c667b",
+  "scripts/cyrodiil/foes.lua": "9375ad9e6bc7be9f8530dccfe03cfd8feea4b375",
+  "scripts/cyrodiil/stock.lua": "5b78572dbc75becb1911ebc7d0e9ec0b41f14413",
   "scripts/cyrodiil/cities.lua": "fe8a91223fd1fbb1bf6665f5c1ab3e0b4d278612",
   "scripts/cyrodiil/roads_data.lua": "7037838e3cd25d6e0f2573fdb8d0b7c4c9ce0d11",
   "scripts/cyrodiil/travelers_data.lua": "8d545641ef2d1e4135cf5299ca737310827df3ed",
   "scripts/cyrodiil/council_data.lua": "dacb9803f93c1fd96cffdce744294a28cac230d2",
-  "models, textures and sounds": "9fd999c89f9784160231f1f4f57fcb4e7faa9db9",
-  "handwritten scripts": "27326990f79926cd671a74343b2fcfc1ad7fe108"
+  "models, textures and sounds": "c97b65efee70fd63235b47661a83a0e6542ff86b",
+  "handwritten scripts": "986c340a4b65887c727511e6a776c3e48596d5c2"
  }
 }

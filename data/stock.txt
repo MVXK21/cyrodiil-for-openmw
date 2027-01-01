@@ -1,0 +1,302 @@
+# What merchants have in stock, read by tools/stock.py (build_items.py).
+# pool NAME COUNT: how many of each thing. Then things: an ID; ID*N for N of them; ID@L from level L of the player on; %NAME everything in Oblivion's list of that name, each from the level on
+#   that it has there (%NAME@L: all from level L on); ~A:REGEX@L every plain piece of armor whose ID fits, without script and enchantment; W: weapons, C: clothes, without letter: anything.
+#   A pool whose name ends in _west or _east is used only in that half of Cyrodiil.
+# set NAME LEVEL: a full suit. The seller has the simplest, the best for the player's level, and one between.
+# trade NAME: core: always there. POOL*N: N different things out of a pool, drawn anew every three days. +SETS: suits of that kind.
+# seller NAME TRADE: who (Oblivion's editor ID), and then more things for this one alone.
+# Goods of Morrowind and of the Dunmer are in the pools dunmer...: common in Cheydinhal, a rare single piece elsewhere (user, 31 December).
+
+set heavy 1 ~A:^cyo_iron(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set heavy 1 ~A:^t_com_iron_(cuirass|greaves|boots|helm_open|pauldron|gaunt|brace|shield)
+set heavy 3 ~A:^cyo_steel(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set heavy 5 ~A:^t_com_steel_
+set heavy 10 ~A:^cyo_dwarven(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set heavy 15 ~A:^cyo_orcish(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set heavy 20 ~A:^cyo_ebony(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set light 1 ~A:^cyo_fur(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set light 2 ~A:^t_imp_studdedleather_
+set light 3 ~A:^cyo_leather(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set light 8 ~A:^cyo_chainmail(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set light 15 ~A:^cyo_mithril(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set light 18 ~A:^cyo_elven(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+set light 22 ~A:^cyo_glass(cuirass|greaves|boots|helmet|gauntlets_[lr]|shield)$
+
+pool heavy 1
+ %VendorArmorHeavy ~A:^t_com_iron_@1 ~A:^t_com_steel_@4 ~A:^t_imp_silver_@12
+pool heavy_west 1
+ ~A:^t_imp_coliron_@1 ~A:^t_imp_coliron1_@2 ~A:^t_imp_colsteel_@4 ~A:^t_imp_colsteel1_@6
+pool heavy_east 1
+ ~A:^t_imp_nibbronze_@2 ~A:^t_imp_chainmail_@4
+pool light 1
+ %VendorArmorLight ~A:^t_imp_studdedleather_@1
+pool light_west 1
+ ~A:^t_imp_colfur_@1 ~A:^t_imp_colleather_@1 ~A:^t_imp_colgoathide_@1 ~A:^t_imp_collamellar_@7
+pool light_east 1
+ ~A:^t_imp_newtscale_@1 ~A:^t_imp_chainmail_@4 ~A:^t_imp_dragonscale_@8
+pool blades 1
+ %VendorWeaponBlade ~W:^t_com_iron_(.*)(dagger|sword|saber|tanto|claymore)@1 ~W:^t_com_steel_(.*)(dagger|sword|saber|scimitar|knife|claymore)@3 ~W:^t_imp_silver_(.*)(dagger|sword|claymore)@7
+pool blunt 1
+ %VendorWeaponBlunt ~W:^t_com_iron_(.*)(mace|axe|hammer|star|club|staff|flail)@1 ~W:^t_com_steel_(.*)(mace|axe|hammer|star|club|flail)@3 ~W:^t_com_wood_(mace|club|staff)@1 ~W:^t_imp_silver_(.*)(mace|axe|hammer|star)@7
+pool spears 1
+ iron^spear steel^spear@3 iron^halberd steel^halberd@4 silver^spear@7
+pool bows 1
+ %VendorWeaponBow short^bow long^bow steel^longbow@3 steel^crossbow@3 t_com_wood_crossbow_01
+pool arrows 30
+ %VendorAmmo iron^arrow steel^arrow@3 silver^arrow@6 iron^bolt steel^bolt@3 silver^bolt@6
+pool thrown 15
+ iron^throwing^knife steel^throwing^knife@3 steel^throwing^star@3 steel^dart@4
+pool magicweapons 1
+ %VendorEnchantedWeapons
+pool magicarmor 1
+ %VendorEnchantedArmor
+pool smithtools 3
+ hammer_repair*12 repair_prongs*6 repair_journeyman_01@5 repair_master_01@15
+
+pool clothes_plain 1
+ %VendorClothingLow ~C:^t_com_cm_(shirt|pants|shoes|skirt|robe|belt) ~C:^common_(shirt|pants|shoes|skirt|robe|belt)_\d+$
+pool clothes_plain_west 1
+ ~C:^t_imp_cm_(shirt|pants|skirt|robe|shoes|ring|amulet)(col|colwest|colnorth)_
+pool clothes_plain_east 1
+ ~C:^t_imp_cm_(shirt|pants|skirt|robe|shoes|ring|amulet)nib_
+pool clothes_good 1
+ %VendorClothingMiddle ~C:^t_com_ep_(shirt|pants|shoes|skirt|robe|belt|glove) ~C:^expensive_(shirt|pants|shoes|skirt|robe|belt)_\d+$
+pool clothes_good_west 1
+ ~C:^t_imp_ep_(shirt|pants|skirt|robe|shoes|ring|amulet)(col|colwest)_
+pool clothes_good_east 1
+ ~C:^t_imp_ep_(shirt|pants|skirt|robe|shoes|ring|amulet)nib_
+pool clothes_fine 1
+ %VendorClothingUpper ~C:^t_com_et_(shirt|pants|shoes|skirt|robe) ~C:^extravagant_(shirt|pants|shoes|skirt|robe)_\d+$
+pool clothes_fine_west 1
+ ~C:^t_imp_et_(shirt|pants|skirt|robe)colwest_
+pool clothes_fine_east 1
+ ~C:^t_imp_et_(shirt|pants|skirt|robe)nib_
+pool jewelry 1
+ ~C:^cyo_jewelry(ring|amulet|necklace)[a-z0-9]*$ ~C:^(common|expensive|extravagant|exquisite)_(ring|amulet)_\d+$ ~C:^t_imp_(cm|ep|et)_(ring|amulet)
+pool gems 1
+ t_imp_goldgoblet_01 t_imp_goldbowl_01 t_imp_silverwarevase_01 t_imp_silverwarebottle_01 t_com_candlesticksilver_01 t_imp_silverwaredish_02 misc_imp_silverware_pitcher misc_imp_silverware_bowl t_imp_silverscales_01
+
+pool food 4
+ %VendorIngredientsFood t_ingfood_cheesecolovian_01 t_ingfood_breadcolovian_01 t_ingfood_breadcolovian_02 t_ingfood_fig_01 t_ingfood_fig_dried_01 t_ingfood_trinityfruit_01 t_ingfood_olives_01 t_ingfood_honey_01 t_ingfood_eggchicken_01 t_ingfood_meatchicken_01 t_ingfood_cookie_02 t_ingfood_cake_01*2 t_ingfood_fishlongfinfilet_01 t_ingfood_blueberry_01
+pool food_west 3
+ t_ingfood_lyco_01 t_ingfood_fishstrid_01 t_ingfood_fishleapertail_01 t_ingfood_siyat_02 t_ingcrea_stridentbirdegg_01 t_ingcrea_sturgeonmeat_01
+pool food_east 4
+ t_ingfood_rice_01 t_ingfood_fishslaughterdried_03 t_ingcrea_prawntail t_ingflor_turnip_01 t_ingcrea_tanthaegg_01
+pool spices 2
+ t_ingspice_oliveoil_01 t_ingspice_pepper_01 t_ingspice_curcuma_01 t_ingspice_cardamon_01 t_ingfood_vinegar_01 t_ingmine_salt_01*6 t_ingfood_flour_01*5
+pool drinks 4
+ %VendorAlcoholAll potion_cyro_brandy_01*2 potion_cyro_whiskey_01*2 t_imp_drink_winesweet t_imp_drink_winesour t_imp_drink_winefreeestat_01 t_imp_drink_cideraliyew_01 t_imp_drink_cherrybrandy_01*1
+pool drinks_west 2
+ t_imp_drink_aleakul_01*5 t_imp_drink_wineplallovin_01 t_imp_drink_wineblackhill_01 t_imp_drink_winesuriliebr_01 t_imp_drink_winetamikaclr_01 t_imp_drink_winerufinoclr_01 t_imp_drink_winebattle_01 t_rga_drink_abeceanrum_01
+pool drinks_east 3
+ t_imp_drink_ricebeermori_01*5 t_imp_drink_winetwinmoon_01 t_imp_drink_winewolfsbl_01 t_imp_drink_winesuriliebr_01
+pool drinks_far 1
+ t_bre_drink_winewayrest_01 t_bre_drink_liquorbreque_01 t_nor_drink_gjeche_01 t_nor_drink_fyrg_01 t_nor_drink_winereach_01 t_he_drink_wineisquel t_he_drink_beerhautoma t_rga_drink_cactuswine_01 t_rga_drink_soge_01 t_we_drink_pigmilkbeerjagga_01
+
+pool plants 5
+ %VendorIngredientsFlora t_ingflor_goldenrod_01 t_ingflor_mandrakeroot_01 t_ingflor_bloodlilyflower_01 t_ingflor_fennelseed_01 t_ingflor_stjahnswort_01 t_ingflor_thungleweed_01 t_ingflor_hyacinthnectar_01 t_ingflor_aloeverapulp_01 t_ingflor_peony_01 t_ingflor_elfcup_01 t_ingflor_marasbeads_01 t_ingflor_redcoral_01*2 t_ingflor_spiddal_01*2
+pool beasts 3
+ %VendorIngredientsCreature t_ingcrea_muskratfur_01 t_ingcrea_mothwingcyr_06 t_ingcrea_mothwingcyr_04 t_ingcrea_butterflywingcyr_01 t_ingcrea_butterflywingcyr_05 t_ingcrea_newtscales_01 t_ingcrea_frogeye_01 t_ingcrea_goldtanthabeak_01 t_ingcrea_alphynclaw_01 t_ingcrea_bosmerbeeswax_01 t_ingcrea_lamiahair_01@5
+pool minerals 2
+ %VendorIngredientsRare t_ingmine_charcoal_01*5 t_ingmine_realgar_01 t_ingmine_rockcrystal_01 t_ingmine_malouchite_01*1 ingred_frost_salts_01*1@5 ingred_dreugh_wax_01*1@5 t_ingcrea_bezoarstone_01*1@8 t_ingcrea_minotaurhorn_01*1@10
+pool apparatus 1
+ %VendorAlchemyEquipment
+pool potions_weak 3
+ %VendorPotionsWeak cyo_potioncurepoison cyo_potioncuredisease
+pool potions 2
+ %VendorPotionsStandard
+pool potions_strong 1
+ %VendorPotionsStrong
+pool poisons 2
+ ~^cyo_potion(damage|drain|burden|silence)[a-z0-9]*$ cyo_potioncurepoison cyo_potioncureparlaysis cyo_potionskooma
+pool scrolls 2
+ %VendorScroll1Novice
+pool scrolls_better 1
+ %VendorScroll2Apprentice
+pool soulgems 1
+ %VendorSoulGem
+pool staffs 1
+ %LL1LootStaff0Lesser100@1 %LL1LootStaff1Normal100 %LL1LootStaff2Greater100
+pool canes 1
+ t_imp_cane_m t_imp_cane_r wooden^staff
+pool books 1
+ %VendorBooksCommon bk_briefhistoryempire1 bk_briefhistoryempire2 bk_briefhistoryempire3 bk_briefhistoryempire4 bk_firmament bk_varietiesoffaithintheempire bk_onoblivion bk_easternprovincesimpartial bk_childrenofthesky bk_truenatureoforcs t_bk_pocketguide1pc t_bk_imperialproverbspc t_bk_beforeagesofmanpc t_bk_imperialkitchenpc_v1 t_bk_imperialkitchenpc_v2 t_bk_1000spiritsoldcyrodpc t_bk_industriessloadsoappc t_bk_industriesrivermenpc t_bk_onhammerfell t_bk_historysecondempirepc t_bk_tencommandmentspc t_bk_shorthistoryempirespc t_bk_armiesoftheusurperpc t_bk_hagiographaemperorsaintspc t_bk_manualofarmspc t_bk_manualofarmorpc t_bk_properlockdesignpc t_bk_aetherialephemerispc t_bk_iniquitiescurrenterapc
+pool books_rare 1
+ %VendorBooksRare t_bk_battlesancretorpc t_bk_ayleidruinspc t_bk_rislavtherighteouspc t_bk_remanadapc t_bk_ayleidinscriptionspc t_bk_middledawnpc t_bk_knightsoftheninepc t_bk_mysticpathemperorpc t_bk_belharzaretapc_v1 t_bk_belharzaretapc_v2 t_bk_ayleidcitiesvalenwoodpc t_bk_lilyofdibellashotn
+pool books_west 1
+ t_bk_colovianmythartheimpc_v1 t_bk_colovianmythartheimpc_v2 t_bk_colovianmythartheimpc_v3 t_bk_hagiographastridentcoastpc t_bk_memoriesofwesthighlandspc t_bk_ghostsonthestridpc
+pool paper 5
+ sc_paper^plain t_sc_blank
+
+pool household 2
+ misc_com_bucket_01 misc_com_bucket_metal misc_com_broom_01 misc_com_basket_01 misc_com_basket_02 t_com_brush_01 t_com_soap_01*4 misc_shears_01 misc_spool_01 misc_rollingpin_01 t_com_cuttingboard_01 misc_com_iron_ladle t_com_ironpot_01 t_com_ironpot_02 t_com_frypan_01 t_com_copperkettle_01*1 t_com_copperpot_01*1 t_com_hourglass_01*1 t_imp_card_deck_01*1 t_imp_card_deck_02*1 t_com_dice_01 t_com_pipe_01*1 t_imp_lute_01*1 t_imp_clothbolt_01*1 t_imp_clothbolt_02*1 t_imp_clothbolt_03*1 t_com_hammer_04 t_com_saw_01*1 t_com_nails_01*10 t_com_corkscrew misc_de_fishing_pole*1 t_com_scalesbrass_01*1 misc_com_wood_cup_02*4 misc_com_wood_bowl_01*4 misc_com_tankard_01*4 t_imp_carvedwoodbowl_01 t_imp_carvedwoodtray_01*1 t_imp_scrollcase_01 t_com_candlestickiron_01 t_com_candlestickpewter_01 t_com_compass_01*1@5 t_com_spyglass01*1@5
+pool household_west 3
+ t_imp_colclaypot_01 t_imp_colclaybowl_01 t_imp_colclaybottle_01 t_imp_colclaypot_02 t_imp_colclaycup_01 t_imp_colclayplate_01 t_imp_colclayplatter_01 t_imp_colpipecob_01
+pool household_east 1
+ t_imp_silkbolt_01 t_imp_silkbolt_03 t_imp_silkbolt_05 t_imp_pillowsatinblack_01 t_imp_pillowvelvetred_01 t_imp_drum_02
+pool lights 2
+ light_com_lantern_01_128 light_com_lantern_02_128 light_com_candle_01_64 light_com_candle_02_64 light_com_candle_05_64
+pool lights_west 2
+ t_imp_var_collantern05_128 t_imp_var_collantern03_128 t_imp_var_collantern02_128 t_imp_var_collantern04_128
+pool farmtools 1
+ ~W:^t_com_farm_ ~W:^t_com_var_(knife|cleaver|hatchet)
+pool picks 4
+ pick_apprentice_01*10 pick_journeyman_01@5 pick_master*2@12 probe_apprentice_01*6 probe_journeyman_01*3@5 probe_bent
+pool shady 1
+ ~^cyo_potion(invisibility|chameleon|nighteye)[a-z0-9]*$ cyo_potionskooma*2 t_com_subst_perfume_02 t_imp_subst_siyatcigar_01*4 ingred_moon_sugar_01*3 t_com_skoomapipe_01 iron^dagger steel^dagger
+
+pool dunmer_drinks 4
+ potion_local_brew_01 potion_local_liquor_01 potion_comberry_brandy_01 potion_comberry_wine_01
+pool dunmer_food 4
+ ingred_kwama_cuttle_01*2 food_kwama_egg_01 food_kwama_egg_02*2 ingred_scuttle_01 ingred_ash_yam_01 ingred_saltrice_01 ingred_comberry_01 ingred_marshmerrow_01 ingred_wickwheat_01 ingred_hackle-lo_leaf_01 ingred_crab_meat_01 ingred_scathecraw_01
+pool dunmer_goods 1
+ misc_de_bowl_redware_01*3 misc_de_pot_redware_01 misc_de_pot_redware_02 misc_de_pitcher_01 misc_de_lute_01 misc_de_drum_01 misc_de_cloth10 light_de_lantern_02 light_de_lantern_06 t_de_scales_02 misc_de_goblet_01*2 misc_de_basket_01
+pool dunmer_clothes 1
+ ~C:^t_de_cm_(shirt|pants|skirt|robe)_ ~C:^t_de_ep_(shirt|pants|skirt|robe)_
+pool dunmer_armor 1
+ ~A:^chitin_(cuirass|greaves|boots|helmet|helm|shield|towershield|pauldron|glove|gauntlet|guantlet)@1 ~A:^chitin^ ~A:^netch_leather_@1 ~A:^bonemold_(cuirass|greaves|boots|helm|shield|towershield|pauldron|bracer)@6 ~A:^t_de_guarskin_@1
+pool dunmer_weapons 1
+ chitin^club chitin^dagger chitin^shortsword chitin^spear chitin^war^axe chitin^short^bow chitin^arrow*25 chitin^throwing^star*15
+
+trade armorer_heavy +heavy
+ core torch*6 hammer_repair*20 repair_prongs*6
+ heavy*8 heavy_west*6 heavy_east*6 blunt*3 blades*2 smithtools*1 household*1
+trade armorer_light +light
+ core torch*6 hammer_repair*20 repair_prongs*6
+ light*8 light_west*6 light_east*6 blades*3 bows*1 arrows*1 smithtools*1
+trade armorer +heavy +light
+ core torch*6 hammer_repair*20 repair_prongs*6
+ heavy*3 light*3 heavy_west*2 light_west*2 heavy_east*2 light_east*2 magicarmor*3
+trade smith +heavy
+ core torch*6 hammer_repair*20 iron^longsword iron^dagger iron^mace iron^war^axe iron^arrow*40
+ light*6 light_west*3 light_east*3 blades*5 blunt*5 spears*1 bows*1 arrows*1 smithtools*1
+trade blades
+ core torch*6 hammer_repair*20 iron^dagger iron^shortsword iron^longsword iron^broadsword iron^claymore iron^saber iron^arrow*40
+ blades*18 spears*2 thrown*2 bows*1 arrows*2 magicweapons*2 smithtools*1
+trade blunt
+ core torch*6 hammer_repair*20 iron^club iron^mace iron^warhammer iron^war^axe iron^battle^axe iron^arrow*40
+ blunt*19 spears*2 thrown*1 arrows*2 magicweapons*2 smithtools*1
+trade weapons
+ core torch*6 hammer_repair*20 iron^dagger iron^longsword iron^mace iron^war^axe iron^arrow*40
+ blades*10 blunt*10 spears*2 bows*2 arrows*2 thrown*1 magicweapons*2 smithtools*1
+trade archer
+ core torch*6 hammer_repair*10 iron^arrow*80 iron^bolt*60 short^bow long^bow t_com_wood_crossbow_01 steel^crossbow
+ bows*7 arrows*6 thrown*4 blades*6 light*5 light_east*4 light_west*4 smithtools*1
+trade general
+ core torch*8 hammer_repair*12 iron^arrow*30 misc_quill*2 misc_inkwell*2 sc_paper^plain*6 t_com_rope_01*3 light_com_lantern_01_128*2 misc_com_bucket_01*2 iron^dagger
+ household*8 household_west*3 household_east*2 lights*1 farmtools*3 food*5 drinks*2 clothes_plain*5 clothes_good*2 clothes_plain_west*2 clothes_plain_east*2 books*3 scrolls*3 potions_weak*4 plants*2 blades*2 blunt*1 light*3 heavy*1 picks*2 jewelry*1 arrows*1
+trade tailor
+ core cyo_lowershirt01 cyo_lowerpants01 cyo_lowershoes01
+ clothes_plain*6 clothes_plain_west*3 clothes_plain_east*3 clothes_good*9 clothes_good_west*3 clothes_good_east*3 clothes_fine*10 clothes_fine_west*3 clothes_fine_east*3 jewelry*2
+trade jeweler
+ core
+ jewelry*30 gems*6 clothes_fine*3 household_east*2
+trade books
+ core
+ books*36 books_west*3 books_rare*7
+trade scribe
+ core
+ scrolls*16 scrolls_better*8 books*10 books_rare*6 paper*2
+trade alchemist
+ core cyo_mortarpestle cyo_alembic cyo_calcinator cyo_retort cyo_potioncuredisease*5 cyo_potioncurepoison*5
+ potions_weak*12 potions*14 potions_strong*4 plants*12 beasts*5 minerals*3
+trade herbalist
+ core cyo_mortarpestle cyo_alembic cyo_calcinator cyo_retort
+ plants*24 beasts*12 minerals*5 spices*2 potions_weak*4 potions*2
+trade cellar
+ core cyo_mortarpestle cyo_alembic cyo_calcinator cyo_retort
+ potions_weak*5 potions*8 potions_strong*6 plants*18 beasts*4 drinks*3
+trade poisoner
+ core cyo_potionskooma*3
+ poisons*8 potions*6 shady*6 plants*6 drinks*4 apparatus*1
+trade spells
+ core
+ scrolls*24 scrolls_better*8 soulgems*14 staffs*4 jewelry*2
+trade magewares
+ core cyo_mortarpestle cyo_alembic cyo_calcinator cyo_retort
+ potions_weak*8 potions*8 scrolls*8 soulgems*8 plants*10 beasts*4 minerals*2
+trade healer
+ core cyo_potioncuredisease*5 cyo_potioncurepoison*5
+ potions_weak*14 potions*16 potions_strong*6 scrolls*8
+trade staffs
+ core
+ staffs*24 canes*3 magicweapons*3 jewelry*3 scrolls*4
+trade fence
+ core pick_apprentice_01*25 probe_apprentice_01*10 torch*5 cyo_book4rarecharterthievesguild
+ light*8 light_east*3 light_west*3 blades*7 bows*1 arrows*3 picks*4 jewelry*5 shady*4 thrown*2 gems*2
+trade skooma
+ core cyo_potionskooma*8 ingred_moon_sugar_01*5 t_com_skoomapipe_01*2
+ shady*6 drinks*4 picks*2 blades*2 poisons*3 household*3
+trade inn
+ core t_ingfood_bread_01*4 cyo_cheesewedge*3 cyo_drinkale*6
+ food*9 food_west*2 food_east*2 drinks*6 drinks_west*3 drinks_east*3 drinks_far*1
+
+seller varnado armorer_heavy
+seller olfand armorer_heavy
+seller marorufus armorer_light
+seller tertiaviducia armorer_light dunmer_armor*6 dunmer_weapons*3
+seller viatoraccius armorer
+seller agnetethepickled smith
+seller enilroth smith
+seller varelmorvayn smith
+seller sabinelaul smith
+seller rasheda smith
+seller tadrosehelas smith
+seller fjotreid weapons
+seller batulgrasharob weapons
+seller tunzeeus blades
+seller rohssan blades
+seller urbulgroorkulg blunt
+seller daenlin archer
+seller borbagrauzgash general dunmer_goods*6 dunmer_food*5 dunmer_drinks*3 dunmer_clothes*5 dunmer_armor*2 dunmer_weapons*2
+seller magragronaybek general dunmer_goods*6 dunmer_food*5 dunmer_drinks*3 dunmer_clothes*5 dunmer_armor*2 dunmer_weapons*2
+seller elsynia general
+seller gundalas general
+seller gunder general
+seller jensine general
+seller karinnarre general
+seller nilawen general
+seller norbertlelles general
+seller seedneeus general
+seller sergiusverus general
+seller suurootan general
+seller tertullianverus general
+seller thoronir general
+seller etiramoslin general
+seller skjorta tailor
+seller palonirya tailor
+seller hamlofredtooth jeweler
+seller estellerenoit books
+seller phintias books
+seller machna books
+seller bugakgrobol scribe
+seller claudetteperrick alchemist
+seller falanuhlaalu alchemist
+seller sigrid alchemist
+seller juliennefanis herbalist
+seller ogiergeorick herbalist
+seller sinderion cellar
+seller engorm poisoner
+seller shadysam poisoner
+seller ungarion spells
+seller edgarvautrine spells
+seller calindil spells
+seller rindir staffs
+seller eilonwy magewares
+seller trevaia healer
+seller alvesuvenim magewares
+seller angalmo magewares
+seller selenaorania herbalist
+seller ardaline herbalist
+seller felenrelas herbalist
+seller mraajdar fence
+seller darjee fence
+seller fathisules fence
+seller lucianagalena fence
+seller ongartheworldweary fence
+seller orrin smith shady*2 picks*2
+seller nordinor skooma
+seller derveraromalen inn dunmer_drinks*4 dunmer_food*6
+seller marianaancharia inn dunmer_drinks*2 dunmer_food*2
+# everybody else who sells food or drink
+seller * inn

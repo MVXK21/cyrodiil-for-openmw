@@ -520,6 +520,67 @@ for g,l in over.items():
 # With the tested files every entry fits. With others some plants stand elsewhere; the rest still helps, and build.py marks the result as unofficial.
 if stale or todo_:print('NOTE: the planting has changed,',stale+len(todo_),'entries of data/unclip.json do not fit. Developers: put {} into it, build, run unclip.py with -fix, build again')
 print('plants kept out of walls',len(UNCLIP),'of them left out',sum(len(v)<3 for v in UNCLIP.values()))
+# Every foot goes into the ground: on slopes one side of a wide trunk or a root hung in the air, a few models have their origin elsewhere than expected, and leaning palms ran through a rise of the
+# ground. See ground.py: such a plant is lowered, turned, or replaced by a straight one. Its number, spot and size stay, and so does every plant that stands well. After unclip.json, whose cures count.
+import ground
+_land={}
+def soilat(w):
+    def h(x,y):
+        g=(math.floor(x/4096),math.floor(y/4096));k=(w if w in OFFW else TAM,g)
+        if k not in _land:
+            l=soil.get((w,g)) if w in OFFW else None
+            if w not in OFFW and g in landrec and b'VHGT' in landrec[g].d():
+                v=landrec[g].d()[b'VHGT'];q=struct.unpack_from('<f',v)[0];dl=struct.unpack_from('<1089b',v,4);l=[]
+                for row in range(33):
+                    q+=dl[row*33];c=q;l.append([c*8])
+                    for n in range(1,33):c+=dl[row*33+n];l[-1].append(c*8)
+            _land[k]=l
+        l=_land[k]
+        if not l:return None
+        fx,fy=(x-g[0]*4096)/128,(y-g[1]*4096)/128;i,j=min(31,int(fx)),min(31,int(fy));u,v=fx-i,fy-j
+        return (l[j][i]*(1-u)+l[j][i+1]*u)*(1-v)+(l[j+1][i]*(1-u)+l[j+1][i+1]*u)*v
+    return h
+under=collections.defaultdict(list) # what may carry a tree that stands higher than the soil
+for r in R:
+    if r.type=='REFR' and r.world==TAM and r.id not in GONE:
+        d=r.d();t=B.get(struct.unpack('<I',d[b'NAME'])[0]);m=z(t.d().get(b'MODL',b'')).lower() if t and t.type in('STAT','ACTI') else ''
+        if re.match('rocks|architecture|dungeons|landscape',m):p=struct.unpack('<6f',d[b'DATA']);under[int(p[0]//4096),int(p[1]//4096)].append((m,p,struct.unpack('<f',d[b'XSCL'])[0] if b'XSCL' in d else 1.))
+def carried(x,y,foot):
+    "the highest rock or wall there that can carry a tree with its foot at this height, or None"
+    best=None;a,c=int(x//4096),int(y//4096)
+    for i in(a-1,a,a+1):
+        for j in(c-1,c,c+1):
+            for m,p,k in under.get((i,j),()):
+                if math.dist(p[:2],(x,y))<3500*max(k,1) and (t:=pave.Paving.hit(pave.flats(m),collide.rot(*p[3:]),p[:3],k,x,y,foot-120)) is not None and t<=foot+70:best=max(t,best or t)
+    return best
+STRAIGHT=lambda m:['t_sky_flora_treepine3snow_01'] if 'snow' in m else ['t_sky_flora_treepine3_01'] if 'pine' in m else ['t_cyr_floragc_treepalm_02','t_cyr_floragc_treepalm_05']
+sat=collections.Counter();bushy=re.compile('bush_|shrub|fern|bushpine|treebush')
+for (w,c_,_g),l in over.items():
+    if w not in TAMKIDS and w not in OFFW:continue
+    ht_=soilat(w)
+    for n,raw in enumerate(l):
+        i=struct.unpack_from('<I',raw,12)[0];d=dict(tes4.subs(raw[20:]));m=plantname.get(struct.unpack('<I',d[b'NAME'])[0])
+        if i>=numbering.GRASS or m not in LIFT:continue
+        p=struct.unpack('<6f',d[b'DATA']);s_=struct.unpack('<f',d[b'XSCL'])[0];h=ht_(p[0],p[1])
+        if h is None:continue
+        q=p[2];v=q-LIFT[m]*s_-h
+        if v>15:
+            if w!=TAM or (top:=carried(p[0],p[1],q-LIFT[m]*s_)) is not None:
+                sat['on rocks, walls or in planters']+=1
+                if w!=TAM or bushy.search(m):continue
+                f0=q-LIFT[m]*s_;F,_,tall=ground.foot(model[m]);off=ground.gap(lambda a,c:max(ht_(a,c) or -1e9,-1e9 if (t:=carried(a,c,f0)) is None else t),F,p[0],p[1],q,s_,p[5])
+                if off<=0:continue
+                sat['of these lowered']+=1;c=dict(d);c[b'DATA']=struct.pack('<6f',p[0],p[1],FINE(q-min(off+ground.DEEP,.14*tall*s_+20)),*p[3:]) # at most as deep as on slopes: it may stand at the very edge
+                l[n]=rec(b'REFR',i,b''.join(sr(a,c.get(a,b_)) for a,b_ in tes4.subs(raw[20:])),struct.unpack_from('<I',raw,8)[0]);continue
+            q=h+LIFT[m]*s_;sat['hung above the soil']+=1
+        f=ground.sit(ht_,model,m,p[0],p[1],q,s_,p[5],LIFT,bool(bushy.search(m)),STRAIGHT(m))
+        if f and i in UNCLIP and f[4].startswith(('turned','replaced')):l[n]=b'';GONE.add(i);sat['left out, between a wall and a slope']+=1;continue # either it runs through the wall or through the ground
+        if f:sat[f[4]]+=1
+        elif q==p[2]:continue
+        m2,q2,s2,yaw=f[:4] if f else(m,q,s_,p[5]);new_={b'NAME':struct.pack('<I',stat(m2)),b'DATA':struct.pack('<6f',p[0],p[1],FINE(q2),0,0,yaw),b'XSCL':struct.pack('<f',s2)}
+        l[n]=rec(b'REFR',i,b''.join(sr(a,new_.get(a,b_)) for a,b_ in tes4.subs(raw[20:])),struct.unpack_from('<I',raw,8)[0])
+    l[:]=[r for r in l if r]
+pave.save();print('feet put into the ground',dict(sat))
 swap={};extra=collections.defaultdict(list)
 for (w,c,g),l in over.items():
     for r in l:
@@ -554,6 +615,9 @@ for r in R:
         t=B.get(struct.unpack('<I',r.d()[b'NAME'])[0])
         if t and t.type in('ACTI','LIGH','STAT') and z(t.d().get(b'MODL',b'')).lower().startswith('fire\\fireopen'):flames.add(r.id)
 GONE|=flames;print('flames put out in Kvatch',len(flames))
+# The spectators in the Arena are models that OpenMW cannot move. The Arena is an empty venue (see VENUE in build_npcs.py).
+crowd={r.id for r in R if r.type=='REFR' and r.id not in GONE and (t:=B.get(struct.unpack('<I',r.d()[b'NAME'])[0])) and 'arenaspectator' in z(t.d().get(b'MODL',b'')).lower()}
+GONE|=crowd;print('spectators taken out of the Arena',len(crowd))
 # Doors that a wall hides from whoever wants to open them come forward a little, and cobwebs across doors go: see doors.py. Done after the planting, which keeps clear of
 # the places where the doors were.
 DOORS=json.load(open(config.DATA+'/doors.json'));moved={int(i,16):v for i,v in DOORS['shift'].items()};GONE|={int(i,16) for i in DOORS['webs']}

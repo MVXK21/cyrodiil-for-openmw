@@ -6,7 +6,7 @@ Who lives where is written down and does not change: data/numbers/cast.txt has t
 Only Oblivion actors, city worlds and pools missing from the lists are made up here, each with its own random numbers, so nobody depends on anybody
 else. "python build.py accept" then adds them to the lists."""
 import struct,random,re,collections,math,sys
-import tes3,tes4,config,reach,release,numbering,talk,travelers,council
+import tes3,tes4,config,reach,release,numbering,talk,travelers,council,foes
 config.ready()
 from tes4 import z
 import json,hidden
@@ -26,9 +26,9 @@ def grpof(r):
     return r
 by=collections.defaultdict(list)
 for p in good:by[grpof(p['race']),p['sex']].append(p)
-foes=[p for p in pc if not p['guard'] and re.search(r'_D_|pirate|bandit|smuggl|necro',p['id']+p['cls'],re.I)]
+foes_=[p for p in pc if not p['guard'] and re.search(r'_D_|pirate|bandit|smuggl|necro',p['id']+p['cls'],re.I)]
 MAGE=re.compile('mage|sorc|witch|necro|warlock|heal|priest|conj|battle',re.I)
-print('foes',len(foes),'mages',sum(bool(MAGE.search(p['cls'])) for p in foes+good));print('donors',{k:len(v) for k,v in by.items() if len(v)>3})
+print('foes',len(foes_),'mages',sum(bool(MAGE.search(p['cls'])) for p in foes_+good));print('donors',{k:len(v) for k,v in by.items() if len(v)>3})
 RM={'HighElf':'High Elf','DarkElf':'Dark Elf','WoodElf':'Wood Elf'}
 CAST=numbering.lines('cast');SPAWN=numbering.lines('spawns');used={p['name'] for p in pc}|{l.split('|')[1] for l in CAST};recs=[]
 donor={p['id']:p for p in pc}
@@ -76,11 +76,12 @@ def build(line):
     i,nm,a,b,how=line.split('|')
     if not(a in donor and b in donor):raise SystemExit('%s is made from %s and %s, but Project Cyrodiil no longer has both'%(i,a,b))
     a,b=donor[a],donor[b];g=a['g'];fights=how=='fights';ai=bytearray(b['g']['AIDT']);ai[2]=90 if fights else 30;job=ITEMS['services'].get(i.lower());ai[8:12]=struct.pack('<I',job['flags'] if job else 0)
+    if job and job['flags']&0x3dff:ai[4]=100 # whoever has something to sell reports a thief
     stats,flag=b['g']['NPDT'],struct.unpack('<I',g['FLAG'])[0]
     if job: # all numbers written out: people whose numbers the game works out get their services from their class
         flag&=~0x10;at=job['attributes'];lv=job['level'] or max(1,struct.unpack_from('<h',stats)[0])
         stats=struct.pack('<h8B27BxHHHBBBxi',lv,*at,*job['skills'],job['health'],job['magicka'],job['fatigue'],50,0,0,job['gold']);assert len(stats)==52
-    stats=bytearray(stats);stats[46 if len(stats)==52 else 4]=job_rank(job);stats=bytes(stats) # rank at home, see talk.py
+    stats=bytearray(foes.health(stats));stats[46 if len(stats)==52 else 4]=job_rank(job);stats=bytes(stats) # rank at home, see talk.py
     s=[('NAME',i.encode()+b'\0')]+([('MODL',g['MODL'])] if 'MODL' in g else [])
     s+=[('FNAM',nm.encode('cp1252')+b'\0'),('RNAM',g['RNAM']),('CNAM',b['g']['CNAM']),('ANAM',HOME.get(i,'').encode()+b'\0'),('BNAM',g['BNAM']),('KNAM',g['KNAM']),('NPDT',stats),('FLAG',struct.pack('<I',flag))]
     s+=[('NPCO',c) for t,c in b['s'] if t=='NPCO' and not re.match(rb'(?i).{4}(pc_|.*key|.*note)',c)]
@@ -108,7 +109,7 @@ HP={r:[l.split('|')[0] for l in CAST if re.match('CYP_%s_\\d+\\|'%r,l)] for r in
 for role,n in HN.items(): # shared pools: fighters, mages, vampires
     while len(HP[role])<n:
         i='CYP_%s_%02d'%(role,len(HP[role]));seed(i);mage=role in('necromancer','conjurer')
-        b=rnd.choice([p for p in foes+good if bool(MAGE.search(p['cls']))==mage and (mage or p in foes or re.search('warrior|rogue|archer|knight|barbarian|scout',p['cls'],re.I))])
+        b=rnd.choice([p for p in foes_+good if bool(MAGE.search(p['cls']))==mage and (mage or p in foes_ or re.search('warrior|rogue|archer|knight|barbarian|scout',p['cls'],re.I))])
         a=rnd.choice([p for p in by[grpof(b['race']),b['sex']] or [b] if p['race']==b['race']] or [b]);CAST.append('%s|%s|%s|%s|fights'%(i,role.capitalize(),a['id'],b['id']));HP[role].append(i)
 def hostile(role):return rnd.choice(HP[role])
 guards=[p['id'] for p in pc if re.match(r'PC_m1_Guard_(SC|Gst|Cha)_[MF][SW]$',p['id'])]
@@ -254,6 +255,9 @@ for l in SPAWN:
 for k in [k for k in sp if ':' in k and 'Kvatch' in wn[int(k[:6],16)]]:
     if any(e[0] not in DAE and 'Dremora' not in e[0] for e in sp[k]):raise SystemExit('somebody else lives in the streets of Kvatch: '+k)
     print('kept out of Kvatch',k,[e[0] for e in sp.pop(k)])
+# Nobody in the Arena, neither on the old floor nor on the new one: it is an empty venue for other modders (user, 31 December). The Bloodworks below keep their people.
+VENUE=(0x01c60f,0x091b46)
+for c in VENUE:print('kept out of the Arena',[e[0] for e in sp.pop('%06x'%c,())])
 # --- where everybody lives: the nearest city by the doors, else the country east or west
 node=lambda r:r.world or r.cell;near=collections.defaultdict(list);home={}
 CITYOF={w:('ImperialCity' if n.startswith('IC') else 'Kvatch' if 'Kvatch' in n else n.replace('CastleCourtyard','').replace('World','')) for w,n in wn.items() if w in worlds and w!=TAM}
@@ -388,7 +392,8 @@ with open(config.BUILD+'/scripts/cyrodiil/places.lua','w',encoding='utf8',newlin
     [w("{name='%s',cell=0x%06x,x=%.1f,y=%.1f,z=%.1f,yaw=%.2f},\n"%(n,c,*q[:3],q[5])) for n,c,q in SPOTS]
     w('},\nnear={ -- for each temple, the interiors closest to it\n');[w("'%s',\n"%''.join('%06x'%c for c in sorted(TEMPLE) if TEMPLE[c]==k)) for k in range(len(SPOTS))];w('},\nrobes={ -- who wears a robe, for saves from before 0.7.3\n');[w("['%s']='%s',\n"%(i.lower(),r.lower())) for i,r in sorted(ROBE.items())];w('}}\nreturn P\n')
 TALK,lines=talk.build(SHOPS,guards,GUIDES,INNS);QUIET,quiet=talk.quiet();TALK+=QUIET;print('dialogue lines',lines,'that nobody says in Cyrodiil',quiet);[print(h,*t) for h,t in talk.directory(SHOPS).items()]
-recs=[build(l) for l in CAST]+TRAV+travelers.classes()+council.records(donor)+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
+ENEMIES=foes.records(CAST,donor,foes_+good,grpof);foes.lua(config.BUILD+'/scripts/cyrodiil');print('human enemies',len(ENEMIES))
+recs=[build(l) for l in CAST]+ENEMIES+TRAV+travelers.classes()+council.records(donor)+[SOLDIERS[k] for k in sorted(SOLDIERS)];things=tes3.rec('CELL',[('NAME',STOP.encode()+b'\0'),('DATA',struct.pack('<Iii',1,0,0)),('AMBI',bytes(16))])+open(config.WORK+'/items.bin','rb').read();numbering.write('cast',CAST);numbering.write('spawns',SPAWN)
 def mast(n,f):
     import os;return [('MAST',n.encode()+b'\0'),('DATA',struct.pack('<Q',os.path.getsize(f)))]
 h=[('HEDR',struct.pack('<fI32s256sI',1.3,0,b'',release.TITLE+release.UNOFFICIAL,len(recs)+1+len(TALK)+ITEMS['records']))]+[x for n,f in zip(tes3.NAMES,tes3.FILES) for x in mast(n,f)]

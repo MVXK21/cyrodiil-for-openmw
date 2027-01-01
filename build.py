@@ -91,7 +91,7 @@ def sha(fn):
     return h.hexdigest()
 def inputs(C):
     n=C.need;return {'Oblivion.esm':n(C.OBLIVION,'Oblivion.esm'),'Oblivion - Meshes.bsa':n(C.OBLIVION,'Oblivion - Meshes.bsa'),'Oblivion - Textures - Compressed.bsa':n(C.OBLIVION,'Oblivion - Textures - Compressed.bsa'),
-     'Oblivion - Sounds.bsa':n(C.OBLIVION,'Oblivion - Sounds.bsa'),**{f:n(C.MORROWIND,f) for f in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm','Morrowind.bsa')},'Tamriel_Data.esm':n(C.TAMRIEL,'Tamriel_Data.esm'),'Cyr_Main.esm':n(C.CYRMAIN,'Cyr_Main.esm')}
+     'Oblivion - Sounds.bsa':n(C.OBLIVION,'Oblivion - Sounds.bsa'),**{f:n(C.MORROWIND,f) for f in('Morrowind.esm','Tribunal.esm','Bloodmoon.esm','Morrowind.bsa','Bloodmoon.bsa')},'Tamriel_Data.esm':n(C.TAMRIEL,'Tamriel_Data.esm'),'Cyr_Main.esm':n(C.CYRMAIN,'Cyr_Main.esm')}
 def omw(C):
     try:return open(C.OPENMW+'/resources/version').readline().strip()
     except OSError:return 'unknown'
@@ -119,7 +119,7 @@ def step(C,title,log,*cmd):
     s=p.stdout.decode('utf8','replace');log.write('##### %s\n%s\n'%(title,s));log.flush()
     if p.returncode:raise C.Problem('FAILED\n\n%s\nThe full log is in %s/build.log'%('\n'.join(s.strip().splitlines()[-12:]),C.WORK))
     print('%.0f s'%(time.time()-t))
-PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua','scripts/cyrodiil/map_data.lua','scripts/cyrodiil/places.lua','scripts/cyrodiil/levels.lua','scripts/cyrodiil/cities.lua','scripts/cyrodiil/roads_data.lua','scripts/cyrodiil/travelers_data.lua','scripts/cyrodiil/council_data.lua')
+PLUGINS=('CyrodiilWorld.esm','CyrodiilNPCs.omwaddon','scripts/cyrodiil/spawns.lua','scripts/cyrodiil/regions.lua','scripts/cyrodiil/objects_data.lua','scripts/cyrodiil/map_data.lua','scripts/cyrodiil/places.lua','scripts/cyrodiil/levels.lua','scripts/cyrodiil/foes.lua','scripts/cyrodiil/stock.lua','scripts/cyrodiil/cities.lua','scripts/cyrodiil/roads_data.lua','scripts/cyrodiil/travelers_data.lua','scripts/cyrodiil/council_data.lua')
 GEN='# Written by build.py profile. Changes made here are lost the next time it runs.\n'
 def profile(C):
     "For trying the mod out: a separate OpenMW profile with stock settings. New games start in Leyawiin. None of this is part of the mod."

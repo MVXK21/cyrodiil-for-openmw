@@ -14,6 +14,8 @@ PLAYER: scripts/cyrodiil/hush.lua
 PLAYER: scripts/cyrodiil/footing.lua
 PLAYER: scripts/cyrodiil/temple.lua
 PLAYER: scripts/cyrodiil/doom.lua
+GLOBAL: scripts/cyrodiil/jail.lua
+PLAYER: scripts/cyrodiil/jail_player.lua
 NPC, CREATURE: scripts/cyrodiil/follow.lua
 CUSTOM: scripts/cyrodiil/robe.lua
 GLOBAL: scripts/cyrodiil/travelers.lua

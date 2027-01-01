@@ -2,7 +2,7 @@
 -- (levels.lua); until then a weaker one takes its place, and creatures that were killed come back three days later, when the player returns. People do not.
 -- State is kept in the save.
 local world=require('openmw.world');local util=require('openmw.util');local types=require('openmw.types');local core=require('openmw.core');local I=require('openmw.interfaces')
-local spawns=require('scripts.cyrodiil.spawns');local levels=require('scripts.cyrodiil.levels');local CITY=require('scripts.cyrodiil.cities').at
+local spawns=require('scripts.cyrodiil.spawns');local levels=require('scripts.cyrodiil.levels');local FOES=require('scripts.cyrodiil.foes');local CITY=require('scripts.cyrodiil.cities').at
 local done,made,died,timer,queue,near,look={},{},{},0,{},{},0 -- made: cell -> number in the cell's list -> creature. died: the same -> time
 local RADIUS,PER_FRAME=2,4;local BACK=math.min(core.getGMST('fCorpseRespawnDelay') or 72,core.getGMST('fCorpseClearDelay') or 72)*3600
 local function suffix(id) return tostring(id):match('%x+$'):sub(-6):lower() end
@@ -12,13 +12,21 @@ local function kindOf(id,l)
   local c={};for _,e in ipairs(l[2]) do if e[1]<=lv then c[#c+1]=e[2] end end
   return #c>0 and c[math.random(#c)] or l[2][1][2]
 end
+-- Human enemies depend on the player's level as well (tools/foes.py). On the roads and in the woods they are at most three levels above the player; inside caves and ruins up to five, and now and
+-- then a leader is stronger still. Once somebody stands there, they stay as they are.
+local function foe(id,inside)
+  local role=id:lower():match('^cyp_(%a+)_%d+$');local l=role and FOES[role];if not l then return end
+  local want=types.Actor.stats.level(world.players[1]).current+(inside and math.random(-1,5)+(math.random(8)==1 and 4 or 0) or math.random(-2,3))
+  local lv=l[1];for _,v in ipairs(l) do if v<=want then lv=v end end
+  return ('CYP_%s_L%02d_%d'):format(role,lv,math.random(0,FOES.each-1))
+end
 local function entry(key,cell,wanted) -- queue everything of a cell, or only one number of its list
   local n=0;for id,x,y,z,yaw,kind,l in spawns[key]:gmatch('([^,;]+),([^,]+),([^,]+),([^,]+),([^,]+),(%a)(%d*)') do n=n+1
     if not wanted or n==wanted then queue[#queue+1]={id,tonumber(x),tonumber(y),tonumber(z),tonumber(yaw),kind,cell,key,n,tonumber(l)} end end
 end
 local function place(s,asleep)
   local ok,err=pcall(function()
-    local o=world.createObject(kindOf(s[1],s[10]),1);local water=s[6]=='w'
+    local o=world.createObject(s[6]=='n' and foe(s[1],not s[7].isExterior) or kindOf(s[1],s[10]),1);local water=s[6]=='w'
     o:teleport(s[7],util.vector3(s[2],s[3],s[4]+(water and 0 or 15)),{rotation=util.transform.rotateZ(s[5]),onGround=not water})
     if asleep and s[6]=='n' and o.recordId:find('^cyp_') and I.CyrodiilCrowd.near({x=s[2],y=s[3]}) then I.CyrodiilCrowd.put(o) end
     if s[6]~='n' then made[s[8]]=made[s[8]] or {};made[s[8]][s[9]]=o end
@@ -51,11 +59,11 @@ local function relieve()
       if h and not types.NPC.records[id] then for _,k in ipairs({'sc_ms','sc_fs','cha_mw','gst_ms','sc_mw'}) do local o=('cyp_guard_'..h..'_'..k):lower();if types.NPC.records[o] then id=o;break end end end
       if h and types.NPC.records[id] then world.createObject(id,1):teleport(a.cell,a.position,{rotation=a.rotation});a:remove() end end end
 end
--- Up to 0.6.3 Daedra and Dremora stood in the streets of Kvatch. In older saves they leave when the player comes near.
+-- Up to 0.7.5 two fighters stood in the Arena, which is an empty venue now. Up to 0.6.3 Daedra and Dremora stood in the streets of Kvatch. In older saves they leave when the player comes near.
 local function leave()
   for key,l in pairs(made) do if not spawns[key] then for n,o in pairs(l) do if o:isValid() then if o.count>0 and not types.Actor.isDead(o) then o:remove() end;l[n]=nil end end
     if not next(l) then made[key]=nil;died[key]=nil end end end
-  for _,a in ipairs(world.activeActors) do if a.recordId:find('^cyp_kvatchcastlewalldremora') and a.count>0 and not types.Actor.isDead(a) then a:remove() end end
+  for _,a in ipairs(world.activeActors) do if (a.recordId:find('^cyp_kvatchcastlewalldremora') or a.recordId:find('^cyp_arena%a+combatant')) and a.count>0 and not types.Actor.isDead(a) then a:remove() end end
 end
 -- Since 0.7.3 the mages wear robes. Whom an older save has placed already gets theirs when the player comes near.
 local ROBES=require('scripts.cyrodiil.places').robes;local bare,robed=false,{}
@@ -64,6 +72,15 @@ local function dress()
     if r and not robed[a.id] and a.count>0 then robed[a.id]=true
       if not types.Actor.isDead(a) and types.Actor.inventory(a):countOf(r)==0 then world.createObject(r,1):moveInto(types.Actor.inventory(a));a:addScript('scripts/cyrodiil/robe.lua',{robe=r}) end end end
 end
+-- Up to 0.7.5 human enemies had fixed levels, most far too high. In older saves those who are still unhurt make way for others when the player arrives or is some way off.
+local strong,seen=false,{}
+local function refit(p,new)
+  for _,a in ipairs(world.activeActors) do local id=foe(a.recordId,not a.cell.isExterior)
+    if id and not seen[a.id] and a.count>0 and a.enabled then
+      if types.Actor.isDead(a) then seen[a.id]=true
+      elseif new or (a.position-p.position):length()>1800 then seen[a.id]=true;local h=types.Actor.stats.dynamic.health(a)
+        if h.current>=h.base-.5 then world.createObject(id,1):teleport(a.cell,a.position,{rotation=a.rotation});a:remove() end end end end
+end
 -- When the player has come through a door or was teleported, everybody is placed at once, and arrival.lua keeps the screen black until they stand
 local here,spot,asked,since=nil,nil,nil,0
 local function arrived(p,c)
@@ -71,7 +88,7 @@ local function arrived(p,c)
   here,spot=k,v;return new
 end
 local function around(p,c,slow)
-  local now={};if old and c then relieve() end;if bare and c then dress() end
+  local now={};if old and c then relieve() end;if strong and c then refit(p,since<40) end;if bare and c then dress() end
   if not c or not tostring(c.id):find('FormId') then near=now return end
   if not c.isExterior then visit(suffix(c.id),function() return c end,now,slow);near=now return end
   local ws=('000000'..suffix(c.worldSpaceId)):sub(-6);local gx,gy=math.floor(p.position.x/4096),math.floor(p.position.y/4096)
@@ -99,5 +116,5 @@ local function onUpdate(dt)
   if asked and #queue==0 and since>=3 then asked:sendEvent('CypReady');asked=nil end -- what is placed now stands there from the next frame on
 end
 return{eventHandlers={CypArrived=function(p) asked=p end,CypLift=lift},engineHandlers={onUpdate=onUpdate,
-  onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died,guards=not old,robes=not bare or nil,robed=robed} end,
-  onLoad=function(d) d=d or {};here=nil;done,made,died=d.done or {},d.made or {},d.died or {};near={};bare=next(done)~=nil and not d.robes;robed=d.robed or {};old=next(done)~=nil and not d.guards end}}
+  onSave=function() for _=1,#queue do place(table.remove(queue)) end;return{done=done,made=made,died=died,guards=not old,robes=not bare or nil,robed=robed,foes=not strong or nil,seen=seen} end,
+  onLoad=function(d) d=d or {};here=nil;done,made,died=d.done or {},d.made or {},d.died or {};near={};bare=next(done)~=nil and not d.robes;robed=d.robed or {};strong=next(done)~=nil and not d.foes;seen=d.seen or {};since=0;old=next(done)~=nil and not d.guards end}}

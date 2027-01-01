@@ -7,7 +7,7 @@ OPEN=ids("""
 01de2d 01de2e 02a255 02a256  0191c8
 048995 0151db 01752d 0174fb 017529 017581 092e65 0b12a5 049cb0 0c9ec9
 00274c 022865 038ed9 03cd66 0494f2 04b754 04d2b7 060352 083104 084f63 085628 09d279 0c8538 0cd547
-091bc1 0a701b  01fc44 017753 0222a4 02282e 03f1b0 03f1b3
+091bc1 0a701b 027315 027359  01fc44 017753 0222a4 02282e 03f1b0 03f1b3
 """) # Arcane University, Cloud Ruler Temple / chapels of Chorrol and Kvatch, well in Cheydinhal / caves, forts, ruins / doors inside of such places / Arena, first dungeon
 PICK=ids("""
 04ec68 030210 091c20 0c6523 027fad 02ac78 02be5d 0092be  00c155 0353d7 0926f8

@@ -6,10 +6,10 @@ local SP=require('scripts.cyrodiil.spawns');local D=require('scripts.cyrodiil.ob
 local TRADE={'Weapon','Armor','Clothing','Books','Ingredients','Picks','Probes','Lights','Apparatus','RepairItems','Misc','MagicItems','Potions'}
 local function start()
   for i=1,#world.cells do local c=world.cells[i];if c and c.isExterior and tostring(c.worldSpaceId):find('FormId') then local w=('000000'..tostring(c.worldSpaceId):match('0x(%x+)')):sub(-6);cellof[w]=cellof[w] or c end end
-  cellof['02c10e']=world.getCellById(core.getFormId('CyrodiilWorld.esm',0x1c01b)) -- world.cells leaves the cities out
+  for w in pairs(require('scripts.cyrodiil.cities').lands) do cellof[w]=cellof['00003c'] end -- the cities lie in the open country since 0.7.0
   local want={};for _,r in ipairs(types.NPC.records) do if r.id:find('^cyp_') then local any;for _,v in pairs(r.servicesOffered) do any=any or v end;if any then want[r.id]=true end end end
   for key,l in pairs(SP) do for id,x,y,z in l:gmatch('([^,;]+),([^,]+),([^,]+),([^,]+),[^,]+,%a') do if want[id:lower()] then want[id:lower()]=nil;list[#list+1]={key=key,id=id:lower(),pos=util.vector3(tonumber(x),tonumber(y),tonumber(z)+20)} end end end
-  for id in pairs(want) do if not id:find('captain') then print('GT BAD lives nowhere',id) end end
+  for id in pairs(want) do if not id:find('captain') and not id:find('^cyp_trav_') then print('GT BAD lives nowhere',id) end end
   table.sort(list,function(a,b) if a.key~=b.key then return a.key<b.key end return a.id<b.id end)
   local mine={};for i,e in ipairs(list) do if not ONLY and math.floor((i-1)*3/#list)==PART or ONLY and ONLY[e.id] then mine[#mine+1]=e end end;print('GT all',#list,'mine',#mine);list=mine
 end

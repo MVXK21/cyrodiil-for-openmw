@@ -48,3 +48,4 @@ __pycache__/
 /tests/sinksave/
 /tests/waking/
 /tests/busy/
+/tests/jail*/

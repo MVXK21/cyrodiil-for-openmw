@@ -27,20 +27,26 @@ local function roll(z)
   for _,k in ipairs(ORDER) do local v=rec[k] and c[k] or 0;if v>0 then r=r-v;if r<=0 then return k end end end
   return 'clear'
 end
-local function onUpdate(dt)
-  timer=timer+dt;if timer<1 then return end;timer=0
-  local p=world.players[1];local c=p and p.cell;if not c or not c.isExterior then return end
-  if not tostring(c.worldSpaceId):find('FormId') then if c.region and c.region~='' then engineRegion=c.region end;want=nil return end
+local function choose(p)
   local now=core.getGameTime()/3600;local z=zoneAt(p.position)
   if not want or now>=untilHour or z~=zone then
     -- crossing a border keeps the current weather if the new climate allows it
     if not want or now>=untilHour or not CLIMATE[z][want] then want=roll(z);untilHour=now+4+math.random()*8;print('CYP weather',z,want) end
     zone=z
   end
+end
+-- After jail (jail.lua): the game was in Morrowind for a moment, perhaps in an ash storm, and days have passed. For each 20 hours it rolls that region's weather anew, one roll per frame, and passing
+-- time ends every change of weather at once. So this is asked for in several frames, while the screen is still black.
+local function skyNow() local p=world.players[1];choose(p);core.weather.changeWeather(engineRegion,rec[want]);world.advanceTime(.001) end
+local function onUpdate(dt)
+  timer=timer+dt;if timer<1 then return end;timer=0
+  local p=world.players[1];local c=p and p.cell;if not c or not c.isExterior then return end
+  if not tostring(c.worldSpaceId):find('FormId') then if c.region and c.region~='' then engineRegion=c.region end;want=nil return end
+  choose(p)
   local target=core.weather.getNext(c) or core.weather.getCurrent(c)
   if not target or target.recordId~=rec[want].recordId then core.weather.changeWeather(engineRegion,rec[want]) end
 end
 return{engineHandlers={onUpdate=onUpdate,
   onSave=function() return{r=engineRegion,w=want,z=zone,u=untilHour} end,
   onLoad=function(d) if d then engineRegion,want,zone,untilHour=d.r or engineRegion,d.w,d.z,d.u or 0 end end},
- eventHandlers={CypSetWeather=function(w) if rec[w] then want=w;untilHour=core.getGameTime()/3600+8 end end}}
+ eventHandlers={CypRegion=function(r) engineRegion=r end,CypSkyNow=skyNow,CypSetWeather=function(w) if rec[w] then want=w;untilHour=core.getGameTime()/3600+8 end end}}

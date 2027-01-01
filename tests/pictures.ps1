@@ -4,6 +4,7 @@ $root=(Resolve-Path "$PSScriptRoot/..").Path.Replace('\','/');$d="$root/tests/_r
 if(-not $made){Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue;New-Item -ItemType Directory -Force "$d/user"|Out-Null
 (Get-Content "$root/profile/settings.cfg") -replace '^resolution x.*','resolution x = 1280' -replace '^resolution y.*','resolution y = 720'|Set-Content "$d/settings.cfg"
 $c=(Get-Content "$root/profile/openmw.cfg" -Encoding UTF8) -replace '^user-data=.*',"user-data=`"$d/user`"" -replace '^data=.*/testtools"$',"data=`"$root/tests/$name`"" -replace '^content=tour.omwscripts',"content=$name.omwscripts"
+Get-ChildItem "$root/tests/$name/*.omwaddon"|ForEach-Object{$c+="content=$($_.Name)"} # a plugin of the test's own
 $c+="data=`"$root/tests/god`"",'content=god.omwscripts' # nobody dies in a test
 [IO.File]::WriteAllText("$d/openmw.cfg",($c -join "`n")+"`n")}
 $exe=((Select-String -Path "$root/settings.ini" -Pattern '^openmw\s*=\s*(.+)$').Matches[0].Groups[1].Value.Trim())+'/openmw.exe'

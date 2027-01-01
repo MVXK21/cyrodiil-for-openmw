@@ -59,6 +59,11 @@ USING THINGS
   Locked doors and chests: use them with the right key in your bag, with a lockpick in your bag (better skill, better odds), or with an Open spell
   selected. Keys are often carried by the people they belong to. Armor and clothes have Oblivion's names, but look like Morrowind's when worn.
 
+THEFT AND JAIL
+  Things in shops, guild halls and homes belong to somebody, and taking them is theft. Caves, forts and camps are free.
+  Who goes to jail in Cyrodiil comes out of the Imperial City's prison, at least three days later. Stolen goods that a guard takes away, also when
+  you pay the fine, lie in the chest called Evidence inside the Bastion. In Morrowind nothing changes.
+
 SHOPS, TRAINERS AND SPELLS
   Who trades, repairs, trains or sells spells in Oblivion does so here, with the same kinds of goods, gold, skills and spells. Stock depends on your
   level and changes every three days. Spells cost and cast as Morrowind works it out. Trainers teach Oblivion's skill first, up to its limit, and two
@@ -66,7 +71,7 @@ SHOPS, TRAINERS AND SPELLS
 
 ENEMIES
   As in Morrowind, a kind of creature only appears once you have reached a certain level, and killed creatures return after three days. Bandits and
-  other people have fixed levels and stay dead.
+  other human enemies are of about your own level when you first meet them, and stay dead.
 
 TALKING
   People greet you and talk about their city, the land, the Emperor and the latest rumors, and know the shops and taverns of their town. The year is

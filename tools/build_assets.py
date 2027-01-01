@@ -54,7 +54,8 @@ files|=sounds|set(ITEMS['icons'])
 #  MOVERS  flames, insects and running water, see moving() and flowing(); chosen by what is in them
 #  PASS    parts of a model one can walk through from now on: the canopies above the doors of the Bloated Float hang so low that nobody got up the stairs behind them
 SHIPS='meshes\\architecture\\ships\\'
-SOLID=(SHIPS+'bloatedfloatcabin01.nif',SHIPS+'shipcabin01.nif');PASS={SHIPS+'bloatedfloathouse01.nif':((4,345),(18,204))} # number of the part, and its triangles to make sure
+FLOOR='meshes\\architecture\\arena\\chorrolarenainteriorground02.nif' # a quarter of the Arena's floor: the same fault
+SOLID=(FLOOR,SHIPS+'bloatedfloatcabin01.nif',SHIPS+'shipcabin01.nif');PASS={SHIPS+'bloatedfloathouse01.nif':((4,345),(18,204))} # number of the part, and its triangles to make sure
 def extend(p,b,kind,make):
     "Adds blocks of a new kind at the end of a model. make(number of the first new block, parts of the root node) returns the blocks and may change the parts."
     bad=SystemExit(p+' looks different from the model that is known');ver,T,q=obnif.types(b);h=b.index(b'\n')+5+(ver>=0x14000004);n,v=struct.unpack_from('<II',b,h+4);t=h+8
@@ -213,7 +214,25 @@ def headroom(x,y,z):
     return x,31-50+(y-31) if y>31 else -64+(y+64)*45/95,z
 WALLS={'meshes\\'+m for m in gates.HOLE};MADE={'meshes\\cyrodiil\\'+f:config.WORK+'/gates/'+f for f in os.listdir(config.WORK+'/gates')} # passages and walkways, from open_cities.py
 SEATED=council.files() # the Emperor's face, and people who can sit
-def repaired(p,b):
+def lit(p,b):
+    """Some surfaces reflect no light from around, only the sun's (an ambient colour of black, or nearly). Oblivion does not mind, OpenMW shows their shaded side pitch black: a cart by the road to
+    Bruma, beams and walls in Bruma and Skingrad. They get the colour that they reflect from the sun, as nearly all other models have it."""
+    if b.find(b'NiMaterialProperty')<0:return b
+    try:_,T,s=obnif.types(b)
+    except Exception:return b # an older layout, see tests/solid.py
+    n=len(T);o=None
+    for m in re.finditer(rb'(?=\0\0\0\0(....))',b[s:],re.S): # the name of the material, no extras, a controller or none; then the colours: ambient, sunlight, shine, glow; how glossy, how solid
+        i=s+m.start()+8;l=0
+        if i+56>len(b) or not -1<=struct.unpack('<i',m[1])[0]<n:continue
+        f=struct.unpack_from('<14f',b,i)
+        if not(all(0<=x<=1.0001 and(x==0 or x>1e-4) for x in f[:9]) and max(f[:3])<.3*max(f[3:6]) and all(0<=x<=50 and(x==0 or x>1e-4) for x in f[9:12]) and .01<=f[12]<=1000 and 0<=f[13]<=1.0001):continue
+        if any(i-12-l>=s and struct.unpack_from('<I',b,i-12-l)[0]==l and all(31<x<127 for x in b[i-8-l:i-8]) for l in range(1,100)):
+            o=o or bytearray(b);o[i:i+12]=b[i+12:i+24]
+    if o:dark.append(p)
+    return bytes(o or b)
+dark=[]
+def repaired(p,b):return lit(p,mended(p,b)) if p.endswith('.nif') else b
+def mended(p,b):
     if p in GATE:return opened(p,b)
     if p in WALLS:return gates.cut(p,b)
     if p==UPPER:return shift(p,b,headroom)
@@ -229,7 +248,7 @@ def one(p):
         os.makedirs(os.path.dirname(fn),exist_ok=True)
         with open(fn,'wb') as f:f.write(b)
     return p,len(b),h
-OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS}|set(MADE)|set(SEATED)|set(ITEMS['cases']))));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
+OURS='meshes\\'+DEER.replace('/','\\');done=sorted(pool.map(one,sorted(files|{OURS}|set(MADE)|set(SEATED)|set(ITEMS['cases']))));print('models no longer black in the shade',len(dark));print('models that move: flames, insects, water',*(sum(1 for f in files if f.endswith('.nif') and f in own and k(f,get(f))) for k in(flame,insect,water)));keep={p for p,_,_ in done}
 for top in('meshes','textures','sound','icons'): # leftovers of an earlier build
     for d,_,fs in os.walk(config.BUILD+'/'+top):
         for f in fs:

@@ -5,7 +5,7 @@ in the open country: its lands use the same ground and the same coordinates. Run
 Rules: inside the walls and at them the city's own pieces win, farther out those of the countryside. Every record keeps its number. The old lands stay, empty, so that a
 save from before finds its place: scripts/cyrodiil/open.lua brings the player and all he left there over."""
 import sys,os,struct,collections,math,re,zlib
-import config,tes4,numbering,obnif,collide,niches,gates,council
+import config,tes4,numbering,obnif,collide,niches,gates,council,owners
 from tes4 import z
 T=0x3c;FILE=config.BUILD+'/CyrodiilWorld.esm';S=64
 # lands: what belongs together; the first gives the cells their name. shut: lines that close the outline where no wall stands (river, broken wall).
@@ -164,12 +164,13 @@ def forward(w,plans,shut):
 def write(w,plans):
     "The new world file"
     import release
+    owned=owners.marked();mine=lambda i,raw:owners.mark(raw,owned[i]) if i in owned else raw
     shut=gates.doors(w);front=forward(w,plans,shut);pairs=set().union(*(p['pairs'] for p in plans));lower={i:h for p in plans for i,h in p['c'].get('lower',{}).items()};gone=set();add=collections.defaultdict(list);name={};old=set();src=w.src;done=collections.Counter()
     rec=lambda t,i,b,f=0:t+struct.pack('<III',len(b),f,i)+b'\0\0\0\0'+b;grp=lambda lab,gt,b,x=b'\0\0\0\0':b'GRUP'+struct.pack('<I',len(b)+20)+lab+struct.pack('<i',gt)+x+b;num=lambda c:struct.pack('<I',c)
     for p in plans:
         p['keep']=[q for q in p['keep'] if q[0] not in shut];gone|=set(p['gone']);old|=set(p['lands']);per=collections.defaultdict(collections.Counter);room=collections.Counter((a*S//4096,b*S//4096) for a,b in p['inside'])
         for q in p['keep']:
-            g=(int(q[1][0]//4096),int(q[1][1]//4096));add[w.all if q[4].grp==8 else w.cell[g]].append((q[0],front.pop(q[0],q[4].raw)))
+            g=(int(q[1][0]//4096),int(q[1][1]//4096));add[w.all if q[4].grp==8 else w.cell[g]].append((q[0],mine(q[0],front.pop(q[0],q[4].raw))))
             if 'architecture' in q[2][1]:per[g][w.full[q[4].world]]+=1
         for g,c in per.items():
             if room[g]>=250:name[w.cell[g]]=max(c,key=lambda n:(c[n],n))
@@ -209,8 +210,9 @@ def write(w,plans):
             q=p+20+n;cell=i if t==b'CELL' and world==T else None;x=src[p:q]
             if t==b'REFR' and i in gone:p=q;continue
             if t==b'REFR' and i in front:x=front.pop(i)
+            if i in owned:x=owners.mark(x,owned[i]);done['owners']+=1
             if i in lower:
-                k=x.index(b'DATA')+6+8;assert t==b'REFR' and not f&0x40000;x=x[:k]+struct.pack('<f',struct.unpack_from('<f',x,k)[0]-lower[i])+x[k+4:]
+                k=x.index(b'DATA')+6+8;assert t==b'REFR' and not struct.unpack_from('<I',x,8)[0]&0x40000;x=x[:k]+struct.pack('<f',struct.unpack_from('<f',x,k)[0]-lower[i])+x[k+4:]
             if i in pairs: # a trace larger, so that walls in the same place do not flicker
                 r=next(r for r in w.R if r.id==i);l=[(a,b) for a,b in tes4.subs(r.data()) if a!=b'XSCL'];k=next(k for k,(a,_) in enumerate(l) if a==b'DATA');l.insert(k,(b'XSCL',struct.pack('<f',1.003)))
                 x=rec(b'REFR',i,b''.join(a+struct.pack('<H',len(b))+b for a,b in l),r.flags&~0x40000);done['pairs']+=1
