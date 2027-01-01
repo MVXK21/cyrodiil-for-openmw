@@ -8,7 +8,7 @@ SCRIPTS=('actor','compass','global','input_guard','lands','map','menu')
 KEEP=('scripts.NGLA.lands.','scripts/NGLA/lands/','scripts.NGLA.generated') # the data of a land, and Morrowind's, which our edition never asks for
 NAMES=(('scripts.NGLA.','scripts.cyrodiil.ngla.'),('scripts/NGLA/','scripts/cyrodiil/ngla/'),('textures/NGLA/','textures/cyrodiil/ngla/'),('SettingsNGLA','SettingsCypMap'),('NGLA_','CypMap_'),
  ('NGLA/keyBinding','CypMap/keyBinding'),('I.NGLA','I.CyrodiilMap'),("interfaceName = 'NGLA'","interfaceName = 'CyrodiilMap'"),("'NGLA'","'CypMap'"))
-TEXT={'pageName':'Cyrodiil Map','pageDescription':'The map of Cyrodiil, with search, tracking and compass: NGLA Map and Tracking Overhaul, built in. It only works in Cyrodiil.',
+TEXT={'pageName':'Cyrodiil Map','pageDescription':'The map of Cyrodiil, with search, tracking and compass: NGLA Map and Tracking Overhaul, built in. It only works in Cyrodiil. If you have the full NGLA and it knows Cyrodiil, it shows this map itself: then only the settings on its own page count, and nothing here has any effect.',
  'travelEnabledDesc':'Off by default. Cyrodiil is meant to be crossed by road, ship and guild teleport, but the choice is yours. On: clicking a location shows Fast Travel and Mark. Off: a click simply marks it.',
  'travelVisitedOnlyDesc':'Limit fast travel to places you have visited.','invMapEnabledDesc':'Off: the inventory screen has no map in Cyrodiil, which leaves more room for the other windows. The full map still works.'}
 def main(src):

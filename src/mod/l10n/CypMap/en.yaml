@@ -1,5 +1,5 @@
 pageName: "Cyrodiil Map"
-pageDescription: "The map of Cyrodiil, with search, tracking and compass: NGLA Map and Tracking Overhaul, built in. It only works in Cyrodiil."
+pageDescription: "The map of Cyrodiil, with search, tracking and compass: NGLA Map and Tracking Overhaul, built in. It only works in Cyrodiil. If you have the full NGLA and it knows Cyrodiil, it shows this map itself: then only the settings on its own page count, and nothing here has any effect."
 
 compassGroup: "Compass"
 compassEnabled: "Show compass"
@@ -29,7 +29,7 @@ travelVisitedOnlyDesc: "Limit fast travel to places you have visited."
 
 controlsGroup: "Controls"
 mapKey: "Full map key"
-mapKeyDesc: "Keyboard key that opens and closes the full-size map. Click the key name, then press the new key."
+mapKeyDesc: "Keyboard key that opens and closes the full-size map. Click the key name, then press the new key. Esc keeps the old one."
 mapButton: "Full map controller button"
 mapButtonDesc: "Controller button that opens and closes the full-size map. A, B and X are used on the map itself. The button keeps any action the game already gives it."
 padNone: "None"

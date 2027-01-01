@@ -1,5 +1,5 @@
 {
- "release": "0.7.7-dev",
+ "release": "0.7.8-dev",
  "openmw": "0.51.0",
  "needs_loose_mesh": "pc/f/PC_Flora_GC_palm01.nif",
  "inputs": {
@@ -49,8 +49,8 @@
   }
  },
  "outputs": {
-  "CyrodiilWorld.esm": "c36b8cb8816c5d9a877af50bbb17cece5358ff96",
-  "CyrodiilNPCs.omwaddon": "2ad4e987828215007352a8d73dbefbd29e7b1091",
+  "CyrodiilWorld.esm": "aa53161eafbb35a74ed4667afb04d8d041fb90ae",
+  "CyrodiilNPCs.omwaddon": "0b43e544e9f840bbb8b057feff1d8c648876628f",
   "scripts/cyrodiil/spawns.lua": "e6725a4d4c913a34fa4c4bebef90c76e620db401",
   "scripts/cyrodiil/regions.lua": "99a0046ba1248a8d5fd888996b7e0a268280fe07",
   "scripts/cyrodiil/objects_data.lua": "2fcee4ba05e3988f4d2d22f29dccba4d6e8accb7",
@@ -67,6 +67,6 @@
   "scripts/cyrodiil/council_data.lua": "dacb9803f93c1fd96cffdce744294a28cac230d2",
   "models, textures and sounds": "13bd7a666c6bdd6e6f1cfa8e86648b1044e84724",
   "pictures of the map": "f5787977c870de193f952f68c174e097b4420368",
-  "handwritten scripts": "423c95ce31365f9a4c52959a8fdf97c39471f68a"
+  "handwritten scripts": "5ef7a4340f773b049234e5cd7f97389d17ffa2bc"
  }
 }

@@ -1,4 +1,4 @@
--- COPY made by tools/sync_ngla.py from NGLA Map and Tracking Overhaul, commit 691d7c8. Do not edit here.
+-- COPY made by tools/sync_ngla.py from NGLA Map and Tracking Overhaul, commit 8a04b3b. Do not edit here.
 -- NGLA Map and Tracking Overhaul: the settings page (Options > Scripts > NGLA Map and Tracking Overhaul).
 --
 -- Registered from a menu script, so the page is there from the main menu as well
@@ -21,7 +21,7 @@ local recording = nil      -- { set, value } while waiting for a key
 I.Settings.registerRenderer('CypMap/keyBinding', function(value, set)
     local label
     if recording then
-        label = 'Press a key... (Esc to cancel)'
+        label = 'Press key'        -- short: a wider one pushes the page's buttons out of sight, for good
     else
         label = value and input.getKeyName(value) or 'None'
     end

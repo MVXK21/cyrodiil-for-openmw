@@ -1,4 +1,4 @@
--- COPY made by tools/sync_ngla.py from NGLA Map and Tracking Overhaul, commit 691d7c8. Do not edit here.
+-- COPY made by tools/sync_ngla.py from NGLA Map and Tracking Overhaul, commit 8a04b3b. Do not edit here.
 -- NGLA Map and Tracking Overhaul: lets fast travel ask nearby actors whether
 -- they are attacking the player or following them. Does nothing until asked.
 
